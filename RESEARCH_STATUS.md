@@ -54,3 +54,19 @@ Spherical hard-wall quantisation, finite-size gap closures, and lattice/penetrat
 ## Repository completeness
 
 The private repository contains the committed ZIP archive and Git bundle at its root, as well as the original text bootstrap. The Checkpoint 016 branch adds the derived audit, executable numerical script, and CSV table; it does not yet unpack all source archive binaries into ordinary tracked paths. The complete bundle remains the preferred source for original Git history and binary data. Files mentioned in earlier checkpoints but absent from the source snapshot must still be recovered or recreated and independently validated before they are treated as reproducible artifacts.
+
+
+## Audit 011 — bounded argument-principle check
+
+The fold equation on the selected upper-half-plane branch is equivalent to zeros of F_nu(z)=J_(nu+1)(z)-iJ_nu(z). A multi-start Newton enumeration was compared with a 50-decimal-digit mpmath argument-principle winding count on the rectangle 0.001<Re(z)<45, 0.001<Im(z)<5, using 3,000 points per edge.
+
+For j=1/2, 3/2, 5/2, 7/2, the Newton counts and winding numbers agree: 14, 13, 13, and 12. The first fold thresholds in that rectangle are respectively q=13.7596697712, 35.4349352749, 66.1867894391, and 105.8135593937. This closes the finite-domain enumeration gap for these four sectors, subject to numerical contour accuracy.
+
+The l=5/2 and 7/2 contour minima are very small (about 4.0e-9 and 8.1e-13), so those counts are flagged for higher-precision and contour-resolution convergence checks. The rectangle is finite; Audit 011 does not establish global first-fold minimality in the entire first quadrant.
+
+Artifacts on this branch:
+- docs/AUDIT_011.md
+- research_code/complex_fold_argument_principle.py
+- research_data/complex_fold_argument_principle.json (generated when the script runs)
+
+?; // placeholder
