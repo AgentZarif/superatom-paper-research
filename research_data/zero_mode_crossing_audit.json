@@ -1,0 +1,123 @@
+{
+  "status": "reproduced; not a novelty claim",
+  "dimensionless_parameters": {
+    "A": 1.0,
+    "B": 1.0,
+    "M": 4.75,
+    "q_4BM_over_A2": 19.0,
+    "R0": 0.21052631578947367,
+    "alpha": 0.5,
+    "beta": 2.1213203435596424,
+    "c": 0.23570226039551587
+  },
+  "analytic_j_half_roots": {
+    "u_betaR": [
+      3.387512160300287,
+      4.135894656566425
+    ],
+    "R": [
+      1.5968885466001494,
+      1.9496794386208842
+    ],
+    "R_over_R0": [
+      7.585220596350711,
+      9.260977333449201
+    ]
+  },
+  "archived_exact_determinant_checks": [
+    {
+      "R": 1.5968885466001494,
+      "parity": 1,
+      "normalized_determinant": 0.0
+    },
+    {
+      "R": 1.5968885466001494,
+      "parity": -1,
+      "normalized_determinant": 0.0
+    },
+    {
+      "R": 1.9496794386208842,
+      "parity": 1,
+      "normalized_determinant": 1.7389152944172193e-16
+    },
+    {
+      "R": 1.9496794386208842,
+      "parity": -1,
+      "normalized_determinant": 1.7389152944172193e-16
+    }
+  ],
+  "finite_difference_convergence": [
+    {
+      "n_radial_points": 80,
+      "R_roots": [
+        1.5967466769099632,
+        1.9494930813811064
+      ],
+      "R_over_R0": [
+        7.584546715322325,
+        9.260092136560257
+      ],
+      "absolute_error_vs_exact": [
+        0.00014186969018625817,
+        0.00018635723977777907
+      ]
+    },
+    {
+      "n_radial_points": 120,
+      "R_roots": [
+        1.5968249666349692,
+        1.949595922016397
+      ],
+      "R_over_R0": [
+        7.584918591516104,
+        9.260580629577886
+      ],
+      "absolute_error_vs_exact": [
+        6.357996518024933e-05,
+        8.351660448724933e-05
+      ]
+    },
+    {
+      "n_radial_points": 160,
+      "R_roots": [
+        1.5968526323132008,
+        1.9496322644946111
+      ],
+      "R_over_R0": [
+        7.585050003487704,
+        9.260753256349403
+      ],
+      "absolute_error_vs_exact": [
+        3.591428694860177e-05,
+        4.717412627308626e-05
+      ]
+    },
+    {
+      "n_radial_points": 200,
+      "R_roots": [
+        1.5968655025731837,
+        1.9496491714546174
+      ],
+      "R_over_R0": [
+        7.585111137222623,
+        9.260833564409433
+      ],
+      "absolute_error_vs_exact": [
+        2.3044026965735043e-05,
+        3.0267166266861878e-05
+      ]
+    }
+  ],
+  "first_lobe_tangency": {
+    "c_star": 0.27994987805304944,
+    "u_star": 3.730744642827127,
+    "q_star_4BM_over_A2": 13.759669771176108,
+    "material_ratio_abs_Delta_over_gamma_kDelta_star": 6.879834885588054,
+    "scope": "Numerical tangency on pi < u < 3pi/2; global root-count theorem not established."
+  },
+  "caveats": [
+    "The two Bi2Te3-like zero crossings are already reported in Gioia et al. (2019).",
+    "The analytic j=1/2 equation and first-lobe tangency are candidate extensions, not yet literature-cleared novelty.",
+    "The equality case A^2=4BM in the archived zero-mode theorem requires a confluent-basis treatment."
+  ]
+}
