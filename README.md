@@ -1,5 +1,7 @@
 # Superatom / spherical topological-insulator research archive
 
+> **Import state (2026-12-08):** This private GitHub branch currently contains the documentation bootstrap. The complete local project has 59 tracked files, including source code, raw numerical data, figures, and its Git history. To import the complete snapshot into this repository, use the portable bundle and commands in [docs/GITHUB_IMPORT.md](docs/GITHUB_IMPORT.md). Do not regard the bootstrap alone as the complete source archive.
+
 This repository preserves the computational project `superatom_topology_v2` and the subsequent audit work on its spherical topological-insulator (TI) model. The project contains two physically distinct studies:
 
 1. A spherical-jellium model with phenomenological spin–orbit coupling (SOC), shell rearrangements, total-energy calculations, and SOC-profile comparisons.
