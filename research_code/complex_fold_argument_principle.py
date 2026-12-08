@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Bounded complex-zero count for the higher-j fold equation.
 
-For nu=l+1/2, folds on z=(1+i c)u satisfy
+For nu=l+1/2, folds on the upper-half-plane ray z=(1+i c)u satisfy
 F_nu(z)=J_(nu+1)(z)-i J_nu(z)=0.
-This compares multi-start SciPy root enumeration with a 50-digit
-mpmath argument-principle winding count on a specified rectangle.
+This script compares multi-seed SciPy root enumeration with two independent
+50-digit numerical argument-principle calculations (sampled phase winding and
+a logarithmic-derivative contour integral) on one specified rectangle. The
+result is a bounded-domain numerical audit, not a formal proof or a result
+about the whole first quadrant.
 
-The result is a bounded-domain numerical audit, not a proof about the
-whole first quadrant. Requires numpy, scipy, and mpmath.
+Run from the project root:
+    python research_code/complex_fold_argument_principle.py
+Requires numpy, scipy, and mpmath.
 """
 from __future__ import annotations
 
@@ -20,7 +24,10 @@ from scipy.optimize import root
 from scipy.special import jv
 
 ROOT = Path(__file__).resolve().parents[1]
-XMAX, YMAX, EPS, N_EDGE = 45.0, 5.0, 1e-3, 3000
+XMAX = 45.0
+YMAX = 5.0
+EPS = 1e-3
+N_EDGE = 3000
 
 
 def enumerate_roots(l: int) -> list[dict[str, float]]:
@@ -29,7 +36,8 @@ def enumerate_roots(l: int) -> list[dict[str, float]]:
 
     def residual(v: np.ndarray) -> np.ndarray:
         x, y = map(float, v)
-        f = jv(nu + 1.0, x + 1j * y) - 1j * jv(nu, x + 1j * y)
+        z = x + 1j * y
+        f = jv(nu + 1.0, z) - 1j * jv(nu, z)
         return np.array([f.real, f.imag])
 
     found: list[tuple[float, float, float]] = []
@@ -53,31 +61,59 @@ def enumerate_roots(l: int) -> list[dict[str, float]]:
     ]
 
 
-def argument_principle_count(l: int) -> dict[str, float | int]:
-    """Numerical winding number of F around the rectangle at 50 dps."""
+def argument_principle_count(l: int) -> dict:
+    """Cross-check sampled phase winding and high-precision log-derivative integral."""
+    nu_float = l + 0.5
+    n = N_EDGE
+    points = np.concatenate([
+        np.linspace(EPS + 1j * EPS, XMAX + 1j * EPS, n, endpoint=False),
+        XMAX + 1j * np.linspace(EPS, YMAX, n, endpoint=False),
+        np.linspace(XMAX + 1j * YMAX, EPS + 1j * YMAX, n, endpoint=False),
+        EPS + 1j * np.linspace(YMAX, EPS, n, endpoint=False),
+    ])
+    values_np = jv(nu_float + 1.0, points) - 1j * jv(nu_float, points)
+    increments_np = np.angle(np.roll(values_np, -1) / values_np)
+    winding = float(np.sum(increments_np) / (2.0 * np.pi))
+    minimum_boundary = float(np.min(np.abs(values_np)))
+    maximum_phase_increment = float(np.max(np.abs(increments_np)))
+
+    # Evaluate (2 pi i)^(-1) integral F'(z)/F(z) dz using mpmath
+    # at 50 dps. This is independent of the sampled phase-increment sum.
     mp.mp.dps = 50
     nu = mp.mpf(l) + mp.mpf("0.5")
     xmax, ymax, eps = map(mp.mpf, (XMAX, YMAX, EPS))
-    n = N_EDGE
-    points: list[mp.mpc] = []
-    for k in range(n):
-        points.append(eps + (xmax - eps) * k / n + 1j * eps)
-    for k in range(n):
-        points.append(xmax + 1j * (eps + (ymax - eps) * k / n))
-    for k in range(n):
-        points.append((xmax - (xmax - eps) * k / n) + 1j * ymax)
-    for k in range(n):
-        points.append(eps + 1j * (ymax - (ymax - eps) * k / n))
 
-    values = [mp.besselj(nu + 1, z) - 1j * mp.besselj(nu, z) for z in points]
-    increments = [mp.arg(b / a) for a, b in zip(values, values[1:] + values[:1])]
-    winding = mp.fsum(increments) / (2 * mp.pi)
+    def f_and_df(z: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
+        j0 = mp.besselj(nu, z)
+        j1 = mp.besselj(nu + 1, z)
+        j2 = mp.besselj(nu + 2, z)
+        f = j1 - 1j * j0
+        df = (nu + 1) * j1 / z - j2 - 1j * (nu * j0 / z - j1)
+        return f, df
+
+    def logarithmic_derivative(z: mp.mpc, dz: mp.mpc) -> mp.mpc:
+        f, df = f_and_df(z)
+        return df / f * dz / (2 * mp.pi * 1j)
+
+    contour_segments = [
+        lambda t: logarithmic_derivative(eps + (xmax - eps) * t + 1j * eps, xmax - eps),
+        lambda t: logarithmic_derivative(xmax + 1j * (eps + (ymax - eps) * t), 1j * (ymax - eps)),
+        lambda t: logarithmic_derivative(xmax - (xmax - eps) * t + 1j * ymax, -(xmax - eps)),
+        lambda t: logarithmic_derivative(eps + 1j * (ymax - (ymax - eps) * t), -1j * (ymax - eps)),
+    ]
+    integral_pieces = [mp.quad(segment, [0, 1]) for segment in contour_segments]
+    integral_count = mp.fsum(integral_pieces)
+
     return {
-        "winding": float(winding),
-        "minimum_boundary_abs_F": float(min(abs(v) for v in values)),
-        "maximum_abs_phase_increment": float(max(abs(v) for v in increments)),
-        "decimal_precision": mp.mp.dps,
-        "points_per_edge": N_EDGE,
+        "phase_winding": winding,
+        "log_derivative_integral": {
+            "real": float(mp.re(integral_count)),
+            "imag": float(mp.im(integral_count)),
+        },
+        "minimum_boundary_abs_F_scipy": minimum_boundary,
+        "maximum_abs_phase_increment_scipy": maximum_phase_increment,
+        "decimal_precision_integral": mp.mp.dps,
+        "points_per_edge_phase": n,
     }
 
 
@@ -95,19 +131,24 @@ def main() -> dict:
             },
             "newton_roots_found": len(roots),
             "argument_principle": contour,
-            "counts_match": abs(contour["winding"] - len(roots)) < 1e-8,
+            "counts_match": (
+                abs(contour["phase_winding"] - len(roots)) < 1e-8
+                and abs(contour["log_derivative_integral"]["real"] - len(roots)) < 1e-7
+                and abs(contour["log_derivative_integral"]["imag"]) < 1e-7
+            ),
             "roots": roots,
         })
     if not all(row["counts_match"] for row in rows):
-        raise RuntimeError("Newton enumeration and contour winding counts disagree")
+        raise RuntimeError("Newton enumeration and contour calculations disagree")
     result = {
         "status": "bounded-domain numerical zero-count audit; not a global first-fold proof",
         "function": "F_nu(z)=J_(nu+1)(z)-i J_nu(z), nu=l+1/2",
-        "method": "multi-start SciPy Newton roots cross-checked by 50-digit mpmath argument-principle winding number",
+        "method": "multi-start SciPy Newton roots cross-checked by SciPy phase sampling and a 50-digit mpmath logarithmic-derivative contour integral",
         "rows": rows,
         "caveats": [
-            "The argument principle counts zeros only inside the stated finite rectangle.",
-            "A matching winding count validates the numerical enumeration in that rectangle, subject to contour evaluation accuracy.",
+            "Both contour calculations concern only the stated finite rectangle.",
+            "Phase sampling and adaptive logarithmic-derivative quadrature are numerical approximations, not interval-certified enclosures.",
+            "Agreement with multi-start Newton is strong bounded-domain numerical evidence, but not a formal zero-count certificate.",
             "It does not exclude folds outside the rectangle or prove global threshold minimality in the whole first quadrant.",
         ],
     }
@@ -116,10 +157,12 @@ def main() -> dict:
     print(json.dumps([
         {
             "j": r["j"], "newton_roots": r["newton_roots_found"],
-            "winding": r["argument_principle"]["winding"],
-            "minimum_boundary_abs_F": r["argument_principle"]["minimum_boundary_abs_F"],
-            "max_phase_step": r["argument_principle"]["maximum_abs_phase_increment"],
-            "first_q_fold": r["roots"][0]["q_fold"],
+            "phase_winding": r["argument_principle"]["phase_winding"],
+            "log_derivative_integral": r["argument_principle"]["log_derivative_integral"]["real"],
+            "log_integral_imaginary_residual": r["argument_principle"]["log_derivative_integral"]["imag"],
+            "minimum_boundary_abs_F_scipy": r["argument_principle"]["minimum_boundary_abs_F_scipy"],
+            "max_phase_step_scipy": r["argument_principle"]["maximum_abs_phase_increment_scipy"],
+            "first_q_fold": min(root["q_fold"] for root in r["roots"]),
         }
         for r in rows
     ], indent=2))
