@@ -43,7 +43,7 @@ def enumerate_roots(l: int) -> list[dict[str, float]]:
                 continue
             if any(np.hypot(x - a, y - b) < 1e-5 for a, b, _ in found):
                 continue
-            found.append((x, y, float(np.linalg.norm(residual(sol.x))))
+            found.append((x, y, float(np.linalg.norm(residual(sol.x)))))
 
     found.sort(key=lambda item: item[0])
     return [
