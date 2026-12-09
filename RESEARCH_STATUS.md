@@ -98,3 +98,20 @@ Artifacts on this branch:
 - Added docs/AUDIT_013.md and research_code/verify_general_fold_pair_birth.py.
 - Numerical validation at selected low-u folds for j=1/2 through 11/2 and relative q offsets 1e-4,1e-6,1e-8: measured/predicted half-separation ratios converge to 1; maximum normalized archived exact-determinant residual across both parity checks is 1.05e-14.
 - This is a local fold theorem only. Global first-threshold minimality for l>=1, complete first-quadrant zero enumeration, threshold ordering, and new physical consequences remain open.
+
+
+## Audit 011 rerun — bounded fold-zero enumeration (2026-12-09)
+
+The original Audit 011 contour implementation was replaced with a corrected and substantially faster spherical-Bessel recurrence. The committed code uses
+j_0=sin(z)/z, j_1=sin(z)/z^2-cos(z)/z, and j_(l+1)=(2l+1)j_l/z-j_(l-1). It was independently executed at 80 decimal digits with 250, 500, 1,000, 2,000, and 4,000 boundary subdivisions per edge, and cross-checked against a dense multi-start SciPy Newton search.
+
+For the rectangle 0.001<Re(z)<45 and 0.001<Im(z)<5:
+- j=1/2: 14 Newton roots; all five windings equal 14.
+- j=3/2: 13 Newton roots; all five windings equal 13.
+- j=5/2: 13 Newton roots; all five windings equal 13.
+- j=7/2: 12 Newton roots; all five windings equal 12.
+
+At the finest contour resolution, the maximum phase increments are 0.01423, 0.70170, 1.40629, and 2.11059, respectively, all below pi. The minimum boundary magnitudes are 1.21523e-3, 4.71310e-4, 1.33314e-7, and 2.69344e-11. The last sector remains delicate because its minimum boundary value is small. The first five q_fold values in each sector are recorded in docs/AUDIT_011.md and research_data/complex_fold_argument_principle_summary.json.
+
+The script writes the full roots and contour-resolution record to research_data/complex_fold_argument_principle.json when run. This is a sampled high-precision argument-principle audit, not an interval-certified winding count. The agreement with dense Newton search and resolution stability supports completeness only inside the finite rectangle; it does not prove a global first-fold theorem.
+
