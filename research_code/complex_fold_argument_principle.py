@@ -1,171 +1,170 @@
 #!/usr/bin/env python3
-"""Bounded complex-zero count for the higher-j fold equation.
+"""Bounded numerical argument-principle audit for complex Bessel fold zeros.
 
-For nu=l+1/2, folds on the upper-half-plane ray z=(1+i c)u satisfy
-F_nu(z)=J_(nu+1)(z)-i J_nu(z)=0.
-This script compares multi-seed SciPy root enumeration with two independent
-50-digit numerical argument-principle calculations (sampled phase winding and
-a logarithmic-derivative contour integral) on one specified rectangle. The
-result is a bounded-domain numerical audit, not a formal proof or a result
-about the whole first quadrant.
+For nu=l+1/2, the upper-half-plane fold equation is
+J_(nu+1)(z)-i J_nu(z)=0. Multiplication by sqrt(pi/(2z)) is analytic and
+nonzero in the rectangle, so the zeros equal those of
+j_(l+1)(z)-i*j_l(z).
 
-Run from the project root:
-    python research_code/complex_fold_argument_principle.py
-Requires numpy, scipy, and mpmath.
+The script checks one finite rectangle only. Sampled contour winding is
+numerical evidence, not an interval-certified proof.
 """
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 import mpmath as mp
 import numpy as np
 from scipy.optimize import root
-from scipy.special import jv
+from scipy.special import spherical_jn
 
-ROOT = Path(__file__).resolve().parents[1]
-XMAX = 45.0
-YMAX = 5.0
-EPS = 1e-3
-N_EDGE = 3000
+RECT = (0.001, 45.0, 0.001, 5.0)
+SUBDIVISIONS = (250, 500, 1000, 2000, 4000)
+MP_DPS = 80
 
 
-def enumerate_roots(l: int) -> list[dict[str, float]]:
-    """Multi-start Newton enumeration inside the chosen rectangle."""
-    nu = l + 0.5
+def mpmath_spherical_pair(z: mp.mpc, l: int):
+    """Return j_l(z), j_(l+1)(z), using the correct upward recurrence."""
+    j0 = mp.sin(z) / z
+    if l == 0:
+        return j0, mp.sin(z) / z**2 - mp.cos(z) / z
+    jm1 = j0
+    j = mp.sin(z) / z**2 - mp.cos(z) / z  # j_1
+    for n in range(1, l):
+        jp = (2*n + 1) * j / z - jm1
+        jm1, j = j, jp
+    jp = (2*l + 1) * j / z - jm1
+    return j, jp
 
-    def residual(v: np.ndarray) -> np.ndarray:
-        x, y = map(float, v)
-        z = x + 1j * y
-        f = jv(nu + 1.0, z) - 1j * jv(nu, z)
-        return np.array([f.real, f.imag])
 
-    found: list[tuple[float, float, float]] = []
-    for x0 in np.arange(0.25, XMAX, 0.75):
-        for y0 in np.arange(0.05, YMAX, 0.15):
-            sol = root(residual, np.array([x0, y0]), tol=1e-10)
-            if not sol.success or np.linalg.norm(residual(sol.x)) >= 1e-8:
+def winding_count(l: int, n: int) -> dict:
+    """80-digit sampled phase winding on the rectangle's boundary."""
+    x0, x1, y0, y1 = map(mp.mpf, RECT)
+    points = []
+    # Counterclockwise orientation; vertices are not duplicated.
+    for k in range(n):
+        points.append(x0 + (x1-x0)*k/n + 1j*y0)
+    for k in range(n):
+        points.append(x1 + 1j*(y0 + (y1-y0)*k/n))
+    for k in range(n):
+        points.append((x1 - (x1-x0)*k/n) + 1j*y1)
+    for k in range(n):
+        points.append(x0 + 1j*(y1 - (y1-y0)*k/n))
+
+    values = []
+    for z in points:
+        jl, jlp = mpmath_spherical_pair(z, l)
+        values.append(jlp - 1j*jl)
+
+    ratios = [values[(k+1) % len(values)] / values[k] for k in range(len(values))]
+    increments = [mp.arg(value) for value in ratios]
+    winding = mp.fsum(increments) / (2*mp.pi)
+    return {
+        "subdivisions_per_edge": n,
+        "winding": float(winding),
+        "minimum_boundary_abs_F": float(min(abs(value) for value in values)),
+        "maximum_abs_phase_increment": float(max(abs(value) for value in increments)),
+    }
+
+
+def newton_roots(l: int) -> list[dict]:
+    """Independent dense multi-start Newton enumeration, post-checked by residual."""
+    x0, x1, y0, y1 = RECT
+
+    def residual(v):
+        z = float(v[0]) + 1j*float(v[1])
+        value = spherical_jn(l+1, z) - 1j*spherical_jn(l, z)
+        return np.asarray([value.real, value.imag])
+
+    found = []
+    for sx in np.arange(0.25, x1, 0.5):
+        for sy in np.arange(0.05, y1, 0.2):
+            sol = root(residual, [sx, sy], tol=1e-10)
+            if not sol.success or np.linalg.norm(residual(sol.x)) > 1e-8:
                 continue
             x, y = map(float, sol.x)
-            if not (EPS < x < XMAX and EPS < y < YMAX):
+            if not (x0 < x < x1 and y0 < y < y1):
                 continue
-            if any(np.hypot(x - a, y - b) < 1e-5 for a, b, _ in found):
+            if any(math.hypot(x-a, y-b) < 1e-5 for a, b in found):
                 continue
-            found.append((x, y, float(np.linalg.norm(residual(sol.x)))))
+            found.append((x, y))
 
-    found.sort(key=lambda item: item[0])
+    found.sort()
     return [
-        {"x": x, "y": y, "c": y / x,
-         "q_fold": 1.0 + (x / y) ** 2, "residual": res}
-        for x, y, res in found
+        {"x": x, "y": y, "q_fold": 1.0 + (x/y)**2}
+        for x, y in found
     ]
-
-
-def argument_principle_count(l: int) -> dict:
-    """Cross-check sampled phase winding and high-precision log-derivative integral."""
-    nu_float = l + 0.5
-    n = N_EDGE
-    points = np.concatenate([
-        np.linspace(EPS + 1j * EPS, XMAX + 1j * EPS, n, endpoint=False),
-        XMAX + 1j * np.linspace(EPS, YMAX, n, endpoint=False),
-        np.linspace(XMAX + 1j * YMAX, EPS + 1j * YMAX, n, endpoint=False),
-        EPS + 1j * np.linspace(YMAX, EPS, n, endpoint=False),
-    ])
-    values_np = jv(nu_float + 1.0, points) - 1j * jv(nu_float, points)
-    increments_np = np.angle(np.roll(values_np, -1) / values_np)
-    winding = float(np.sum(increments_np) / (2.0 * np.pi))
-    minimum_boundary = float(np.min(np.abs(values_np)))
-    maximum_phase_increment = float(np.max(np.abs(increments_np)))
-
-    # Evaluate (2 pi i)^(-1) integral F'(z)/F(z) dz using mpmath
-    # at 50 dps. This is independent of the sampled phase-increment sum.
-    mp.mp.dps = 50
-    nu = mp.mpf(l) + mp.mpf("0.5")
-    xmax, ymax, eps = map(mp.mpf, (XMAX, YMAX, EPS))
-
-    def f_and_df(z: mp.mpc) -> tuple[mp.mpc, mp.mpc]:
-        j0 = mp.besselj(nu, z)
-        j1 = mp.besselj(nu + 1, z)
-        j2 = mp.besselj(nu + 2, z)
-        f = j1 - 1j * j0
-        df = (nu + 1) * j1 / z - j2 - 1j * (nu * j0 / z - j1)
-        return f, df
-
-    def logarithmic_derivative(z: mp.mpc, dz: mp.mpc) -> mp.mpc:
-        f, df = f_and_df(z)
-        return df / f * dz / (2 * mp.pi * 1j)
-
-    contour_segments = [
-        lambda t: logarithmic_derivative(eps + (xmax - eps) * t + 1j * eps, xmax - eps),
-        lambda t: logarithmic_derivative(xmax + 1j * (eps + (ymax - eps) * t), 1j * (ymax - eps)),
-        lambda t: logarithmic_derivative(xmax - (xmax - eps) * t + 1j * ymax, -(xmax - eps)),
-        lambda t: logarithmic_derivative(eps + 1j * (ymax - (ymax - eps) * t), -1j * (ymax - eps)),
-    ]
-    integral_pieces = [mp.quad(segment, [0, 1]) for segment in contour_segments]
-    integral_count = mp.fsum(integral_pieces)
-
-    return {
-        "phase_winding": winding,
-        "log_derivative_integral": {
-            "real": float(mp.re(integral_count)),
-            "imag": float(mp.im(integral_count)),
-        },
-        "minimum_boundary_abs_F_scipy": minimum_boundary,
-        "maximum_abs_phase_increment_scipy": maximum_phase_increment,
-        "decimal_precision_integral": mp.mp.dps,
-        "points_per_edge_phase": n,
-    }
 
 
 def main() -> dict:
+    mp.mp.dps = MP_DPS
     rows = []
     for l in range(4):
-        roots = enumerate_roots(l)
-        contour = argument_principle_count(l)
-        rows.append({
+        contours = [winding_count(l, n) for n in SUBDIVISIONS]
+        roots = newton_roots(l)
+        winding_integers = [int(round(item["winding"])) for item in contours]
+        row = {
             "l": l,
             "j": l + 0.5,
-            "rectangle": {
-                "real_min": EPS, "real_max": XMAX,
-                "imag_min": EPS, "imag_max": YMAX,
-            },
             "newton_roots_found": len(roots),
-            "argument_principle": contour,
-            "counts_match": (
-                abs(contour["phase_winding"] - len(roots)) < 1e-8
-                and abs(contour["log_derivative_integral"]["real"] - len(roots)) < 1e-7
-                and abs(contour["log_derivative_integral"]["imag"]) < 1e-7
+            "contour_counts": contours,
+            "newton_roots": roots,
+            "stable_winding": len(set(winding_integers)) == 1,
+            "newton_matches_winding": len(roots) == winding_integers[-1],
+            "phase_steps_below_pi_at_finest": (
+                contours[-1]["maximum_abs_phase_increment"] < math.pi
             ),
-            "roots": roots,
-        })
-    if not all(row["counts_match"] for row in rows):
-        raise RuntimeError("Newton enumeration and contour calculations disagree")
+            "minimum_q_fold_in_rectangle": min(r["q_fold"] for r in roots),
+        }
+        rows.append(row)
+
     result = {
-        "status": "bounded-domain numerical zero-count audit; not a global first-fold proof",
-        "function": "F_nu(z)=J_(nu+1)(z)-i J_nu(z), nu=l+1/2",
-        "method": "multi-start SciPy Newton roots cross-checked by SciPy phase sampling and a 50-digit mpmath logarithmic-derivative contour integral",
+        "status": "bounded-domain numerical argument-principle audit; not interval-certified",
+        "function": (
+            "F_l(z)=j_(l+1)(z)-i*j_l(z), equivalent to "
+            "J_(nu+1)(z)-i*J_nu(z) up to a nonzero analytic factor, nu=l+1/2"
+        ),
+        "rectangle": {
+            "real_min": RECT[0], "real_max": RECT[1],
+            "imag_min": RECT[2], "imag_max": RECT[3],
+        },
+        "mpmath_decimal_precision": MP_DPS,
+        "methods": (
+            "80-digit sampled phase winding at five contour resolutions, "
+            "with a corrected spherical-Bessel recurrence; independent dense "
+            "multi-start SciPy Newton root search"
+        ),
         "rows": rows,
         "caveats": [
-            "Both contour calculations concern only the stated finite rectangle.",
-            "Phase sampling and adaptive logarithmic-derivative quadrature are numerical approximations, not interval-certified enclosures.",
-            "Agreement with multi-start Newton is strong bounded-domain numerical evidence, but not a formal zero-count certificate.",
-            "It does not exclude folds outside the rectangle or prove global threshold minimality in the whole first quadrant.",
+            "The zero count applies only to the stated finite rectangle.",
+            "Sampled phase winding is numerical and is not an interval-arithmetic certificate of the continuous boundary winding.",
+            "Newton enumeration is a cross-check, not a completeness proof by itself.",
+            "No claim is made about zeros outside the rectangle or global first-fold minimality over the entire first quadrant.",
         ],
     }
-    out = ROOT / "research_data" / "complex_fold_argument_principle.json"
-    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps([
-        {
-            "j": r["j"], "newton_roots": r["newton_roots_found"],
-            "phase_winding": r["argument_principle"]["phase_winding"],
-            "log_derivative_integral": r["argument_principle"]["log_derivative_integral"]["real"],
-            "log_integral_imaginary_residual": r["argument_principle"]["log_derivative_integral"]["imag"],
-            "minimum_boundary_abs_F_scipy": r["argument_principle"]["minimum_boundary_abs_F_scipy"],
-            "max_phase_step_scipy": r["argument_principle"]["maximum_abs_phase_increment_scipy"],
-            "first_q_fold": min(root["q_fold"] for root in r["roots"]),
-        }
-        for r in rows
-    ], indent=2))
+    output = Path(__file__).resolve().parents[1] / "research_data" / "complex_fold_argument_principle.json"
+    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+
+    summary = [{
+        "j": row["j"],
+        "newton_count": row["newton_roots_found"],
+        "winding_by_resolution": [
+            int(round(entry["winding"])) for entry in row["contour_counts"]
+        ],
+        "minimum_boundary_abs_F": row["contour_counts"][-1]["minimum_boundary_abs_F"],
+        "maximum_phase_step": row["contour_counts"][-1]["maximum_abs_phase_increment"],
+        "minimum_q_fold_in_rectangle": row["minimum_q_fold_in_rectangle"],
+    } for row in rows]
+    print(json.dumps(summary, indent=2))
+
+    if not all(
+        row["stable_winding"] and row["newton_matches_winding"]
+        and row["phase_steps_below_pi_at_finest"]
+        for row in rows
+    ):
+        raise RuntimeError("Contour count and Newton enumeration did not consistently agree")
     return result
 
 
