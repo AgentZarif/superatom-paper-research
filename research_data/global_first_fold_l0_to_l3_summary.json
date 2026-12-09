@@ -1,0 +1,145 @@
+{
+  "status": "interval-enclosed global first-fold count for l=0,1,2,3",
+  "model_scope": "ideal continuum spherical TI hard-wall model; q=4BM/A^2>1",
+  "fold_equation": "F_l(z)=j_(l+1)(z)-i*j_l(z)=0, z=x+i*y, q_fold=1+(x/y)^2",
+  "method": {
+    "outer_contour": "outward-rounded mpmath.iv bounds of K_l and K_l' on adaptive contour cells; accepted if sup|K'|*half_segment_length < 0.95*lower|K(mid)|",
+    "origin_exclusion": "For |z|<=sqrt(2)/2, regularized spherical-Bessel series gives |j_(l+1)/j_l|<1, excluding F_l=0 in the inner disk.",
+    "root_isolation": "Krawczyk inclusion in real/imaginary boxes of half-width 1e-18; each image lies strictly inside its box."
+  },
+  "tail_bounds": [
+    {
+      "l": 0,
+      "Q": 13.75967,
+      "r0": 1,
+      "K": 0.3333333333333333,
+      "y_plus": 1.357601304754964,
+      "radius_bound": 5.035890239862468,
+      "quarter_disk_radius": 5.1
+    },
+    {
+      "l": 1,
+      "Q": 35.434936,
+      "r0": 3,
+      "K": 0.2727272727272727,
+      "y_plus": 1.848847204745537,
+      "radius_bound": 11.00567914371307,
+      "quarter_disk_radius": 11.1
+    },
+    {
+      "l": 2,
+      "Q": 66.18679,
+      "r0": 10,
+      "K": 0.4838709677419355,
+      "y_plus": 1.666430760880165,
+      "radius_bound": 13.55729146887403,
+      "quarter_disk_radius": 14
+    },
+    {
+      "l": 3,
+      "Q": 105.81356,
+      "r0": 18,
+      "K": 0.6451612903225806,
+      "y_plus": 1.628322221112435,
+      "radius_bound": 16.74985348876995,
+      "quarter_disk_radius": 18
+    }
+  ],
+  "sectors": [
+    {
+      "j": "1/2",
+      "zero_count": 1,
+      "outer_contour_cells": 26,
+      "winding_interval": [
+        "0.9999999999999999999999999999999999999999999999998102337",
+        "1.000000000000000000000000000000000000000000000000187094"
+      ],
+      "origin_ratio_bound": 0.2713701375790538,
+      "q_fold_intervals": [
+        [
+          "13.7596697711761054398104552411246145747838678129776456933862",
+          "13.7596697711761055023589096555255733870087205691095867702405"
+        ]
+      ]
+    },
+    {
+      "j": "3/2",
+      "zero_count": 2,
+      "outer_contour_cells": 65,
+      "winding_interval": [
+        "1.999999999999999999999999999999999999999999999998602144",
+        "2.000000000000000000000000000000000000000000000001405874"
+      ],
+      "origin_ratio_bound": 0.15448395633769463,
+      "q_fold_intervals": [
+        [
+          "35.4349352748915960802435841410349886358134922711661829043346",
+          "35.4349352748915962665410416133616247943786296288056320811562"
+        ],
+        [
+          "60.0664289939187835658802815281343945755606109324300172060149",
+          "60.066428993918783811090866526836251614522673420679732787964"
+        ]
+      ]
+    },
+    {
+      "j": "5/2",
+      "zero_count": 3,
+      "outer_contour_cells": 189,
+      "winding_interval": [
+        "2.999999999999999999999999999999999999999999999906121812",
+        "3.000000000000000000000000000000000000000000000095615485"
+      ],
+      "origin_ratio_bound": 0.10777939569759486,
+      "q_fold_intervals": [
+        [
+          "66.1867894391519488926377737684234422249211707131004714942475",
+          "66.1867894391519492658203000948392596107197431014441123780237"
+        ],
+        [
+          "101.320246665082448606833104468283521703920630877708643140209",
+          "101.320246665082449061371785384228011352022900709593591852045"
+        ],
+        [
+          "139.509944321444869146638376783544566957495116150850000447838",
+          "139.509944321444869691538217041986304053512478521412274282893"
+        ]
+      ]
+    },
+    {
+      "j": "7/2",
+      "zero_count": 4,
+      "outer_contour_cells": 1375,
+      "winding_interval": [
+        "3.999999999999999999999999999999999999999999830810749115",
+        "4.000000000000000000000000000000000000000000169561914469"
+      ],
+      "origin_ratio_bound": 0.0827029991389911,
+      "q_fold_intervals": [
+        [
+          "105.813559393675353918551736677366647847939833951360924234133",
+          "105.813559393675354541966211378428716079820944409880827961561"
+        ],
+        [
+          "151.815192437733280557978911047785254461663373668435140312489",
+          "151.815192437733281283909858786907334246823052082539768072156"
+        ],
+        [
+          "200.333955039794101365497718571773204490311870677366647847939833951360924234133",
+          "200.333955039794102205733441546884195002438053770195810020128"
+        ],
+        [
+          "252.08813908830617572342286789698483997849540167136478342662",
+          "252.088139088306176685164766407030258489594975371308503091386"
+        ]
+      ]
+    }
+  ],
+  "interpretation": "Within each listed sector, the interval-enclosed winding count equals the number of Krawczyk-isolated root boxes. The tail bound excludes any fold with q no larger than the candidate threshold outside the certified quarter-disk. Thus the smallest q interval is globally minimal for j=1/2, 3/2, 5/2, and 7/2.",
+  "caveats": [
+    "No result for j>=9/2.",
+    "The proof concerns the ideal continuum hard-wall model only.",
+    "It is not a new arbitrary-j quantization equation or material-specific prediction.",
+    "The spectral model and arbitrary-j hard-wall quantization are prior art; see Audit 016."
+  ]
+}
