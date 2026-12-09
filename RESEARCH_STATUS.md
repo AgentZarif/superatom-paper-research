@@ -69,3 +69,20 @@ Artifacts on this branch:
 - research_code/complex_fold_argument_principle.py
 - research_data/complex_fold_argument_principle.json (generated when the script runs)
 
+
+## Checkpoint 018 — critical equality \(A^2=4BM\) (2026-12-09)
+
+- Completed the previously unresolved equality case in the zero-mode exclusion argument for the ideal continuum spherical hard-wall model.
+- At \(A^2=4BM\), the two positive decay parameters coalesce at \(p_0=A/(2B)\). The correct critical radial basis is confluent: divide the two-column determinant by \(p_+-p_-\) before taking the limit.
+- The limiting determinant is the adjacent-order Wronskian \(R[i_l'(x)i_{l+1}(x)-i_l(x)i_{l+1}'(x)]\), \(x=p_0R\). Writing \(r_l=i_{l+1}/i_l=I_{l+3/2}/I_{l+1/2}\), this is \(-R i_l(x)^2 r_l'(x)\). Watson's strict monotonicity theorem for \(I_{\nu+1}/I_\nu\), \(\nu\geq-1/2\), makes the Wronskian strictly negative; the reversed parity order gives the opposite, strictly positive sign.
+- This analytically closes the equality case and, together with Audit 001, the zero-mode exclusion for \(A^2\geq4BM\) (q<=1), with A,B,M positive and within the same hard-wall model.
+- Added docs/AUDIT_012.md, research_code/verify_critical_equality_limit.py, and research_data/critical_equality_limit_check_summary.json.
+- Numerical limit check: orders l=0,1,2,5,10; radii R=0.1,1,2,5,10; four decreasing root splits. Maximum relative error at split 1e-5 is 9.96e-10. Ratio-derivative samples for l=0..12 are positive, while the proof uses the cited theorem rather than finite sampling.
+- Confirmed a software edge case: archived ti_exact.F returns zero in all 24 tested (j, parity, R) samples at q=1 because its root-separation normalization is singular when the two bulk roots coincide. This is a false-zero diagnostic; the helper script and audit specify the confluent determinant. The general energy solver was not rewritten.
+- Full base-source validation in the current runtime: core suite 16/16 passed with BLAS thread count limited to one; upgrade suite 10/10 passed; verify_zero_mode_crossings.py reproduced both j=1/2 exact roots with determinant residuals 0 and 1.74e-16. The core suite had exceeded the execution limit without the thread limit.
+
+## Current branch validation notes
+
+- Higher-j low-u fold table in Audit 010 was re-evaluated directly for l=0..10: the fold ratios satisfy S=J_(nu+1)/J_nu=i, fold-equation residuals are at or below 2.9e-12, and each q=1.02q* calculation finds the nearby root pair. The maximum archived exact-determinant residual across the pair/parity checks is 1.41e-13.
+- Audit 011's bounded argument-principle claims remain pending an independent full rerun of its committed script in the current runtime. Do not rely on its root-count table as a certified result yet; the rectangle is finite and any contour computation is numerical, not interval-certified.
+- The current research target remains a proof of global higher-j root/fold completeness and a defensible physical consequence beyond the already-published spherical TI spectrum. No manuscript or novelty claim is made.
