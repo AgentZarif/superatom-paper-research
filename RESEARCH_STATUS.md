@@ -148,3 +148,20 @@ Artifacts:
 - The full radius/grid sequence is generated in research_data/higher_j_finite_difference_check.json when the script runs.
 
 This confirms one numerical j=3/2 crossing pair in the finite-difference realization of the same hard-wall model. It does not prove global root-count completeness, establish a material-specific parameter set, or establish robustness to other boundary conditions. The already-published hard-wall spectrum remains a novelty constraint.
+
+
+## Audit 016 — prior-art boundary and material-parameter mapping (2026-12-09)
+
+A targeted comparison against Gioia et al., Phys. Rev. B 100, 205417 (2019), DOI 10.1103/PhysRevB.100.205417, establishes an important novelty boundary. Their Hamiltonian maps unitarily to the archive model under U=tau_x, with M=-Delta_0/2, B=gamma/k_Delta, and A=gamma. Thus q=4BM/A^2=-2 Delta_0/(gamma k_Delta). Their Eqs. (21)-(28) and (31)-(34) derive the arbitrary-j spherical hard-wall spectrum, and their Fig. 1 plots j=1/2,3/2,5/2 for Bi2Se3-, Bi2Te3-, and Sb2Te3-like parameters. They report the known two-radius Bi2Te3-like gap closing and discuss higher-j subband inversions. The current archive's zero-energy Bessel ratio is a special-case reduction of this published general spectrum, not a new quantization equation.
+
+Using the paper's rounded Table-I parameters gives q≈18.9744 (Bi2Te3), 4.5960 (Sb2Te3), 2.3636 (Bi2Se3), 0.8016 (HgTe), 0.07813 (Pb0.81Sn0.19Se), and <=0.05 (Pb0.54Sn0.46Te). The numerically located low-u fold values for j=1/2,3/2,5/2,7/2 are q*=13.75967,35.43494,66.18679,105.81356. Within this six-material table, only Bi2Te3 exceeds the computed j=1/2 threshold; no listed material exceeds the computed j=3/2 threshold. This matches the qualitative material examples in Gioia et al. and is not a new material claim.
+
+The q=40 example used in Audit 015 corresponds to Delta_0/(gamma*k_Delta)=-20, outside the ratios in the cited material table. Gioia et al. caution that large absolute values of this ratio can make remote-band-related evanescent contributions comparable in scale, signaling impending breakdown of the continuum-model approach. The q=40 pair therefore remains a verified mathematical-model example, not a real-material prediction.
+
+Special-function prior art is also substantial: NIST DLMF §10.21(ix) points to Olver (1954) for complex-zero distributions and half-integer-order extensions; Davies (1973) studies related complex-zero problems for linear combinations of spherical Bessel functions and derivatives. The exact adjacent-order half-integer family and its fold-threshold ordering were not settled by the targeted searches, but absence of a search hit does not establish novelty.
+
+Artifacts:
+- docs/AUDIT_016.md
+- research_data/gioia_material_q_threshold_comparison.csv
+
+Revised claim boundary: the candidate contribution is a parameter-resolved fold/threshold analysis and local pair-birth law for zero crossings within a known arbitrary-j spherical hard-wall spectrum. Arbitrary-j quantization, the continuum model, and the j=1/2 Bi2Te3-like gap closure are prior art. PRB novelty remains unestablished pending a global higher-j first-fold theorem, rigorous zero-count control, uniform large-j remainder bounds, deeper special-function comparison, and a physical consequence robust beyond the ideal hard-wall continuum assumptions.
