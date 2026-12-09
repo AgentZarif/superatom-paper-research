@@ -86,3 +86,15 @@ Artifacts on this branch:
 - Higher-j low-u fold table in Audit 010 was re-evaluated directly for l=0..10: the fold ratios satisfy S=J_(nu+1)/J_nu=i, fold-equation residuals are at or below 2.9e-12, and each q=1.02q* calculation finds the nearby root pair. The maximum archived exact-determinant residual across the pair/parity checks is 1.41e-13.
 - Audit 011's bounded argument-principle claims remain pending an independent full rerun of its committed script in the current runtime. Do not rely on its root-count table as a certified result yet; the rectangle is finite and any contour computation is numerical, not interval-certified.
 - The current research target remains a proof of global higher-j root/fold completeness and a defensible physical consequence beyond the already-published spherical TI spectrum. No manuscript or novelty claim is made.
+
+
+## Checkpoint 019 — exact higher-j fold nondegeneracy and pair-birth law (2026-12-09)
+
+- For every nonzero first-quadrant solution of J_(nu+1)(z)-iJ_nu(z)=0, with z=(1+ic)u and nu=l+1/2, the Riccati identity gives S'(z)=-i(2nu+1)/z at S=J_(nu+1)/J_nu=i.
+- Derived exact fold derivatives: g_u=0, g_c=(2nu+1)/(1+c^2)>0, and g_uu=2(2nu+1)/u>0. Thus every such fold is a strict local minimum and is nondegenerate; the complex zero is simple for z!=0.
+- Since dc/dq=-c^3/2, the local pair-birth half-separation is
+  sqrt[u_* c_*^3 (q-q_*)/(2(1+c_*^2))] + o(sqrt(q-q_*)).
+  This gives an explicit local coefficient for every fold, not just j=1/2.
+- Added docs/AUDIT_013.md and research_code/verify_general_fold_pair_birth.py.
+- Numerical validation at selected low-u folds for j=1/2 through 11/2 and relative q offsets 1e-4,1e-6,1e-8: measured/predicted half-separation ratios converge to 1; maximum normalized archived exact-determinant residual across both parity checks is 1.05e-14.
+- This is a local fold theorem only. Global first-threshold minimality for l>=1, complete first-quadrant zero enumeration, threshold ordering, and new physical consequences remain open.
