@@ -165,3 +165,36 @@ Artifacts:
 - research_data/gioia_material_q_threshold_comparison.csv
 
 Revised claim boundary: the candidate contribution is a parameter-resolved fold/threshold analysis and local pair-birth law for zero crossings within a known arbitrary-j spherical hard-wall spectrum. Arbitrary-j quantization, the continuum model, and the j=1/2 Bi2Te3-like gap closure are prior art. PRB novelty remains unestablished pending a global higher-j first-fold theorem, rigorous zero-count control, uniform large-j remainder bounds, deeper special-function comparison, and a physical consequence robust beyond the ideal hard-wall continuum assumptions.
+
+
+## Audit 017 — interval-certified global first folds for j=1/2, 3/2, 5/2 (2026-12-09)
+
+The previous numerical search was upgraded into a global first-fold argument for the first three angular sectors.
+
+### Analytic localization
+
+Using the explicit spherical-Hankel representation, define finite Laurent polynomials A_l and B_l such that at any first-quadrant fold zero z=x+iy,
+exp(-2y)=|B_l(z)/A_l(z)|. Triangle bounds give |B_l/A_l| >= K/r for r>=r0, with (r0,K) equal to (1,1/3), (3,3/11), (10,15/31), and (18,20/31) for l=0,1,2,3. If q_fold=1+(x/y)^2<=Q, then r<=sqrt(Q)y and
+2y<=log(sqrt(Q)y/K).
+Choosing Q rounded upward from each candidate threshold gives quarter-disk radius bounds 5.03589024, 11.00567915, 13.55729147, and 16.74985349. Thus any fold with q no larger than the candidate threshold must lie inside radii 5.1, 11.1, 14, and 18 respectively.
+
+### Origin exclusion and contour count
+
+The entire auxiliary function K_l has a known origin factor. After dividing it out, L_l=K_l/z^(2l+3) is analytic and nonzero near z=0. A Taylor-series majorant bounds the relative variation of L_l on |z|<=sqrt(2)/10 by 0.233466, 0.205180, and 0.193077 for l=0,1,2, all below 1/4. This removes the spurious zero at the origin from the fold count.
+
+For the positive-real axis, outer quarter-circle and positive-imaginary-axis segments, mpmath.iv interval enclosures bound K_l at each contour midpoint and K_l' over a box enclosing the segment. Adaptive cells are accepted only when the derivative bound times half the path length is smaller than 0.95 times the lower bound on |K_l(midpoint)|. Each segment image therefore lies in a disk excluding zero, and its principal endpoint phase increment equals the continuous phase increment. The inner quarter-circle is handled using the known z^(2l+3) phase and the Taylor enclosure of L_l.
+
+The resulting interval winding counts are exactly 1, 2, and 3 for l=0,1,2. The sums of interval endpoint arguments enclose those integers uniquely. Each counted zero was also isolated in a disjoint 1e-18-by-1e-18 real/imaginary box using a Krawczyk inclusion. The interval q_fold ranges are strictly ordered within each sector.
+
+Therefore, the lowest q_fold values 13.759669771176105..., 35.434935274891596..., and 66.186789439151949... are globally minimal in their respective first-quadrant fold families for j=1/2, 3/2, and 5/2. This is the first global first-fold result in the project beyond the original j=1/2 numerical work.
+
+### Artifacts
+
+- docs/AUDIT_017.md
+- research_code/verify_global_first_fold_low_sectors.py
+- research_data/global_first_fold_low_sectors_summary.json
+- The executable script also writes the more detailed research_data/global_first_fold_low_sectors.json.
+
+### Remaining boundary
+
+The l=3 tail localization is derived, but its interval contour count is not completed. No global result is claimed for j>=7/2. The result concerns the ideal continuum hard-wall model only; it neither overcomes the known arbitrary-j spectrum prior art nor establishes robustness or a material-specific prediction.
