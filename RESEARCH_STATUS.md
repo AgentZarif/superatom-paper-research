@@ -115,3 +115,21 @@ At the finest contour resolution, the maximum phase increments are 0.01423, 0.70
 
 The script writes the full roots and contour-resolution record to research_data/complex_fold_argument_principle.json when run. This is a sampled high-precision argument-principle audit, not an interval-certified winding count. The agreement with dense Newton search and resolution stability supports completeness only inside the finite rectangle; it does not prove a global first-fold theorem.
 
+
+## Audit 014 — enlarged finite-domain fold-zero count (2026-12-09)
+
+The corrected spherical-Bessel recurrence was run on the larger rectangle 0.001<Re(z)<100, 0.001<Im(z)<10. At 70 decimal digits, sampled argument-principle winding counts were stable across 750, 1,500, and 3,000 points per edge. Dense multi-start SciPy Newton enumeration agreed exactly:
+- j=1/2: 31 zeros;
+- j=3/2: 31 zeros;
+- j=5/2: 30 zeros;
+- j=7/2: 30 zeros.
+
+The first fold q values in all four sectors are unchanged from Audit 011. The largest finest-resolution phase step is 2.26514 (<pi); the smallest boundary |F| is 2.69e-11 for j=7/2. This is substantially stronger bounded-domain evidence that no lower-q fold was missed inside the enlarged rectangle.
+
+Artifacts:
+- docs/AUDIT_014.md
+- research_code/complex_fold_extended_domain.py
+- research_data/complex_fold_extended_domain_summary.json
+- The full root list and contour samples are generated in research_data/complex_fold_extended_domain.json when the script runs.
+
+The larger rectangle does not establish a global first-fold theorem. The winding is sampled and not interval-certified, and no zeros outside the finite rectangle are counted.
