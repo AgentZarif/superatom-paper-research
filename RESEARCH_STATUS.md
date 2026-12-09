@@ -133,3 +133,18 @@ Artifacts:
 - The full root list and contour samples are generated in research_data/complex_fold_extended_domain.json when the script runs.
 
 The larger rectangle does not establish a global first-fold theorem. The winding is sampled and not interval-certified, and no zeros outside the finite rectangle are counted.
+
+
+## Audit 015 — j=3/2 finite-difference confirmation (2026-12-09)
+
+A higher-angular-momentum pair was checked against the original radial finite-difference Hamiltonian. For A=B=1, M=10, q=4BM/A^2=40, j=3/2, the scalar Bessel-ratio equation gives u=beta R values 4.863553928705106 and 5.306564657585434, hence R=1.5575838230700534 and 1.6994608033329595. The archived exact determinant vanishes in both parity sectors with maximum absolute normalized residual 2.23e-15.
+
+The radial Hamiltonian in code/ti_sphere.py was then used with parity +1 and n=80,100,120,160,200,240,320,400 radial points. The signed eigenvalue nearest zero was bracketed and polished at each n. Errors in the two crossing radii decrease from 1.52e-4 and 1.43e-4 at n=80 to 6.21e-6 and 5.83e-6 at n=400. At the exact roots the parity-minus finite-difference eigenvalues have the opposite signs from parity-plus, and the exact determinant vanishes in both parities.
+
+Artifacts:
+- docs/AUDIT_015.md
+- research_code/verify_higher_j_finite_difference.py
+- research_data/higher_j_finite_difference_summary.json
+- The full radius/grid sequence is generated in research_data/higher_j_finite_difference_check.json when the script runs.
+
+This confirms one numerical j=3/2 crossing pair in the finite-difference realization of the same hard-wall model. It does not prove global root-count completeness, establish a material-specific parameter set, or establish robustness to other boundary conditions. The already-published hard-wall spectrum remains a novelty constraint.
