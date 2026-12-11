@@ -161,9 +161,9 @@ The exact clean-room source and complete numerical results are stored as gzip-co
 
 From the repository root, decompress and run:
 
-    gzip -dk research_code/verify_global_first_fold_l0_to_l4.py.gz
+    gzip -dc research_code/verify_global_first_fold_l0_to_l4.py.gz > research_code/verify_global_first_fold_l0_to_l4.py
     python research_code/verify_global_first_fold_l0_to_l4.py
-    gzip -dk research_code/verify_j7_2_finite_difference.py.gz
+    gzip -dc research_code/verify_j7_2_finite_difference.py.gz > research_code/verify_j7_2_finite_difference.py
     python research_code/verify_j7_2_finite_difference.py
 
 The global verifier writes research_data/global_first_fold_l0_to_l4.json; the finite-difference verifier writes research_data/j7_2_finite_difference_check.json. Both require the dependencies in requirements.txt, including mpmath>=1.3.0.
