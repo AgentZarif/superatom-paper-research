@@ -33,7 +33,7 @@ Extract the full source snapshot into a separate directory, then run its tests f
 
 The 2026-12-11 clean rerun passed 16/16 core tests and 10/10 upgrade tests with BLAS thread counts limited to one. The original source archive is not expanded into ordinary tracked paths in this repository, so the commands above must be run from the extracted snapshot.
 
-The new interval verifier and j=7/2 finite-difference verifier are stored as gzip-compressed Python source files under research_code/. Decompress them with gzip -dk before running; their exact generated result files are likewise preserved in research_data/ as .json.gz. See docs/AUDIT_018.md.
+The new interval verifier and j=7/2 finite-difference verifier are stored as gzip-compressed Python source files under research_code/. Extract them with gzip -dc file.py.gz > file.py before running; their exact generated result files are likewise preserved in research_data/ as .json.gz. See docs/AUDIT_018.md.
 
 ## Research status and scientific caution
 
