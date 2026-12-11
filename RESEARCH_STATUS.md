@@ -231,7 +231,7 @@ Artifacts committed:
 - research_data/j7_2_finite_difference_check.json.gz
 - research_data/validation_rerun_2026-12-11.json
 
-The compressed files are byte-for-byte gzip copies of the clean-room Python verifier and its full generated outputs. Decompress with gzip -dk before running; commands are in Audit 018.
+The compressed files are byte-for-byte gzip copies of the clean-room Python verifier and its full generated outputs. Extract source with gzip -dc file.py.gz > file.py before running; commands are in Audit 018.
 
 ### Independent j=7/2 finite-difference confirmation
 
