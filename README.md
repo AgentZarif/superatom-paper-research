@@ -11,29 +11,34 @@ They are kept together here because they arrived in one source archive, **not** 
 
 ## Repository layout
 
-- code/ — text bootstrap for the exact and radial TI solvers.
+- code/ — text bootstrap for the exact and radial TI solvers. The tracked code/ti_exact.py includes the repeated-root repair in Audit 019.
 - superatom-paper-research-full.zip — full working-tree source snapshot, including the original data, figures, tests, and logs.
 - superatom-paper-research-full.bundle — portable Git history/source bundle.
-- research_code/ and research_data/ — additional zero-mode, fold-threshold, interval-count, and finite-difference audits.
-- docs/AUDIT_001.md through docs/AUDIT_018.md — source, mathematical, numerical, and literature audits.
+- research_code/ and research_data/ — additional zero-mode, fold-threshold, interval-count, finite-difference, and confluent-limit audits.
+- docs/AUDIT_001.md through docs/AUDIT_019.md — source, mathematical, numerical, software, and literature audits.
 - RESEARCH_STATUS.md — dated research log, current gate, limitations, and next tasks.
 - RESULTS_REGISTRY.md — provenance table for the original archive's reported quantities.
 - CHECKSUMS.sha256 — checksum manifest for the original archive files as originally supplied. It is retained as source provenance; after research edits it is not a checksum of every file in this Git repository.
 
 ## Setup and source tests
 
-Extract the full source snapshot into a separate directory, then run its tests from the extracted project root:
+Extract the full source snapshot into a separate directory. Overlay the newer exact solver from this repository before testing, because the ZIP preserves the pre-Audit-019 source version:
 
     unzip superatom-paper-research-full.zip -d source-extracted
+    cp code/ti_exact.py source-extracted/PRB_TI_Sphere_Research/code/ti_exact.py
+    python -m pip install -r source-extracted/PRB_TI_Sphere_Research/requirements.txt
     cd source-extracted/PRB_TI_Sphere_Research
-    python -m pip install -r requirements.txt
     python code/tests.py
     python code/tests_upgrades.py
     python research_code/verify_zero_mode_crossings.py
 
-The 2026-12-11 clean rerun passed 16/16 core tests and 10/10 upgrade tests with BLAS thread counts limited to one. The original source archive is not expanded into ordinary tracked paths in this repository, so the commands above must be run from the extracted snapshot.
+The 2026-12-11 clean rerun passed 16/16 core tests and 10/10 upgrade tests with BLAS thread counts limited to one. The repository-root confluent regression should be run from the repository checkout, not the extracted ZIP:
 
-The new interval verifier and j=7/2 finite-difference verifier are stored as gzip-compressed Python source files under research_code/. Extract them with gzip -dc file.py.gz > file.py before running; their exact generated result files are likewise preserved in research_data/ as .json.gz. See docs/AUDIT_018.md.
+    python research_code/verify_confluent_ti_exact_limit.py
+
+It tests the repeated-root branch of code/ti_exact.py and writes research_data/confluent_ti_exact_limit_check.json. The full numerical checks and derivation are in docs/AUDIT_019.md.
+
+The global first-fold verifier and j=7/2 finite-difference verifier are stored as gzip-compressed Python source files under research_code/. Extract them with gzip -dc file.py.gz > file.py before running; their exact generated result files are likewise preserved in research_data/ as .json.gz. See docs/AUDIT_018.md.
 
 ## Research status and scientific caution
 
