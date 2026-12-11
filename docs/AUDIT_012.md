@@ -95,11 +95,11 @@ Test coverage:
 
 The maximum relative error between the divided difference at relative split \(10^{-5}\) and the Wronskian was \(9.96\times10^{-10}\). All sampled ordered Wronskians were negative and all reversed Wronskians positive. These numerical checks validate the limiting algebra and implementation; the strict sign is supplied analytically by the cited monotonicity theorem.
 
-## 6. Concrete software defect identified
+## 6. Concrete software defect identified and subsequent repair
 
-The archived ti_exact.F normalizes its determinant by the separation of the two bulk roots. At exact equality that separation is zero and the raw determinant is also zero because the two columns coincide. The function consequently returns zero for every tested radius and sector. This output is a basis-degeneracy artifact, not a physical zero mode.
+The original implementation of code/ti_exact.py normalized its determinant by the separation of the two bulk roots. At exact equality that separation is zero and the raw determinant is also zero because the two columns coincide. The original implementation therefore returned zero for every tested radius and sector. This output was a basis-degeneracy artifact, not a physical zero mode.
 
-Do not use ti_exact.F as a zero-mode test at \(A^2=4BM\) without a confluent-basis implementation. The helper script records this behavior and the nonzero limiting determinant. The general energy solver has not been rewritten in this audit.
+**This defect has since been repaired.** Audit 019 documents the confluent divided-difference implementation now present in code/ti_exact.py. The solver switches to that limit when the relative root separation is at most 1e-5, preserving continuity as the roots merge and avoiding cancellation in the two-term determinant. The dedicated regression script research_code/verify_confluent_ti_exact_limit.py checks both parities and j=1/2 through 11/2, and approaches q=1 from either side. Thus the warning above describes the pre-repair implementation, not the current committed source.
 
 ## 7. Literature note and scope
 
