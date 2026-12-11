@@ -198,3 +198,54 @@ Therefore, the lowest q_fold values 13.759669771176105..., 35.434935274891596...
 ### Remaining boundary
 
 The l=3 tail localization is derived, but its interval contour count is not completed. No global result is claimed for j>=7/2. The result concerns the ideal continuum hard-wall model only; it neither overcomes the known arbitrary-j spectrum prior art nor establishes robustness or a material-specific prediction.
+
+
+## Checkpoint 022 — clean-room global first-fold proof extended through j=9/2 (2026-12-11)
+
+This checkpoint supersedes earlier status statements that interval verification had only been completed through j=5/2 or j=7/2. A clean-room verifier was written from the mathematical reduction and independently rerun against the source archive. It uses mpmath interval arithmetic at 60 decimal digits for the contour, 80-digit point roots, explicit origin and inner-arc phase bounds, exact Laurent-polynomial tail inequalities, and Krawczyk root-box inclusions.
+
+The certified first-quadrant zero counts are:
+- j=1/2: 1 root in radius R=5.1, 26 adaptive contour cells.
+- j=3/2: 2 roots in R=11.1, 65 cells.
+- j=5/2: 3 roots in R=14, 189 cells.
+- j=7/2: 4 roots in R=18, 1,375 cells.
+- j=9/2: 7 roots in R=30, 18,001 cells.
+
+Each interval winding count matches the number of Krawczyk-isolated roots. All root-box inclusions are strict, all q_fold intervals are disjoint and ordered, the small-origin disk is excluded, the inner-arc phase-variation bound is strictly below pi, and the analytic tail inequality confines any candidate with q_fold no larger than the first listed threshold to the certified quarter-disk. Therefore the first fold is globally minimal for j=1/2,3/2,5/2,7/2,9/2 within the ideal continuum spherical hard-wall model. This is not a proof for every half-integer j.
+
+First-threshold values:
+- j=1/2: q*=13.75966977117610547...
+- j=3/2: q*=35.43493527489159617...
+- j=5/2: q*=66.18678943915194908...
+- j=7/2: q*=105.81355939367535423...
+- j=9/2: q*=154.18768918739940146...
+
+The inner-arc phase bounds that were missing from the earlier proof write-up are 0.9440015688, 0.7599089479, 0.6836840257, 0.6420092362, and 0.6157393244 radians respectively. This repairs an actual logical gap: origin zero-freeness alone does not justify choosing the principal endpoint argument on the inner contour arc.
+
+Artifacts committed:
+- docs/AUDIT_018.md
+- research_code/verify_global_first_fold_l0_to_l4.py.gz
+- research_data/global_first_fold_l0_to_l4.json.gz
+- research_data/global_first_fold_l0_to_l4_summary.json
+- research_code/verify_j7_2_finite_difference.py.gz
+- research_data/j7_2_finite_difference_check.json.gz
+- research_data/validation_rerun_2026-12-11.json
+
+The compressed files are byte-for-byte gzip copies of the clean-room Python verifier and its full generated outputs. Decompress with gzip -dk before running; commands are in Audit 018.
+
+### Independent j=7/2 finite-difference confirmation
+
+At A=B=1, M=32.5, q=130, j=7/2, the exact Bessel-ratio equation gives radii 1.2858295904081087 and 1.377866056800972. The archived exact determinant vanishes in both parities with maximum absolute normalized residual 2.92e-15. The original radial finite-difference Hamiltonian reproduces both crossings for both parities on grids n=80 through 400. At n=400 the maximum radius error is 5.22e-6. This is a mathematical-model cross-check, not a mapped material prediction.
+
+### Regression rerun and execution notes
+
+On 2026-12-11, from a clean extraction of the committed source ZIP, with OPENBLAS_NUM_THREADS=1, OMP_NUM_THREADS=1, MKL_NUM_THREADS=1, NUMEXPR_NUM_THREADS=1:
+- code/tests.py: 16/16 passed.
+- code/tests_upgrades.py: 10/10 passed.
+- research_code/verify_zero_mode_crossings.py: completed; the two j=1/2 radii reproduce the archived exact determinant with maximum residual 1.74e-16.
+
+A stricter experiment at 80 interval digits and a 0.90 contour-cell acceptance factor exceeded the current execution limit. It is not counted as a pass. The next l=5 (j=11/2) global interval proof also exceeded the execution limit; no global result is claimed for j>=11/2. The executable 60-digit verifier and outputs are the completed reproducible result.
+
+### Scientific boundary
+
+Gioia et al. (2019) already derive the arbitrary-j spherical hard-wall spectrum for this model. This project adds a parameter-resolved global first-fold classification for the first five angular sectors; it does not claim a new spectrum, new quantization equation, real-material prediction, or boundary/lattice robustness. The q=130 example lies outside the six-material parameter table checked in Audit 016. Novelty and a physical consequence beyond the known hard-wall spectrum remain open.
