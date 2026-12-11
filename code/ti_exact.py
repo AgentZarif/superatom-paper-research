@@ -43,11 +43,76 @@ def det_parts(E, j2, P, M, A, B, R):
     return t1 - t2, abs(t1) + abs(t2), k2
 
 
+def _confluent_F(E, j2, P, M, A, B, R, k2_value):
+    """Confluent limit of the normalized determinant when k_1^2 == k_2^2.
+
+    Write x=k^2 and let f_a(x)=j_la(sqrt(x) R), f_b(x)=j_lb(sqrt(x) R).
+    The divided-difference limit of the two-root determinant is
+
+        D/(x_2-x_1) -> f_a rho' f_b + rho (f_a f_b' - f_a' f_b).
+
+    Derivatives are with respect to x. This is the generalized radial basis
+    required when the two characteristic roots coincide. The normalization
+    is the continuous limit of the original two-root residual whenever the
+    common boundary factors are nonzero.
+    """
+    la, lb, case = sector_case(j2, P)
+    x = complex(k2_value)
+    k = np.sqrt(x + 0j)
+    if abs(k) < 1e-14 or abs(A) < 1e-300:
+        # The zero-wave-number double-root corner is a separate band-edge
+        # singularity; it is not the A^2=4BM, E=0 confluence treated here.
+        raise FloatingPointError("Confluent determinant is singular at k=0 or A=0")
+
+    if case == 1:
+        rho = (E - M + B * x) / (A * k)
+        rho_prime = (B * x - E + M) / (2.0 * A * k**3)
+    else:
+        rho = (M - B * x - E) / (A * k)
+        rho_prime = (E - M - B * x) / (2.0 * A * k**3)
+
+    za, zb = k * R, k * R
+    fa = spherical_jn(la, za)
+    fb = spherical_jn(lb, zb)
+    dfa = spherical_jn(la, za, derivative=True) * R / (2.0 * k)
+    dfb = spherical_jn(lb, zb, derivative=True) * R / (2.0 * k)
+
+    term_rho_prime = fa * rho_prime * fb
+    term_b_derivative = fa * rho * dfb
+    term_a_derivative = dfa * rho * fb
+    divided_difference = term_rho_prime + term_b_derivative - term_a_derivative
+
+    # Match the continuous limit of the pre-existing normalization.  If
+    # x_2-x_1 is the root separation, then
+    #   (|t_1|+|t_2|) * |x_2-x_1|/(|x_1|+|x_2|)
+    # divided by |x_2-x_1| tends to |f_a rho f_b|/|x|.  Retaining this
+    # normalization makes F(E,...,R) continuous as the two bulk roots merge
+    # whenever the common boundary factors are nonzero.
+    common_term = fa * rho * fb
+    limit_scale = abs(common_term) / abs(x)
+    if limit_scale <= 1e-290:
+        # At a zero of a common boundary factor, the old normalization
+        # vanishes at higher order and the normalized residual diverges.
+        # A large finite sentinel preserves log-scan compatibility while
+        # correctly classifying this point as far from an eigenvalue.
+        return float(1e290)
+    return float(abs(divided_difference) / limit_scale)
+
+
 def F(E, j2, P, M, A, B, R):
-    """Normalised, regime-independent non-negative measure of the determinant (zero <=> eigenvalue).
-    The factor |k1^2-k2^2| removes the spurious zero where the two roots coincide."""
+    """Normalized non-negative determinant residual (zero iff a level is present).
+
+    Away from a repeated bulk root this is the two-root determinant divided
+    by the relative root separation. At a coincident pair it uses the exact
+    confluent divided-difference limit rather than returning a false zero.
+    """
     d, S, k2 = det_parts(E, j2, P, M, A, B, R)
-    sep = abs(k2[0] - k2[1]) / (abs(k2[0]) + abs(k2[1]) + 1e-300)
+    denom = abs(k2[0]) + abs(k2[1]) + 1e-300
+    sep = abs(k2[0] - k2[1]) / denom
+    # Switch early enough to avoid catastrophic cancellation in d=t1-t2.
+    # The divided-difference approximation has a symmetric O(sep^2) error.
+    if sep <= 1e-5:
+        return _confluent_F(E, j2, P, M, A, B, R, 0.5 * (k2[0] + k2[1]))
     return abs(d) / (S * sep + 1e-300)
 
 
