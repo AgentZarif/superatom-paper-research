@@ -249,3 +249,46 @@ A stricter experiment at 80 interval digits and a 0.90 contour-cell acceptance f
 ### Scientific boundary
 
 Gioia et al. (2019) already derive the arbitrary-j spherical hard-wall spectrum for this model. This project adds a parameter-resolved global first-fold classification for the first five angular sectors; it does not claim a new spectrum, new quantization equation, real-material prediction, or boundary/lattice robustness. The q=130 example lies outside the six-material parameter table checked in Audit 016. Novelty and a physical consequence beyond the known hard-wall spectrum remain open.
+
+
+## Checkpoint 023 — repeated-root residual repaired in the exact solver (2026-12-11)
+
+Audit 012 proved that the ideal hard-wall model has no zero-energy state at the critical equality \(A^2=4BM\), but the archived numerical residual still returned zero at every tested radius because it divided a coincident-root determinant by the vanishing root-separation factor. This was a real solver defect, not merely a missing comment.
+
+The tracked code/ti_exact.py now evaluates the confluent divided-difference limit when the relative \(k^2\)-root separation is at most \(10^{-5}\). For \(x=k^2\), \(f_a(x)=j_{l_a}(\sqrt{x}R)\), and \(f_b(x)=j_{l_b}(\sqrt{x}R)\), the determinant quotient is
+\[
+\lim_{x_2\to x_1=x}\frac{D(x_1,x_2)}{x_2-x_1}
+=f_a\rho'f_b+f_a\rho f_b'-f_a'\rho f_b.
+\]
+The implementation uses the derivatives of the two sector-dependent spinor amplitude ratios and preserves the continuous limit of the original normalization. The early switch also avoids cancellation when roots are close but not yet bit-identical. At common-boundary-factor zeros, where the original normalization diverges, it returns a large finite sentinel instead of a false zero. A coincident zero-wave-number corner remains a separate singular case and raises FloatingPointError; the solver does not silently classify it.
+
+### Regression evidence
+
+Added research_code/verify_confluent_ti_exact_limit.py and research_data/confluent_ti_exact_limit_summary.json. The full generated output is reproduced by the script.
+
+Coverage:
+- \(A=B=1,M=1/4,E=0,q=1\);
+- \(j=1/2,3/2,5/2,7/2,9/2,11/2\);
+- both parities;
+- six radii \(R=0.1,0.7,1.7,3.2,5,9\);
+- 72 exact-equality residual cases and 1,008 continuity comparisons from both sides, with \(|q-1|\) from \(10^{-3}\) to \(10^{-11}\).
+
+All 72 equality residuals are finite and strictly positive; the range is [0.1413838904, 0.4999871799]. At \(|q-1|=10^{-7}\), the maximum absolute difference from the equality value is \(5.00316\times10^{-8}\); at \(10^{-11}\), it is \(6.23068\times10^{-12}\). This confirms numerical continuity of the residual from both sides.
+
+After the final \(10^{-5}\) separation threshold and normalization were applied:
+- code/tests.py: **16/16 passed**.
+- code/tests_upgrades.py: **10/10 passed**.
+- research_code/verify_confluent_ti_exact_limit.py: **PASS**, 72 equality cases and 1,008 continuity comparisons.
+- research_code/verify_zero_mode_crossings.py: rerun completed; status remains “reproduced; not a novelty claim”.
+
+Artifacts:
+- code/ti_exact.py — patched exact solver.
+- docs/AUDIT_019.md — derivation and code behavior.
+- research_code/verify_confluent_ti_exact_limit.py — executable regression.
+- research_data/confluent_ti_exact_limit_summary.json — compact result summary.
+
+README.md now tells users to overlay the updated tracked code/ti_exact.py onto the original ZIP extraction before running the source tests, because the committed ZIP intentionally preserves the pre-repair source archive. Audit 012 section 6 is marked as a historical defect, now repaired by this checkpoint.
+
+### Scope
+
+This fix makes the exact determinant residual well behaved at the repeated-root limit in the tested regime. It does not rewrite the full solver into an explicit generalized-eigenfunction basis at every possible multiple-root configuration. The analytic no-zero theorem at equality remains the Wronskian/modified-Bessel monotonicity result in Audit 012; the new test is a numerical regression, not a replacement proof.
