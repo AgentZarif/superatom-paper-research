@@ -127,7 +127,7 @@ def main() -> dict:
         "caveats": [
             "The two Bi2Te3-like zero crossings are already reported in Gioia et al. (2019).",
             "The analytic j=1/2 equation and first-lobe tangency are candidate extensions, not yet literature-cleared novelty.",
-            "The equality case A^2=4BM in the archived zero-mode theorem requires a confluent-basis treatment.",
+            "The equality case A^2=4BM is addressed separately using the confluent-basis Wronskian in docs/AUDIT_012.md; this script itself only checks q=19.",
         ],
     }
     out_path = ROOT / "research_data" / "zero_mode_crossing_audit.json"
