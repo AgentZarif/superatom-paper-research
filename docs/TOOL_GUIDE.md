@@ -1,0 +1,130 @@
+# Spherical TI Toolkit — user guide
+
+The repository now includes an installable Python package and a command-line program for numerical work with the continuum spherical hard-wall topological-insulator (TI) model. It makes the exact determinant and numerical searches reusable; it is not a proof engine.
+
+## 1. Installation
+
+Use Python 3.10 or newer. From the repository root:
+
+\`\`\`bash
+python -m venv .venv
+# Linux/macOS:
+source .venv/bin/activate
+# Windows PowerShell:
+# .venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+python -m pip install -e .
+\`\`\`
+
+The editable install exposes the \`spherical-ti\` command. The package requires NumPy and SciPy. Check the installation with:
+
+\`\`\`bash
+spherical-ti --version
+spherical-ti validate
+\`\`\`
+
+You can also use \`python -m superatom_ti\`.
+
+## 2. Model and parameters
+
+The implemented continuum Hamiltonian is
+
+\[
+H(\mathbf{k})=(M-B|\mathbf{k}|^2)\tau_z+
+A\tau_x(\boldsymbol{\sigma}\cdot\mathbf{k}),\qquad \hbar=1.
+\]
+
+The first user-facing release requires finite positive \`A\`, \`B\`, and \`M\`. All parameters and radii must use one consistent unit convention. The dimensionless control parameter is
+
+\[
+q=\frac{4BM}{A^2}.
+\]
+
+A sector is labelled by positive half-integer total angular momentum \`j=0.5, 1.5, 2.5, ...\` and parity \`P=+1\` or \`-1\`. The radial hard-wall boundary is imposed at \`r=R\`.
+
+This tool currently covers the continuum TI model only. The spherical-jellium/SOC study in the historical archive is a separate physical model and is not mixed into these calculations.
+
+## 3. Command-line examples
+
+### Evaluate one determinant residual
+
+\`\`\`bash
+spherical-ti residual --A 1 --B 1 --M 4.75 --energy 0 \\
+  --j 0.5 --parity 1 --radius 1.5968885466001494
+\`\`\`
+
+The JSON output includes the normalized determinant residual. A value close to zero indicates that the chosen energy and radius satisfy the hard-wall condition to numerical precision. It is not an uncertainty estimate.
+
+### Scan for zero-energy radii
+
+\`\`\`bash
+spherical-ti zero-modes --A 1 --B 1 --M 4.75 \\
+  --j 0.5 --parity 1 --radius-min 1.3 --radius-max 2.2 \\
+  --samples 801 --tolerance 1e-7
+\`\`\`
+
+The result lists candidate radii, residuals, and the local grid brackets used in refinement. Increase \`--samples\` to resolve closely spaced candidates, and re-evaluate each reported candidate with the \`residual\` command.
+
+### Scan an energy interval at fixed radius
+
+\`\`\`bash
+spherical-ti spectrum --A 1 --B 1 --M 4.75 \\
+  --j 0.5 --parity 1 --radius 1.7 \\
+  --energy-min -5 --energy-max 5 --samples 2400 --tolerance 1e-7
+\`\`\`
+
+This returns local minima whose residual is below the requested tolerance. Narrow energy windows around a level and denser grids can improve refinement.
+
+### Inspect the supported functionality
+
+\`\`\`bash
+spherical-ti info
+\`\`\`
+
+All commands emit JSON so results can be saved and consumed by scripts.
+
+## 4. Python API
+
+\`\`\`python
+from superatom_ti import TIModel, determinant_residual, scan_zero_modes
+
+model = TIModel(A=1.0, B=1.0, M=4.75)
+residual = determinant_residual(
+    model, energy=0.0, j=0.5, parity=+1, radius=1.5968885466001494
+)
+print("F =", residual)
+
+result = scan_zero_modes(
+    model, j=0.5, parity=+1,
+    radius_min=1.3, radius_max=2.2,
+    samples=801, tolerance=1e-7,
+)
+print(result["candidates"])
+\`\`\`
+
+Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, and \`validate_installation\`.
+
+## 5. Numerical limitations — read before interpreting results
+
+- The zero-mode and energy scans evaluate a finite grid, identify local minima of a non-negative residual, and refine each minimum. This can miss narrow roots, merge close roots, or return no candidates even when a root exists.
+- A result with no candidates is **not** evidence that no eigenvalue or zero mode exists.
+- The scans do not calculate a certified root count, interval enclosure, error bar, or uncertainty estimate.
+- Validate candidate roots by evaluating the residual directly, increasing grid density, changing scan windows, and comparing with an independent radial discretization where possible.
+- The confluent repeated-root residual at \(A^2=4BM, E=0\) is handled by a divided-difference limit. The separate coincident zero-wave-number corner remains outside the supported implementation.
+- The ideal continuum hard-wall boundary condition is not a general material model. No lattice/boundary robustness or material-specific prediction is implied by a successful run.
+
+The exact solver derives from the archived two-root spherical quantization determinant. The repeated-root implementation and its regression evidence are documented in [Audit 019](AUDIT_019.md). The broader fold classification is globally certified only for the first five angular sectors in the stated ideal continuum model; it is not an all-\(j\) theorem. See [Audit 018](AUDIT_018.md) and [RESEARCH_STATUS.md](../RESEARCH_STATUS.md).
+
+## 6. Validation and provenance
+
+Run:
+
+\`\`\`bash
+python -m unittest discover -s tests -v
+spherical-ti validate
+\`\`\`
+
+The self-check exercises known \(j=1/2\) zero-mode radii at \(q=19\), the repeated-root equality case \(q=1\), continuity across that equality, and recovery of the known pair by the radius scanner. These are regression checks against selected archived benchmarks, not a proof of global spectral completeness.
+
+The repository remains private. No redistribution license has been granted for the full historical archive; confirm ownership and licensing before publishing or redistributing the package.
