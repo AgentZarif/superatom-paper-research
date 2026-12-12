@@ -311,7 +311,7 @@ The repository now includes an installable Python package and CLI for the contin
 
 The two scan commands use finite-grid local-minimum searches followed by bounded minimization. Their output explicitly identifies them as non-certified. A no-candidate result is not proof of absence, and the scans do not claim complete eigenvalue or zero-mode counts. Users are instructed to refine the grid and independently validate each candidate.
 
-The smoke tests cover the known j=1/2 zero-mode pair at q=19 in both parity sectors, positive finite residuals at the repeated-root equality q=1, continuity near q=1, and candidate recovery by the radius scanner. Automated CI was triggered by the tool commit; its final result is to be recorded after the run completes.
+The smoke tests cover the known j=1/2 zero-mode pair at q=19 in both parity sectors, positive finite residuals at the repeated-root equality q=1, continuity near q=1, and candidate recovery by the radius scanner. The corrected CI workflow completed successfully on Python 3.10, 3.11, and 3.12, and the historical-source compatibility job also passed. The latter extracted the archived ZIP, overlaid the maintained package and compatibility shim, then passed the original core suite (16/16), upgrade suite (10/10), zero-mode reproduction, and the confluent repeated-root regression (72 equality cases and 1,008 continuity comparisons). An initial CI run exposed a legacy import-path issue in the shim; the shim was fixed to add the project root, and the subsequent full workflow passed.
 
 ### Release boundary
 
