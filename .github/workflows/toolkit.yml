@@ -53,3 +53,6 @@ jobs:
           python research_code/verify_zero_mode_crossings.py
       - name: Run confluent repeated-root audit
         run: python research_code/verify_confluent_ti_exact_limit.py
+      - name: Verify packaged finite-difference operator against archived implementation
+        working-directory: /tmp/source-extracted/PRB_TI_Sphere_Research
+        run: python "$GITHUB_WORKSPACE/research_code/verify_toolkit_fd_operator.py" "$PWD"
