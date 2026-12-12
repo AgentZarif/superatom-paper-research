@@ -1,7 +1,7 @@
 import math
 import unittest
 
-from superatom_ti import TIModel, determinant_residual, scan_zero_modes, validate_installation
+from superatom_ti import TIModel, determinant_residual, scan_energy_levels, scan_zero_modes, validate_installation
 
 
 class ToolkitTests(unittest.TestCase):
@@ -45,6 +45,20 @@ class ToolkitTests(unittest.TestCase):
         self.assertEqual(len(actual), 2)
         for value, target in zip(actual, expected):
             self.assertLess(abs(value - target), 2e-4)
+
+
+    def test_spectrum_scan_accepts_negative_to_positive_energy_window(self):
+        result = scan_energy_levels(
+            self.model, 0.5, 1, 1.5968885466001494,
+            -0.1, 0.1, samples=401, tolerance=1e-7,
+        )
+        candidates = result["candidates"]
+        self.assertEqual(len(candidates), 1)
+        self.assertLess(abs(candidates[0]["energy"]), 2e-4)
+
+    def test_zero_mode_scan_rejects_nonpositive_radius(self):
+        with self.assertRaises(ValueError):
+            scan_zero_modes(self.model, 0.5, 1, -0.1, 2.0, samples=50)
 
     def test_self_validation(self):
         result = validate_installation()
