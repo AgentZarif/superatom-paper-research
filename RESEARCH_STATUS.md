@@ -319,3 +319,49 @@ This is the first reusable software interface, not yet a public package release.
 
 See `docs/TOOL_GUIDE.md` for use, `pyproject.toml` for packaging, and `.github/workflows/toolkit.yml` for the test workflow.
 
+## Checkpoint 025 — independent radial solver and convergence diagnostics (2026-12-12)
+
+Toolkit version 0.2.0 adds a second numerical route for the continuum spherical TI model. The exact determinant route is retained; the new route discretizes the radial Hamiltonian directly and diagonalizes a compact real-symmetric band matrix.
+
+### User-facing additions
+
+- Python API: `finite_difference_levels(...)` computes all radial finite-difference levels in an energy window.
+- Python API: `convergence_study(...)` compares sorted levels across increasing grid sizes, reports level-count changes, adjacent differences, an observed order estimate, and a second-order Richardson limit estimate.
+- CLI: `spherical-ti fd-spectrum` and `spherical-ti converge`.
+- The banded matrix has half-bandwidth three and is assembled directly, avoiding a dense (2n\times2n) matrix.
+- New scripts: `research_code/verify_toolkit_convergence.py` and `research_code/verify_toolkit_fd_operator.py`.
+- New recorded outputs: `research_data/toolkit_convergence_example.json` and `research_data/toolkit_fd_operator_equivalence_summary.json`.
+
+### Independent operator-equivalence audit
+
+The compact banded operator was compared to the original archived `ti_sphere.sector_H` dense Hamiltonian and its banded eigensolve for:
+- grid sizes 30, 60, 100, and 160;
+- (j=1/2,3/2,5/2,7/2);
+- both parities;
+- the common energy interval ([-0.8,0.8]).
+
+All 32 cases passed. Maximum absolute difference in the selected eigenvalues was 0.0 at the reported floating-point precision. This establishes equivalence of the compact implementation to the archived discretization for those cases. It does not establish convergence to the continuum operator.
+
+### Grid-convergence benchmark
+
+For the known (j=1/2), parity (+1), (q=19), (E=0) root at (R=1.5968885466001494), with (A=B=1), (M=4.75), the finite-difference energies were:
+- (n=80): (3.9596376764\times10^{-4});
+- (n=160): (1.0024542321\times10^{-4});
+- (n=320): (2.5219084185\times10^{-5}).
+
+The observed order estimate was 1.9921. A second-order Richardson estimate was (1.79\times10^{-9}). This is one benchmark demonstrating the expected (O(h^2)) trend; the estimate is not a rigorous error bound and must not be generalized to all levels or parameters.
+
+### CI
+
+The full workflow passed:
+- package installation, unit tests, CLI smoke validation, and convergence benchmark on Python 3.10, 3.11, and 3.12;
+- historical ZIP extraction and package overlay;
+- original source tests 16/16 and upgrade tests 10/10;
+- zero-mode reproduction;
+- confluent repeated-root regression (72 equality cases and 1,008 continuity comparisons);
+- all 32 archived-operator equivalence cases.
+
+### Scope
+
+This is a software and numerical-method improvement, not a new physical result. The finite-difference discretization is independent of the Bessel determinant calculation but reproduces the archive's original radial Hamiltonian. Convergence behavior must still be evaluated per model, sector, and energy window. The tool continues to support the ideal continuum hard-wall TI model with finite positive (A,B,M); no lattice/boundary robustness, material prediction, or all-(j) theorem is added.
+
