@@ -31,6 +31,16 @@ spherical-ti zero-modes --A 1 --B 1 --M 4.75 \\
 
 The CLI emits JSON. The equivalent Python API is available from \`superatom_ti\`.
 
+An independent radial finite-difference spectrum and convergence check are also available:
+
+\`\`\`bash
+spherical-ti fd-spectrum --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
+  --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 --n 240
+
+spherical-ti converge --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
+  --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 --grids 80 160 320
+\`\`\`
+
 **Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
 
 ## What the tool does
@@ -39,6 +49,8 @@ The CLI emits JSON. The equivalent Python API is available from \`superatom_ti\`
 - Scans a radius interval for candidate \(E=0\) modes.
 - Scans an energy interval for candidate levels at fixed radius.
 - Refines candidate minima and returns their residuals and grid brackets.
+- Computes an independent radial finite-difference spectrum with a compact banded solver.
+- Compares grid resolutions and reports convergence-order and Richardson diagnostics.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 
@@ -53,7 +65,7 @@ A\tau_x(\boldsymbol{\sigma}\cdot\mathbf{k}),\qquad \hbar=1.
 
 The arbitrary-\(j\) spherical hard-wall spectrum is prior art; reproducing it is not by itself a novelty claim. Gioia et al., *Physical Review B* **100**, 205417 (2019), DOI: [10.1103/PhysRevB.100.205417](https://doi.org/10.1103/PhysRevB.100.205417), is an important reference point. The current research audits concern parameter-resolved fold thresholds and their mathematical structure, with substantial scope limits.
 
-**Do not interpret a finite-grid scan as a completeness proof.** A no-candidate result does not prove the absence of roots. The toolkit does not certify root counts or uncertainties, and it does not establish lattice/boundary robustness or material-specific predictions. The global first-fold analysis is certified only for \(j=1/2,3/2,5/2,7/2,9/2\) in the ideal continuum hard-wall model—not for all \(j\). Read the research status and audit documents before using scientific claims.
+**Do not interpret a finite-grid scan as a completeness proof.** A no-candidate result does not prove the absence of roots. The determinant scans do not certify root counts or uncertainties. The finite-difference solver is a separate discretization whose errors must be assessed through grid refinement; Richardson estimates are not rigorous bounds. The tool does not establish lattice/boundary robustness or material-specific predictions. The global first-fold analysis is certified only for \(j=1/2,3/2,5/2,7/2,9/2\) in the ideal continuum hard-wall model—not for all \(j\). Read the research status and audit documents before using scientific claims.
 
 ## Repository map
 
