@@ -104,7 +104,7 @@ def main() -> dict:
         "parities": [-1, 1],
         "maximum_absolute_difference": result["maximum_absolute_difference"],
         "interpretation": result["interpretation"],
-    }, indent=2) + "\\n", encoding="utf-8")
+    }, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     return result
 
