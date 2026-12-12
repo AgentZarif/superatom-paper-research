@@ -10,6 +10,7 @@ from typing import Callable
 
 import numpy as np
 from scipy.optimize import minimize_scalar
+from scipy.linalg import eig_banded
 
 from . import _exact
 
@@ -169,6 +170,160 @@ def scan_energy_levels(model: TIModel, j: float, parity: int, radius: float,
         "warning": "A finite scan can miss or merge levels; compare with a denser scan and an independent discretization.",
     }
 
+
+
+def _finite_difference_banded(model: TIModel, j2: int, parity: int,
+                               radius: float, n: int) -> tuple[np.ndarray, float]:
+    """Build the independent radial finite-difference Hamiltonian in band form.
+
+    Basis order is interleaved (a_1,b_1,a_2,b_2,...); the symmetric matrix
+    has half-bandwidth three. This avoids allocating a dense 2n by 2n matrix.
+    """
+    h = radius / (n + 1)
+    r = h * np.arange(1, n + 1, dtype=float)
+    l = (j2 - 1) // 2
+    kappa = (j2 + 1) / 2.0
+    if (-1) ** l == parity:
+        la, lb, sign = l, l + 1, 1.0
+    else:
+        la, lb, sign = l + 1, l, -1.0
+
+    band = np.zeros((4, 2 * n), dtype=float)
+    band[0, 0::2] = model.M - 2.0 * model.B / h**2 - model.B * la * (la + 1) / r**2
+    band[0, 1::2] = -model.M + 2.0 * model.B / h**2 + model.B * lb * (lb + 1) / r**2
+    band[1, 0::2] = model.A * sign * kappa / r
+
+    # Lower diagonal entries of the interleaved symmetric Hamiltonian.
+    for i in range(1, n):
+        band[1, 2 * i - 1] = -model.A / (2.0 * h)
+        band[2, 2 * i - 2] = model.B / h**2
+        band[2, 2 * i - 1] = -model.B / h**2
+    for i in range(n - 1):
+        band[3, 2 * i] = model.A / (2.0 * h)
+    return band, h
+
+
+def finite_difference_levels(model: TIModel, j: float, parity: int, radius: float,
+                             energy_min: float, energy_max: float,
+                             n: int = 240) -> dict:
+    """Compute eigenvalues using an independent radial finite-difference Hamiltonian.
+
+    This discretizes the continuum radial operator directly and solves its
+    real-symmetric band matrix. It does not use the exact Bessel determinant.
+    """
+    j2, p = _sector(j, parity)
+    r = float(radius)
+    elo, ehi = float(energy_min), float(energy_max)
+    if not math.isfinite(r) or r <= 0:
+        raise ValueError("radius must be finite and positive")
+    if not (math.isfinite(elo) and math.isfinite(ehi) and elo < ehi):
+        raise ValueError("energy bounds must be finite and satisfy energy_min < energy_max")
+    if isinstance(n, bool) or not isinstance(n, int) or not 10 <= n <= 5000:
+        raise ValueError("n must be an integer between 10 and 5000")
+
+    band, h = _finite_difference_banded(model, j2, p, r, n)
+    values = eig_banded(
+        band, lower=True, eigvals_only=True, select="v",
+        select_range=(elo, ehi), check_finite=True,
+    )
+    energies = [float(x) for x in np.asarray(values, dtype=float)]
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "method": "independent_radial_finite_difference",
+        "status": "levels_found" if energies else "no_levels_in_window",
+        "model": model.to_dict(),
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "radius": r,
+        "grid": {"interior_points": n, "spacing": h, "boundary_condition": "Dirichlet hard wall"},
+        "energy_window": [elo, ehi],
+        "energies": energies,
+        "warning": "These are discretized eigenvalues. Check grid convergence before interpreting them as continuum values.",
+    }
+
+
+def convergence_study(model: TIModel, j: float, parity: int, radius: float,
+                      energy_min: float, energy_max: float,
+                      grid_sizes: tuple[int, ...] = (80, 160, 320)) -> dict:
+    """Compare finite-difference spectra at increasing radial resolutions.
+
+    When all grids return the same number of levels, levels are matched by
+    sorted spectral index. The last-pair Richardson estimate assumes O(h^2)
+    convergence; it is diagnostic, not a rigorous error bound.
+    """
+    if len(grid_sizes) < 2:
+        raise ValueError("grid_sizes must contain at least two resolutions")
+    if any(isinstance(n, bool) or not isinstance(n, int) or not 10 <= n <= 5000 for n in grid_sizes):
+        raise ValueError("each grid size must be an integer between 10 and 5000")
+    if tuple(sorted(set(grid_sizes))) != tuple(grid_sizes):
+        raise ValueError("grid_sizes must be strictly increasing with no duplicates")
+
+    runs = [
+        finite_difference_levels(model, j, parity, radius, energy_min, energy_max, n)
+        for n in grid_sizes
+    ]
+    counts = [len(run["energies"]) for run in runs]
+    same_count = len(set(counts)) == 1
+    level_rows = []
+    if same_count and counts[0] > 0:
+        h_values = [run["grid"]["spacing"] for run in runs]
+        for index in range(counts[0]):
+            energies = [run["energies"][index] for run in runs]
+            adjacent_differences = [
+                abs(energies[i + 1] - energies[i]) for i in range(len(energies) - 1)
+            ]
+            observed_order = None
+            if len(energies) >= 3 and adjacent_differences[0] > 0 and adjacent_differences[1] > 0:
+                coarse_ratio = h_values[0] / h_values[1]
+                fine_ratio = h_values[1] / h_values[2]
+                effective_ratio = math.sqrt(coarse_ratio * fine_ratio)
+                if effective_ratio > 1:
+                    observed_order = math.log(
+                        adjacent_differences[0] / adjacent_differences[1]
+                    ) / math.log(effective_ratio)
+
+            richardson = None
+            if len(energies) >= 2:
+                ratio = h_values[-2] / h_values[-1]
+                if ratio > 1:
+                    richardson = energies[-1] + (
+                        energies[-1] - energies[-2]
+                    ) / (ratio**2 - 1.0)
+
+            level_rows.append({
+                "spectral_index": index,
+                "energies_by_grid": energies,
+                "adjacent_absolute_differences": adjacent_differences,
+                "observed_order_estimate": observed_order,
+                "richardson_limit_estimate_assuming_second_order": richardson,
+            })
+
+    if not same_count:
+        status = "level_count_changed_across_grids"
+    elif counts[0] == 0:
+        status = "no_levels_in_window"
+    else:
+        status = "converged_grid_comparison"
+
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "status": status,
+        "method": "independent_radial_finite_difference",
+        "model": model.to_dict(),
+        "sector": {"j": float(j), "parity": int(parity)},
+        "radius": float(radius),
+        "energy_window": [float(energy_min), float(energy_max)],
+        "grid_sizes": list(grid_sizes),
+        "level_counts": counts,
+        "per_grid_results": runs,
+        "level_convergence": level_rows,
+        "warning": (
+            "A stable level count and apparent O(h^2) trend are numerical diagnostics, "
+            "not certified continuum error bounds. Ensure the energy window does not "
+            "cut through a level and compare against the exact determinant where possible."
+        ),
+    }
 
 def validate_installation() -> dict:
     """Fast smoke tests against selected archived numerical benchmarks."""
