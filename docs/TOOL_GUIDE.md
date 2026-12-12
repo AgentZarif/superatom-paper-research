@@ -76,6 +76,26 @@ spherical-ti spectrum --A 1 --B 1 --M 4.75 \\
 
 This returns local minima whose residual is below the requested tolerance. Narrow energy windows around a level and denser grids can improve refinement.
 
+### Compute an independent finite-difference spectrum
+
+\`\`\`bash
+spherical-ti fd-spectrum --A 1 --B 1 --M 4.75 \\
+  --j 0.5 --parity 1 --radius 1.5968885466001494 \\
+  --energy-min -0.3 --energy-max 0.3 --n 240
+\`\`\`
+
+This constructs the radial Hamiltonian directly on a finite grid and solves its compact symmetric band matrix. It does not evaluate the exact Bessel determinant. The result includes all computed eigenvalues in the requested energy window and the radial grid spacing.
+
+### Check grid convergence
+
+\`\`\`bash
+spherical-ti converge --A 1 --B 1 --M 4.75 \\
+  --j 0.5 --parity 1 --radius 1.5968885466001494 \\
+  --energy-min -0.3 --energy-max 0.3 --grids 80 160 320
+\`\`\`
+
+The command compares sorted levels between grids, reports adjacent differences, an observed convergence-order estimate when three grids contain the same number of levels, and a second-order Richardson estimate. The Richardson value assumes an asymptotic \(O(h^2)\) error and is a diagnostic, not a certified error bar. Keep the energy window wide enough that it does not cut through a level.
+
 ### Inspect the supported functionality
 
 \`\`\`bash
@@ -109,7 +129,8 @@ Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`,
 
 - The zero-mode and energy scans evaluate a finite grid, identify local minima of a non-negative residual, and refine each minimum. This can miss narrow roots, merge close roots, or return no candidates even when a root exists.
 - A result with no candidates is **not** evidence that no eigenvalue or zero mode exists.
-- The scans do not calculate a certified root count, interval enclosure, error bar, or uncertainty estimate.
+- The determinant scans do not calculate a certified root count, interval enclosure, error bar, or uncertainty estimate.
+- The finite-difference solver is a separate discretization of the radial Hamiltonian, not a second exact formula. Its levels have grid error; compare several resolutions. The convergence-order and Richardson diagnostics are not rigorous bounds.
 - Validate candidate roots by evaluating the residual directly, increasing grid density, changing scan windows, and comparing with an independent radial discretization where possible.
 - The confluent repeated-root residual at \(A^2=4BM, E=0\) is handled by a divided-difference limit. The separate coincident zero-wave-number corner remains outside the supported implementation.
 - The ideal continuum hard-wall boundary condition is not a general material model. No lattice/boundary robustness or material-specific prediction is implied by a successful run.
