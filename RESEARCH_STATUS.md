@@ -292,3 +292,30 @@ README.md now tells users to overlay the updated tracked code/ti_exact.py onto t
 ### Scope
 
 This fix makes the exact determinant residual well behaved at the repeated-root limit in the tested regime. It does not rewrite the full solver into an explicit generalized-eigenfunction basis at every possible multiple-root configuration. The analytic no-zero theorem at equality remains the Wronskian/modified-Bessel monotonicity result in Audit 012; the new test is a numerical regression, not a replacement proof.
+
+## Checkpoint 024 — first usable toolkit interface (2026-12-12)
+
+The repository now includes an installable Python package and CLI for the continuum spherical hard-wall TI model. This is a software deliverable, not an additional physical novelty claim.
+
+### User-facing functionality
+
+- `superatom_ti.TIModel` validates finite positive A, B, M and exposes q=4BM/A^2.
+- `determinant_residual` evaluates the audited normalized exact determinant for a specified E, j, parity, and radius.
+- `scan_zero_modes` searches a radius interval for E=0 candidates.
+- `scan_energy_levels` searches an energy interval at fixed radius.
+- CLI commands: `spherical-ti info`, `residual`, `zero-modes`, `spectrum`, and `validate`. All outputs are JSON.
+- Historical scripts importing `ti_exact` retain a compatibility shim; the maintained solver backend is `superatom_ti/_exact.py`.
+- Added packaging metadata, an install command, a usage guide, unit/regression tests, and GitHub Actions coverage for Python 3.10–3.12.
+
+### Numerical safety and validation policy
+
+The two scan commands use finite-grid local-minimum searches followed by bounded minimization. Their output explicitly identifies them as non-certified. A no-candidate result is not proof of absence, and the scans do not claim complete eigenvalue or zero-mode counts. Users are instructed to refine the grid and independently validate each candidate.
+
+The smoke tests cover the known j=1/2 zero-mode pair at q=19 in both parity sectors, positive finite residuals at the repeated-root equality q=1, continuity near q=1, and candidate recovery by the radius scanner. Automated CI was triggered by the tool commit; its final result is to be recorded after the run completes.
+
+### Release boundary
+
+This is the first reusable software interface, not yet a public package release. The repository remains private and has no redistribution license because licensing/ownership of the historical archive is unresolved. The tool currently covers the continuum spherical TI model only; it does not merge conclusions from the separate jellium/SOC archive.
+
+See `docs/TOOL_GUIDE.md` for use, `pyproject.toml` for packaging, and `.github/workflows/toolkit.yml` for the test workflow.
+
