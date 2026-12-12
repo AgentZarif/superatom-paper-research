@@ -1,7 +1,10 @@
 import math
 import unittest
 
-from superatom_ti import TIModel, determinant_residual, scan_energy_levels, scan_zero_modes, validate_installation
+from superatom_ti import (
+    TIModel, convergence_study, determinant_residual, finite_difference_levels,
+    scan_energy_levels, scan_zero_modes, validate_installation,
+)
 
 
 class ToolkitTests(unittest.TestCase):
@@ -56,7 +59,35 @@ class ToolkitTests(unittest.TestCase):
         self.assertEqual(len(candidates), 1)
         self.assertLess(abs(candidates[0]["energy"]), 2e-4)
 
-    def test_zero_mode_scan_rejects_nonpositive_radius(self):
+
+    def test_finite_difference_solver_recovers_near_zero_level(self):
+        result = finite_difference_levels(
+            self.model, 0.5, 1, 1.5968885466001494, -0.3, 0.3, n=120
+        )
+        self.assertEqual(result["method"], "independent_radial_finite_difference")
+        self.assertEqual(len(result["energies"]), 1)
+        self.assertLess(abs(result["energies"][0]), 2e-3)
+
+    def test_grid_convergence_shows_second_order_trend(self):
+        result = convergence_study(
+            self.model, 0.5, 1, 1.5968885466001494, -0.3, 0.3,
+            grid_sizes=(80, 160, 320),
+        )
+        self.assertEqual(result["status"], "converged_grid_comparison")
+        self.assertEqual(result["level_counts"], [1, 1, 1])
+        row = result["level_convergence"][0]
+        self.assertLess(abs(row["energies_by_grid"][-1]), abs(row["energies_by_grid"][0]))
+        self.assertIsNotNone(row["observed_order_estimate"])
+        self.assertGreater(row["observed_order_estimate"], 1.2)
+        self.assertLess(row["observed_order_estimate"], 2.8)
+        self.assertIsNotNone(row["richardson_limit_estimate_assuming_second_order"])
+
+    def test_convergence_rejects_nonincreasing_grid_sizes(self):
+        with self.assertRaises(ValueError):
+            convergence_study(
+                self.model, 0.5, 1, 1.6, -1.0, 1.0, grid_sizes=(80, 80, 160)
+            )
+\n    def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):
             scan_zero_modes(self.model, 0.5, 1, -0.1, 2.0, samples=50)
 
