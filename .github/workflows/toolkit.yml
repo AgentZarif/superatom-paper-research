@@ -28,6 +28,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Run command-line validation
         run: spherical-ti validate
+      - name: Run finite-difference convergence benchmark
+        run: python research_code/verify_toolkit_convergence.py
       - name: Check module CLI
         run: python -m superatom_ti info
 
