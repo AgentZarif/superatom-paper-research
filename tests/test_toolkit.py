@@ -87,7 +87,8 @@ class ToolkitTests(unittest.TestCase):
             convergence_study(
                 self.model, 0.5, 1, 1.6, -1.0, 1.0, grid_sizes=(80, 80, 160)
             )
-\n    def test_zero_mode_scan_rejects_nonpositive_radius(self):
+
+    def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):
             scan_zero_modes(self.model, 0.5, 1, -0.1, 2.0, samples=50)
 
