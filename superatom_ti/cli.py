@@ -6,8 +6,9 @@ import json
 import sys
 
 from .api import (
-    TIModel, __version__, determinant_residual, scan_energy_levels,
-    scan_zero_modes, validate_installation,
+    TIModel, __version__, convergence_study, determinant_residual,
+    finite_difference_levels, scan_energy_levels, scan_zero_modes,
+    validate_installation,
 )
 
 
@@ -15,6 +16,20 @@ def _model_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--A", type=float, required=True, help="Dirac coupling A (>0)")
     parser.add_argument("--B", type=float, required=True, help="quadratic coefficient B (>0)")
     parser.add_argument("--M", type=float, required=True, help="mass parameter M (>0)")
+
+
+def _sector_args(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--j", type=float, required=True, help="positive half-integer, e.g. 0.5")
+    parser.add_argument("--parity", type=int, choices=(-1, 1), required=True)
+
+
+def _fd_args(parser: argparse.ArgumentParser) -> None:
+    _model_args(parser)
+    _sector_args(parser)
+    parser.add_argument("--radius", type=float, required=True)
+    parser.add_argument("--energy-min", type=float, required=True)
+    parser.add_argument("--energy-max", type=float, required=True)
+    parser.add_argument("--n", type=int, default=240, help="number of interior radial grid points")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -30,32 +45,39 @@ def build_parser() -> argparse.ArgumentParser:
 
     residual = commands.add_parser("residual", help="evaluate the determinant residual at one point")
     _model_args(residual)
+    _sector_args(residual)
     residual.add_argument("--energy", type=float, required=True)
-    residual.add_argument("--j", type=float, required=True, help="positive half-integer, e.g. 0.5")
-    residual.add_argument("--parity", type=int, choices=(-1, 1), required=True)
     residual.add_argument("--radius", type=float, required=True)
     residual.set_defaults(handler=_residual)
 
     zeros = commands.add_parser("zero-modes", help="scan radius for E=0 candidates")
     _model_args(zeros)
-    zeros.add_argument("--j", type=float, required=True)
-    zeros.add_argument("--parity", type=int, choices=(-1, 1), required=True)
+    _sector_args(zeros)
     zeros.add_argument("--radius-min", type=float, required=True)
     zeros.add_argument("--radius-max", type=float, required=True)
     zeros.add_argument("--samples", type=int, default=1200)
     zeros.add_argument("--tolerance", type=float, default=1e-7)
     zeros.set_defaults(handler=_zeros)
 
-    levels = commands.add_parser("spectrum", help="scan an energy interval for candidate levels")
+    levels = commands.add_parser("spectrum", help="scan determinant residual over an energy interval")
     _model_args(levels)
-    levels.add_argument("--j", type=float, required=True)
-    levels.add_argument("--parity", type=int, choices=(-1, 1), required=True)
+    _sector_args(levels)
     levels.add_argument("--radius", type=float, required=True)
     levels.add_argument("--energy-min", type=float, required=True)
     levels.add_argument("--energy-max", type=float, required=True)
     levels.add_argument("--samples", type=int, default=1800)
     levels.add_argument("--tolerance", type=float, default=1e-7)
     levels.set_defaults(handler=_levels)
+
+    fd = commands.add_parser("fd-spectrum", help="compute an independent finite-difference spectrum")
+    _fd_args(fd)
+    fd.set_defaults(handler=_fd_spectrum)
+
+    converge = commands.add_parser("converge", help="compare finite-difference spectra across grid sizes")
+    _fd_args(converge)
+    converge.add_argument("--grids", type=int, nargs="+", default=[80, 160, 320],
+                          help="strictly increasing interior point counts")
+    converge.set_defaults(handler=_converge)
 
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
@@ -71,8 +93,9 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "validate"],
-        "scan_warning": "zero-modes and spectrum use finite-grid local-minimum searches; neither certifies a complete root count",
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "validate"],
+        "scan_warning": "zero-modes and spectrum are finite-grid determinant searches and do not certify complete root counts",
+        "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
     })
 
@@ -102,6 +125,21 @@ def _levels(args: argparse.Namespace) -> None:
     _emit(scan_energy_levels(
         model, args.j, args.parity, args.radius, args.energy_min, args.energy_max,
         args.samples, args.tolerance,
+    ))
+
+
+def _fd_spectrum(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(finite_difference_levels(
+        model, args.j, args.parity, args.radius, args.energy_min, args.energy_max, args.n,
+    ))
+
+
+def _converge(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(convergence_study(
+        model, args.j, args.parity, args.radius, args.energy_min, args.energy_max,
+        tuple(args.grids),
     ))
 
 
