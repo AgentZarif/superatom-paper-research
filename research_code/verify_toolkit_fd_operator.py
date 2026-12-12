@@ -91,6 +91,20 @@ def main() -> dict:
         ),
         "samples": cases,
     }
+    output = REPOSITORY_ROOT / "research_data" / "toolkit_fd_operator_equivalence_summary.json"
+    output.write_text(json.dumps({
+        "status": result["status"],
+        "validation": result["validation"],
+        "model": result["model"],
+        "radius": result["radius"],
+        "energy_window": result["energy_window"],
+        "cases": result["cases"],
+        "grid_sizes": [30, 60, 100, 160],
+        "angular_momenta": [0.5, 1.5, 2.5, 3.5],
+        "parities": [-1, 1],
+        "maximum_absolute_difference": result["maximum_absolute_difference"],
+        "interpretation": result["interpretation"],
+    }, indent=2) + "\\n", encoding="utf-8")
     print(json.dumps(result, indent=2))
     return result
 
