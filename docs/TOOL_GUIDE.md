@@ -123,7 +123,7 @@ result = scan_zero_modes(
 print(result["candidates"])
 \`\`\`
 
-Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, and \`validate_installation\`.
+Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, \`finite_difference_levels\`, \`convergence_study\`, and \`validate_installation\`.
 
 ## 5. Numerical limitations — read before interpreting results
 
@@ -144,7 +144,16 @@ Run:
 \`\`\`bash
 python -m unittest discover -s tests -v
 spherical-ti validate
+python research_code/verify_toolkit_convergence.py
 \`\`\`
+
+The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
+
+\`\`\`bash
+python /path/to/repository/research_code/verify_toolkit_fd_operator.py .
+\`\`\`
+
+This latter check compares the new package operator with the archived dense radial Hamiltonian. It verifies implementation equivalence, not physical completeness.
 
 The self-check exercises known \(j=1/2\) zero-mode radii at \(q=19\), the repeated-root equality case \(q=1\), continuity across that equality, and recovery of the known pair by the radius scanner. These are regression checks against selected archived benchmarks, not a proof of global spectral completeness.
 
