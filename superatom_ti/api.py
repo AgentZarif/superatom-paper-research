@@ -76,8 +76,8 @@ def determinant_residual(model: TIModel, energy: float, j: float, parity: int, r
 
 def _scan_minima(function: Callable[[float], float], lower: float, upper: float,
                  samples: int, tolerance: float) -> list[dict]:
-    if not (math.isfinite(lower) and math.isfinite(upper) and 0 < lower < upper):
-        raise ValueError("scan bounds must be finite and satisfy 0 < lower < upper")
+    if not (math.isfinite(lower) and math.isfinite(upper) and lower < upper):
+        raise ValueError("scan bounds must be finite and satisfy lower < upper")
     if not isinstance(samples, int) or not 5 <= samples <= 200_000:
         raise ValueError("samples must be an integer from 5 to 200000")
     if not math.isfinite(tolerance) or tolerance <= 0:
@@ -120,6 +120,8 @@ def scan_zero_modes(model: TIModel, j: float, parity: int, radius_min: float,
     The search can miss narrow roots and does not certify completeness.
     """
     j2, p = _sector(j, parity)
+    if not math.isfinite(float(radius_min)) or float(radius_min) <= 0:
+        raise ValueError("radius_min must be finite and positive")
     candidates = _scan_minima(
         lambda r: determinant_residual(model, 0.0, j2 / 2, p, r),
         float(radius_min), float(radius_max), samples, float(tolerance),
