@@ -6,7 +6,7 @@ import json
 import sys
 
 from .api import (
-    TIModel, __version__, convergence_study, determinant_residual,
+    TIModel, __version__, compare_spectra, convergence_study, determinant_residual,
     finite_difference_levels, scan_energy_levels, scan_zero_modes,
     validate_installation,
 )
@@ -79,6 +79,17 @@ def build_parser() -> argparse.ArgumentParser:
                           help="strictly increasing interior point counts")
     converge.set_defaults(handler=_converge)
 
+    compare = commands.add_parser(
+        "compare", help="cross-check exact determinant roots against finite-difference spectra"
+    )
+    _fd_args(compare)
+    compare.add_argument("--grids", type=int, nargs="+", default=[80, 160, 320])
+    compare.add_argument("--exact-samples", type=int, default=2401)
+    compare.add_argument("--exact-tolerance", type=float, default=1e-7)
+    compare.add_argument("--comparison-tolerance", type=float, default=1e-3,
+                         help="absolute energy tolerance used to label agreement")
+    compare.set_defaults(handler=_compare)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -93,7 +104,7 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "validate"],
         "scan_warning": "zero-modes and spectrum are finite-grid determinant searches and do not certify complete root counts",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
@@ -140,6 +151,17 @@ def _converge(args: argparse.Namespace) -> None:
     _emit(convergence_study(
         model, args.j, args.parity, args.radius, args.energy_min, args.energy_max,
         tuple(args.grids),
+    ))
+
+
+
+def _compare(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(compare_spectra(
+        model, args.j, args.parity, args.radius, args.energy_min, args.energy_max,
+        grid_sizes=tuple(args.grids), exact_samples=args.exact_samples,
+        exact_residual_tolerance=args.exact_tolerance,
+        comparison_tolerance=args.comparison_tolerance,
     ))
 
 
