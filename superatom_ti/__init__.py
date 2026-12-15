@@ -2,6 +2,7 @@
 from .api import (
     TIModel,
     __version__,
+    compare_spectra,
     convergence_study,
     determinant_residual,
     finite_difference_levels,
@@ -13,6 +14,7 @@ from .api import (
 __all__ = [
     "TIModel",
     "__version__",
+    "compare_spectra",
     "convergence_study",
     "determinant_residual",
     "finite_difference_levels",
