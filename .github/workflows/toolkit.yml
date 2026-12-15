@@ -30,6 +30,8 @@ jobs:
         run: spherical-ti validate
       - name: Run finite-difference convergence benchmark
         run: python research_code/verify_toolkit_convergence.py
+      - name: Run exact-versus-FD spectral comparison
+        run: python research_code/verify_toolkit_spectral_comparison.py
       - name: Check module CLI
         run: python -m superatom_ti info
 
