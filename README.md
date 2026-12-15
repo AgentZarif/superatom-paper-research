@@ -50,6 +50,15 @@ spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
   --grids 80 160 320 --exact-samples 401
 \`\`\`
 
+Run the same comparison across several angular-momentum/parity sectors:
+
+\`\`\`bash
+spherical-ti compare-family --A 1 --B 1 --M 4.75 \
+  --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
+  --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8 \
+  --grids 80 160 320 --exact-samples 401
+\`\`\`
+
 **Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
 
 ## What the tool does
@@ -61,6 +70,7 @@ spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
 - Computes an independent radial finite-difference spectrum with a compact banded solver.
 - Compares grid resolutions and reports convergence-order and Richardson diagnostics.
 - Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.
+- Runs the same comparison over a requested family of angular-momentum/parity sectors and summarizes sector-level discrepancies.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 
@@ -94,6 +104,6 @@ spherical-ti validate
 
 The regression suite checks selected known roots, method-to-method spectral matching, deliberate count-mismatch handling, and software edge cases. It is not a proof of physical novelty or global spectral completeness.
 
-## Licensing
+## Licensing and reuse
 
-This repository is private. A redistribution license has not been added because the ownership and licensing status of all original archive materials has not been fully established. Do not redistribute the historical archive or present this package as an open-source release until that is resolved.
+The repository is public. The MIT license in `LICENSE` applies only to project source code and documentation authored for this repository by the named copyright holder(s). It does not grant rights to third-party software, historical archive materials, datasets, raw research outputs, manuscripts, figures, images, CAD/STL assets, or other independently licensed content. Those materials remain subject to their own terms or are not licensed by `LICENSE`; check provenance and obtain permission where needed before redistribution.

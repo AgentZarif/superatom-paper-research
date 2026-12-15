@@ -2,6 +2,7 @@
 from .api import (
     TIModel,
     __version__,
+    compare_sector_family,
     compare_spectra,
     convergence_study,
     determinant_residual,
@@ -14,6 +15,7 @@ from .api import (
 __all__ = [
     "TIModel",
     "__version__",
+    "compare_sector_family",
     "compare_spectra",
     "convergence_study",
     "determinant_residual",

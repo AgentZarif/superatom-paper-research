@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import math
-from typing import Callable
+from typing import Callable, Sequence
 
 import numpy as np
 from scipy.optimize import minimize_scalar
@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 
 @dataclass(frozen=True)
@@ -481,6 +481,109 @@ def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
             "Matching by sorted spectral index is used only as a numerical ordering convention; count mismatches must be resolved before drawing physical conclusions.",
         ],
     }
+
+
+def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
+                          radius: float, energy_min: float, energy_max: float,
+                          grid_sizes: tuple[int, ...] = (80, 160, 320),
+                          exact_samples: int = 2401,
+                          exact_residual_tolerance: float = 1e-7,
+                          comparison_tolerance: float = 1e-3) -> dict:
+    """Compare exact and finite-difference spectra for several (j, parity) sectors.
+
+    Each sector is evaluated independently through compare_spectra. Levels are
+    matched only within the same sector; no cross-sector matching is attempted.
+    Count mismatches and grid-dependent counts are preserved in the per-sector
+    reports and reflected in the family summary.
+    """
+    try:
+        requested = tuple(sectors)
+    except TypeError as exc:
+        raise ValueError("sectors must be a non-empty sequence of (j, parity) pairs") from exc
+    if not requested:
+        raise ValueError("sectors must contain at least one (j, parity) pair")
+
+    normalized: list[tuple[int, int]] = []
+    seen: set[tuple[int, int]] = set()
+    for index, item in enumerate(requested):
+        if isinstance(item, (str, bytes)):
+            raise ValueError(f"sector {index} must be a (j, parity) pair")
+        try:
+            j, parity = item
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"sector {index} must be a (j, parity) pair") from exc
+        j2, p = _sector(j, parity)
+        key = (j2, p)
+        if key in seen:
+            raise ValueError(f"duplicate sector requested: j={j2 / 2.0}, parity={p:+d}")
+        seen.add(key)
+        normalized.append(key)
+
+    reports = [
+        compare_spectra(
+            model, j2 / 2.0, p, radius, energy_min, energy_max,
+            grid_sizes=grid_sizes, exact_samples=exact_samples,
+            exact_residual_tolerance=exact_residual_tolerance,
+            comparison_tolerance=comparison_tolerance,
+        )
+        for j2, p in normalized
+    ]
+
+    matched_count = sum(
+        report["status"] == "matched_by_sorted_spectral_order" for report in reports
+    )
+    empty_count = sum(report["status"] == "no_levels_in_window" for report in reports)
+    mismatch_count = len(reports) - matched_count - empty_count
+    status_counts = {
+        status: sum(report["status"] == status for report in reports)
+        for status in sorted({report["status"] for report in reports})
+    }
+    if mismatch_count:
+        overall_status = "sector_count_mismatch_requires_review"
+    elif matched_count:
+        overall_status = "all_sector_counts_matched"
+    else:
+        overall_status = "no_levels_in_any_sector"
+
+    summary = {
+        "sector_count": len(reports),
+        "matched_sector_count": matched_count,
+        "no_levels_in_window_sector_count": empty_count,
+        "count_mismatch_sector_count": mismatch_count,
+        "exact_determinant_candidates_total": sum(
+            report["counts"]["exact_determinant_candidates"] for report in reports
+        ),
+        "finite_difference_finest_grid_levels_total": sum(
+            report["counts"]["finite_difference_by_grid"][-1]["levels"] for report in reports
+        ),
+        "matched_rows_total": sum(len(report["matches"]) for report in reports),
+        "status_counts": status_counts,
+    }
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "status": overall_status,
+        "counts_agree_in_all_sectors": mismatch_count == 0,
+        "model": model.to_dict(),
+        "radius": float(radius),
+        "energy_window": [float(energy_min), float(energy_max)],
+        "comparison_settings": {
+            "grid_sizes": list(grid_sizes),
+            "exact_samples": exact_samples,
+            "exact_residual_tolerance": float(exact_residual_tolerance),
+            "comparison_tolerance_absolute_energy": float(comparison_tolerance),
+            "matching_rule": "ascending spectral index within each sector only",
+        },
+        "summary": summary,
+        "sector_reports": reports,
+        "warnings": [
+            "Each sector uses a finite-grid exact-determinant search; roots can be missed.",
+            "Finite-difference levels are discretized values; convergence and Richardson diagnostics are not rigorous error bounds.",
+            "A family-level pass means the reported counts agree under these numerical searches, not that every physical level has been certified.",
+            "A sector with no candidates in the selected window is distinguished from a sector with mismatched counts.",
+        ],
+    }
+
 
 def validate_installation() -> dict:
     """Fast smoke tests against selected archived numerical benchmarks."""

@@ -114,6 +114,19 @@ This runs both numerical routes, compares their level counts, matches levels by 
 
 The tool does not invent a complete match when the counts differ. Such cases are reported as mismatches or partial matches. The comparison tolerance is an absolute energy threshold in the same units as the model parameters; it is a user-selected diagnostic, not an uncertainty estimate.
 
+### Compare a family of sectors
+
+\`\`\`bash
+spherical-ti compare-family --A 1 --B 1 --M 4.75 \
+  --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
+  --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8 \
+  --grids 80 160 320 --exact-samples 401
+\`\`\`
+
+This runs the single-sector comparison independently for every requested (j, parity) pair. Levels are matched by sorted spectral index **within each sector only**; no matching is attempted between different sectors. The family summary reports matched sectors, empty energy windows, count-mismatch sectors, and aggregate level counts. The full per-sector reports are retained, including partial matches and warnings.
+
+An overall \`all_sector_counts_matched\` status means the two numerical searches reported compatible counts for every requested sector (or both found no levels in a sector). It is not a certified completeness result. A \`sector_count_mismatch_requires_review\` status means at least one sector has a grid-dependent count or an exact/finite-difference count mismatch.
+
 ### Inspect the supported functionality
 
 \`\`\`bash
@@ -141,7 +154,7 @@ result = scan_zero_modes(
 print(result["candidates"])
 \`\`\`
 
-Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, \`finite_difference_levels\`, \`convergence_study\`, \`compare_spectra\`, and \`validate_installation\`.
+Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, \`finite_difference_levels\`, \`convergence_study\`, \`compare_spectra\`, \`compare_sector_family\`, and \`validate_installation\`.
 
 ## 5. Numerical limitations — read before interpreting results
 
@@ -164,6 +177,7 @@ python -m unittest discover -s tests -v
 spherical-ti validate
 python research_code/verify_toolkit_convergence.py
 python research_code/verify_toolkit_spectral_comparison.py
+python research_code/verify_toolkit_sector_family.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
@@ -176,4 +190,4 @@ This latter check compares the new package operator with the archived dense radi
 
 The self-check exercises known \(j=1/2\) zero-mode radii at \(q=19\), the repeated-root equality case \(q=1\), continuity across that equality, and recovery of the known pair by the radius scanner. These are regression checks against selected archived benchmarks, not a proof of global spectral completeness.
 
-The repository remains private. No redistribution license has been granted for the full historical archive; confirm ownership and licensing before publishing or redistributing the package.
+The repository is public. The MIT license in `LICENSE` covers only project source code and documentation authored for this repository by the named copyright holder(s). It does not grant rights to third-party software, historical archive materials, datasets, raw research outputs, manuscripts, figures, images, CAD/STL assets, or other independently licensed content. Check provenance and obtain permission where needed before redistribution.

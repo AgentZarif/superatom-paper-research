@@ -53,7 +53,7 @@ Spherical hard-wall quantisation, finite-size gap closures, and lattice/penetrat
 
 ## Repository completeness
 
-The private repository contains the committed ZIP archive and Git bundle at its root, as well as the original text bootstrap. The Checkpoint 016 branch adds the derived audit, executable numerical script, and CSV table; it does not yet unpack all source archive binaries into ordinary tracked paths. The complete bundle remains the preferred source for original Git history and binary data. Files mentioned in earlier checkpoints but absent from the source snapshot must still be recovered or recreated and independently validated before they are treated as reproducible artifacts.
+The public GitHub repository contains the committed ZIP archive and Git bundle at its root, as well as the original text bootstrap. The Checkpoint 016 branch adds the derived audit, executable numerical script, and CSV table; it does not yet unpack all source archive binaries into ordinary tracked paths. The complete bundle remains the preferred source for original Git history and binary data. Files mentioned in earlier checkpoints but absent from the source snapshot must still be recovered or recreated and independently validated before they are treated as reproducible artifacts.
 
 
 ## Audit 011 — bounded argument-principle check
@@ -315,7 +315,7 @@ The smoke tests cover the known j=1/2 zero-mode pair at q=19 in both parity sect
 
 ### Release boundary
 
-This is the first reusable software interface, not yet a public package release. The repository remains private and has no redistribution license because licensing/ownership of the historical archive is unresolved. The tool currently covers the continuum spherical TI model only; it does not merge conclusions from the separate jellium/SOC archive.
+This is a reusable software interface, but it is not published as a package-registry release. The repository is public. The MIT license in `LICENSE` applies only to project source code and documentation authored for this repository by the named copyright holder(s); it does not license third-party software or the historical archive's independently licensed assets, datasets, raw results, manuscripts, figures, or CAD/STL files. Their ownership and reuse terms must be checked separately. The tool currently covers the continuum spherical TI model only; it does not merge conclusions from the separate jellium/SOC archive.
 
 See `docs/TOOL_GUIDE.md` for use, `pyproject.toml` for packaging, and `.github/workflows/toolkit.yml` for the test workflow.
 
@@ -407,3 +407,27 @@ Reproduce the new comparison benchmark with `python research_code/verify_toolkit
 
 This is a numerical software capability, not a new physical theorem or novelty claim. The exact determinant scan is a finite-grid local-minimum search and can miss roots. The FD spectrum is discretized. Sorted-index matching is a practical comparison convention, and the selected tolerance is a diagnostic threshold, not a rigorous error bar. The new benchmark validates one sector and model plus a mismatch guard; it does not establish global spectral completeness.
 
+
+
+## Checkpoint 027 — multi-sector spectral comparison (2026-12-15)
+
+Toolkit version 0.4.0 adds a batch comparison layer over the single-sector exact-versus-finite-difference workflow.
+
+### User-facing additions
+
+- Python API: \`compare_sector_family(model, sectors, ...)\`.
+- CLI: \`spherical-ti compare-family\`, accepting explicit \`J:PARITY\` tokens.
+- Each requested \`(j, parity)\` sector is evaluated independently with \`compare_spectra\`.
+- Pairing remains within a sector and uses ascending spectral index only; no cross-sector assignment is attempted.
+- The family summary tallies matched sectors, sectors with no levels in the selected interval, count-mismatch sectors, and aggregate candidate/level/match counts.
+- Duplicate sectors and malformed/non-half-integer sector specifications are rejected before numerical work.
+- Per-sector reports preserve the existing warnings, count changes, partial matches, determinant residuals, and Richardson diagnostics.
+- Reproducible benchmark: \`python research_code/verify_toolkit_sector_family.py\`, which writes \`research_data/toolkit_sector_family_example.json\`.
+
+### Interpretation boundary
+
+A family-level all-counts-matched status only means that the finite-grid determinant searches and finite-difference discretizations reported compatible counts for the requested sectors and settings. It is not a certified root count, a proof of global spectral completeness, or evidence of a new physical effect. The exact scanner can miss roots; finite-difference eigenvalues remain grid-dependent; and sorted-index matching remains a numerical convention.
+
+### Public-repository reuse note
+
+The repository is public. The MIT license in \`LICENSE\` is explicitly scoped to authored project source and documentation. It does not grant redistribution rights over third-party software, historical archive assets, datasets, raw outputs, manuscripts, figures, or CAD/STL files. See \`CITATION.cff\` for citation metadata; check individual provenance and terms before reusing archive materials.

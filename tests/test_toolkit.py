@@ -2,7 +2,7 @@ import math
 import unittest
 
 from superatom_ti import (
-    TIModel, compare_spectra, convergence_study, determinant_residual, finite_difference_levels,
+    TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels,
     scan_energy_levels, scan_zero_modes, validate_installation,
 )
 
@@ -114,6 +114,39 @@ class ToolkitTests(unittest.TestCase):
             [item["levels"] for item in result["counts"]["finite_difference_by_grid"]],
             [0, 0],
         )
+
+
+    def test_sector_family_comparison_reports_each_requested_sector(self):
+        result = compare_sector_family(
+            self.model, ((0.5, -1), (0.5, 1)), 1.5968885466001494,
+            -0.3, 0.3, grid_sizes=(80, 160), exact_samples=401,
+        )
+        self.assertEqual(result["summary"]["sector_count"], 2)
+        self.assertEqual(
+            [item["sector"] for item in result["sector_reports"]],
+            [{"j": 0.5, "parity": -1}, {"j": 0.5, "parity": 1}],
+        )
+        reports = result["sector_reports"]
+        expected_mismatches = sum(
+            item["status"] not in ("matched_by_sorted_spectral_order", "no_levels_in_window")
+            for item in reports
+        )
+        self.assertEqual(result["summary"]["count_mismatch_sector_count"], expected_mismatches)
+        self.assertEqual(result["counts_agree_in_all_sectors"], expected_mismatches == 0)
+        self.assertEqual(
+            result["summary"]["matched_rows_total"],
+            sum(len(item["matches"]) for item in reports),
+        )
+
+    def test_sector_family_rejects_empty_duplicate_and_invalid_sectors(self):
+        with self.assertRaises(ValueError):
+            compare_sector_family(self.model, (), 1.6, -0.3, 0.3)
+        with self.assertRaises(ValueError):
+            compare_sector_family(
+                self.model, ((0.5, 1), (0.5, 1)), 1.6, -0.3, 0.3
+            )
+        with self.assertRaises(ValueError):
+            compare_sector_family(self.model, ((1.0, 1),), 1.6, -0.3, 0.3)
 
     def test_convergence_rejects_nonincreasing_grid_sizes(self):
         with self.assertRaises(ValueError):

@@ -6,7 +6,7 @@ import json
 import sys
 
 from .api import (
-    TIModel, __version__, compare_spectra, convergence_study, determinant_residual,
+    TIModel, __version__, compare_sector_family, compare_spectra, convergence_study, determinant_residual,
     finite_difference_levels, scan_energy_levels, scan_zero_modes,
     validate_installation,
 )
@@ -22,6 +22,19 @@ def _sector_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--j", type=float, required=True, help="positive half-integer, e.g. 0.5")
     parser.add_argument("--parity", type=int, choices=(-1, 1), required=True)
 
+
+
+def _parse_sector_spec(value: str) -> tuple[float, int]:
+    """Parse a CLI sector token formatted as J:PARITY, e.g. 0.5:-1."""
+    pieces = value.split(":")
+    if len(pieces) != 2:
+        raise argparse.ArgumentTypeError("sector must use J:PARITY format, e.g. 0.5:+1")
+    try:
+        return float(pieces[0]), int(pieces[1])
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(
+            "sector must use numeric J:PARITY format, e.g. 0.5:+1"
+        ) from exc
 
 def _fd_args(parser: argparse.ArgumentParser) -> None:
     _model_args(parser)
@@ -94,6 +107,24 @@ def build_parser() -> argparse.ArgumentParser:
                          help="absolute energy tolerance used to label agreement")
     compare.set_defaults(handler=_compare)
 
+
+    compare_family = commands.add_parser(
+        "compare-family", help="compare exact and finite-difference spectra across multiple sectors"
+    )
+    _model_args(compare_family)
+    compare_family.add_argument("--sectors", type=_parse_sector_spec, nargs="+", required=True,
+                                metavar="J:PARITY",
+                                help="one or more sector tokens, e.g. 0.5:+1 1.5:-1")
+    compare_family.add_argument("--radius", type=float, required=True)
+    compare_family.add_argument("--energy-min", type=float, required=True)
+    compare_family.add_argument("--energy-max", type=float, required=True)
+    compare_family.add_argument("--grids", type=int, nargs="+", default=[80, 160, 320])
+    compare_family.add_argument("--exact-samples", type=int, default=2401)
+    compare_family.add_argument("--exact-tolerance", type=float, default=1e-7)
+    compare_family.add_argument("--comparison-tolerance", type=float, default=1e-3,
+                                help="absolute energy tolerance used to label agreement")
+    compare_family.set_defaults(handler=_compare_family)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -108,7 +139,7 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "validate"],
         "scan_warning": "zero-modes and spectrum are finite-grid determinant searches and do not certify complete root counts",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
@@ -168,6 +199,16 @@ def _compare(args: argparse.Namespace) -> None:
         comparison_tolerance=args.comparison_tolerance,
     ))
 
+
+
+def _compare_family(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(compare_sector_family(
+        model, tuple(args.sectors), args.radius, args.energy_min, args.energy_max,
+        grid_sizes=tuple(args.grids), exact_samples=args.exact_samples,
+        exact_residual_tolerance=args.exact_tolerance,
+        comparison_tolerance=args.comparison_tolerance,
+    ))
 
 def _validate(args: argparse.Namespace) -> None:
     result = validate_installation()

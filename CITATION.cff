@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use or reference this research archive, cite the repository snapshot and date accessed."
+type: software
+title: "Superatom and Spherical Topological-Insulator Research Archive"
+authors:
+  - family-names: Zarif
+    given-names: Hasanul H.
+repository-code: "https://github.com/AgentZarif/superatom-paper-research"
+license: MIT
+keywords:
+  - computational physics
+  - superatoms
+  - spherical topological insulators
+  - numerical analysis
+abstract: >-
+  An independent computational research archive containing distinct
+  spherical-jellium and continuum spherical topological-insulator studies.
+  Their conclusions are not assumed to be physically connected.
