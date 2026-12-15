@@ -39,6 +39,16 @@ spherical-ti fd-spectrum --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
 
 spherical-ti converge --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
   --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 --grids 80 160 320
+
+\`\`\`
+
+Cross-check the exact determinant against the independent radial solver:
+
+\`\`\`bash
+spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
+  --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 \\
+  --grids 80 160 320 --exact-samples 401
+\`\`\`
 \`\`\`
 
 **Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
@@ -51,6 +61,7 @@ spherical-ti converge --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
 - Refines candidate minima and returns their residuals and grid brackets.
 - Computes an independent radial finite-difference spectrum with a compact banded solver.
 - Compares grid resolutions and reports convergence-order and Richardson diagnostics.
+- Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 
@@ -82,7 +93,7 @@ python -m unittest discover -s tests -v
 spherical-ti validate
 \`\`\`
 
-The regression suite checks selected known roots and software edge cases. It is not a proof of physical novelty or global spectral completeness.
+The regression suite checks selected known roots, method-to-method spectral matching, deliberate count-mismatch handling, and software edge cases. It is not a proof of physical novelty or global spectral completeness.
 
 ## Licensing
 
