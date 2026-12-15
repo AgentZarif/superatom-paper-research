@@ -8,6 +8,7 @@ from .api import (
     determinant_residual,
     finite_difference_levels,
     scan_energy_levels,
+    scan_zero_mode_family,
     scan_zero_modes,
     validate_installation,
 )
@@ -21,6 +22,7 @@ __all__ = [
     "determinant_residual",
     "finite_difference_levels",
     "scan_energy_levels",
+    "scan_zero_mode_family",
     "scan_zero_modes",
     "validate_installation",
 ]

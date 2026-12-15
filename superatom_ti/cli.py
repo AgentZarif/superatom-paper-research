@@ -6,7 +6,7 @@ import json
 import sys
 
 from .api import (
-    TIModel, __version__, compare_sector_family, compare_spectra, convergence_study, determinant_residual,
+    TIModel, __version__, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
     finite_difference_levels, scan_energy_levels, scan_zero_modes,
     validate_installation,
 )
@@ -125,6 +125,20 @@ def build_parser() -> argparse.ArgumentParser:
                                 help="absolute energy tolerance used to label agreement")
     compare_family.set_defaults(handler=_compare_family)
 
+
+    zero_family = commands.add_parser(
+        "zero-mode-family", help="scan zero-mode radii across multiple angular-momentum/parity sectors"
+    )
+    _model_args(zero_family)
+    zero_family.add_argument("--sectors", type=_parse_sector_spec, nargs="+", required=True,
+                             metavar="J:PARITY",
+                             help="one or more sector tokens, e.g. 0.5:+1 1.5:-1")
+    zero_family.add_argument("--radius-min", type=float, required=True)
+    zero_family.add_argument("--radius-max", type=float, required=True)
+    zero_family.add_argument("--samples", type=int, default=1200)
+    zero_family.add_argument("--tolerance", type=float, default=1e-7)
+    zero_family.set_defaults(handler=_zero_mode_family)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -139,7 +153,7 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "validate"],
         "scan_warning": "zero-modes and spectrum are finite-grid determinant searches and do not certify complete root counts",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
@@ -200,6 +214,14 @@ def _compare(args: argparse.Namespace) -> None:
     ))
 
 
+
+
+def _zero_mode_family(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(scan_zero_mode_family(
+        model, tuple(args.sectors), args.radius_min, args.radius_max,
+        samples=args.samples, tolerance=args.tolerance,
+    ))
 
 def _compare_family(args: argparse.Namespace) -> None:
     model = TIModel(args.A, args.B, args.M)

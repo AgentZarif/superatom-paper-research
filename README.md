@@ -59,6 +59,14 @@ spherical-ti compare-family --A 1 --B 1 --M 4.75 \
   --grids 80 160 320 --exact-samples 401
 \`\`\`
 
+Scan zero-mode radii across several sectors in one report:
+
+\`\`\`bash
+spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
+  --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
+  --radius-min 1.45 --radius-max 2.10 --samples 401 --tolerance 1e-7
+\`\`\`
+
 **Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
 
 ## What the tool does
@@ -71,6 +79,7 @@ spherical-ti compare-family --A 1 --B 1 --M 4.75 \
 - Compares grid resolutions and reports convergence-order and Richardson diagnostics.
 - Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.
 - Runs the same comparison over a requested family of angular-momentum/parity sectors and separately tallies count mismatches and energy-tolerance disagreements.
+- Scans zero-mode radii across several sectors in one call, retaining each sector's candidates and explicit no-candidate status.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 

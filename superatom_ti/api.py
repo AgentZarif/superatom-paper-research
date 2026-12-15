@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 
 @dataclass(frozen=True)
@@ -140,6 +140,96 @@ def scan_zero_modes(model: TIModel, j: float, parity: int, radius_min: float,
             for x in candidates
         ],
         "warning": "No candidates is not proof of absence; refine the grid and validate roots independently.",
+    }
+
+
+
+def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
+                          radius_min: float, radius_max: float,
+                          samples: int = 1200, tolerance: float = 1e-7) -> dict:
+    """Scan zero-mode radii independently across a requested sector family.
+
+    Each sector uses scan_zero_modes and therefore a finite-grid local-minimum
+    search. An empty result means no candidate passed the selected tolerance in
+    this scan; it is not proof that the sector has no zero mode.
+    """
+    try:
+        requested = tuple(sectors)
+    except TypeError as exc:
+        raise ValueError("sectors must be a non-empty sequence of (j, parity) pairs") from exc
+    if not requested:
+        raise ValueError("sectors must contain at least one (j, parity) pair")
+
+    normalized: list[tuple[int, int]] = []
+    seen: set[tuple[int, int]] = set()
+    for index, item in enumerate(requested):
+        if isinstance(item, (str, bytes)):
+            raise ValueError(f"sector {index} must be a (j, parity) pair")
+        try:
+            j, parity = item
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"sector {index} must be a (j, parity) pair") from exc
+        j2, p = _sector(j, parity)
+        key = (j2, p)
+        if key in seen:
+            raise ValueError(f"duplicate sector requested: j={j2 / 2.0}, parity={p:+d}")
+        seen.add(key)
+        normalized.append(key)
+
+    reports = [
+        scan_zero_modes(
+            model, j2 / 2.0, p, radius_min, radius_max,
+            samples=samples, tolerance=tolerance,
+        )
+        for j2, p in normalized
+    ]
+    with_candidates = sum(bool(report["candidates"]) for report in reports)
+    without_candidates = len(reports) - with_candidates
+    total_candidates = sum(len(report["candidates"]) for report in reports)
+    if with_candidates == len(reports):
+        overall_status = "candidates_found_in_all_sectors"
+    elif with_candidates:
+        overall_status = "candidates_found_in_some_sectors"
+    else:
+        overall_status = "no_candidates_in_any_sector"
+
+    sector_results = [
+        {
+            "sector": report["sector"],
+            "status": report["status"],
+            "candidate_count": len(report["candidates"]),
+            "candidates": report["candidates"],
+        }
+        for report in reports
+    ]
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "status": overall_status,
+        "model": model.to_dict(),
+        "scan": {
+            "radius_min": float(radius_min),
+            "radius_max": float(radius_max),
+            "samples": samples,
+            "residual_tolerance": float(tolerance),
+            "search_type": "finite_grid_local_minimum_non_certified",
+        },
+        "summary": {
+            "sector_count": len(reports),
+            "sectors_with_candidates": with_candidates,
+            "sectors_without_candidates": without_candidates,
+            "candidate_count_total": total_candidates,
+            "candidate_count_by_sector": [
+                {"sector": row["sector"], "candidate_count": row["candidate_count"]}
+                for row in sector_results
+            ],
+        },
+        "sector_results": sector_results,
+        "warnings": [
+            "Each sector is scanned independently with a finite-grid local-minimum search.",
+            "No candidate within the selected radius interval and residual tolerance is not proof that no zero mode exists.",
+            "Increase scan resolution and independently validate candidate radii before interpreting them physically.",
+        ],
     }
 
 

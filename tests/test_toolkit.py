@@ -2,7 +2,7 @@ import math
 import unittest
 
 from superatom_ti import (
-    TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels,
+    TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
     scan_energy_levels, scan_zero_modes, validate_installation,
 )
 
@@ -166,6 +166,37 @@ class ToolkitTests(unittest.TestCase):
             convergence_study(
                 self.model, 0.5, 1, 1.6, -1.0, 1.0, grid_sizes=(80, 80, 160)
             )
+
+
+    def test_zero_mode_family_scans_both_parities_and_reports_empty_sector_window(self):
+        result = scan_zero_mode_family(
+            self.model, ((0.5, -1), (0.5, 1), (1.5, -1), (1.5, 1)),
+            1.45, 2.10, samples=401, tolerance=1e-7,
+        )
+        self.assertEqual(result["status"], "candidates_found_in_some_sectors")
+        self.assertEqual(result["summary"]["sector_count"], 4)
+        self.assertEqual(result["summary"]["sectors_with_candidates"], 2)
+        self.assertEqual(result["summary"]["sectors_without_candidates"], 2)
+        self.assertEqual(result["summary"]["candidate_count_total"], 4)
+        for report in result["sector_results"][:2]:
+            self.assertEqual(report["candidate_count"], 2)
+            actual = [item["radius"] for item in report["candidates"]]
+            for value, expected in zip(
+                actual, (1.5968885466001494, 1.9496794386208842)
+            ):
+                self.assertLess(abs(value - expected), 2e-4)
+        self.assertEqual(
+            [report["candidate_count"] for report in result["sector_results"][2:]],
+            [0, 0],
+        )
+
+    def test_zero_mode_family_rejects_empty_duplicate_and_invalid_sectors(self):
+        with self.assertRaises(ValueError):
+            scan_zero_mode_family(self.model, (), 1.45, 2.1)
+        with self.assertRaises(ValueError):
+            scan_zero_mode_family(self.model, ((0.5, 1), (0.5, 1)), 1.45, 2.1)
+        with self.assertRaises(ValueError):
+            scan_zero_mode_family(self.model, ((1.0, 1),), 1.45, 2.1)
 
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):

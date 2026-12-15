@@ -34,7 +34,14 @@ jobs:
         run: python research_code/verify_toolkit_spectral_comparison.py
       - name: Run multi-sector spectral comparison
         run: python research_code/verify_toolkit_sector_family.py
-      - name: Smoke-test multi-sector CLI
+      - name: Run multi-sector zero-mode scan
+        run: python research_code/verify_toolkit_zero_mode_family.py
+      - name: Smoke-test multi-sector zero-mode CLI
+        run: >-
+          spherical-ti zero-mode-family --A 1 --B 1 --M 4.75
+          --sectors 0.5:-1 0.5:+1 --radius-min 1.45 --radius-max 2.10
+          --samples 401 --tolerance 1e-7
+      - name: Smoke-test multi-sector spectrum CLI
         run: >-
           spherical-ti compare-family --A 1 --B 1 --M 4.75
           --sectors 0.5:-1 0.5:+1 --radius 1.5968885466001494

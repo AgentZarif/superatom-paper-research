@@ -431,3 +431,22 @@ A family-level all-counts-matched status only means that the finite-grid determi
 ### Public-repository reuse note
 
 The repository is public. The MIT license in \`LICENSE\` is explicitly scoped to authored project source and documentation. It does not grant redistribution rights over third-party software, historical archive assets, datasets, raw outputs, manuscripts, figures, or CAD/STL files. See \`CITATION.cff\` for citation metadata; check individual provenance and terms before reusing archive materials.
+
+
+## Checkpoint 028 — batch zero-mode radius scans (2026-12-15)
+
+Toolkit version 0.5.0 adds a second sector-family workflow for zero-energy radius candidates.
+
+### User-facing additions
+
+- Python API: \`scan_zero_mode_family(model, sectors, radius_min, radius_max, ...)\`.
+- CLI: \`spherical-ti zero-mode-family\`, accepting one or more \`J:PARITY\` sector tokens.
+- Each sector is scanned independently using the existing \`scan_zero_modes\` implementation; this adds batch orchestration, not a new root-finding algorithm.
+- The report retains candidate radii, residuals, local grid brackets, and no-candidate statuses by sector.
+- Duplicate or malformed sectors are rejected.
+- Reproducible benchmark: \`python research_code/verify_toolkit_zero_mode_family.py\`, writing \`research_data/toolkit_zero_mode_family_example.json\`.
+
+### Interpretation boundary
+
+The family report is a compact way to inspect multiple sectors with a common radius interval and tolerance. A sector with no candidate has not been proved to lack a zero mode: the underlying search is still a finite-grid local-minimum scan and may miss narrow candidates. The batch summary must not be interpreted as a certified count or a new physical result.
+
