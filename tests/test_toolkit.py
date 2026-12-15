@@ -46,6 +46,9 @@ class ToolkitTests(unittest.TestCase):
         actual = [item["radius"] for item in result["candidates"]]
         expected = (1.5968885466001494, 1.9496794386208842)
         self.assertEqual(len(actual), 2)
+        self.assertEqual(result["scan"]["strategy"], "adaptive")
+        self.assertEqual(result["scan"]["effective_samples"], 8 * (401 - 1) + 1)
+        self.assertFalse(result["scan"]["is_certified"])
         for value, target in zip(actual, expected):
             self.assertLess(abs(value - target), 2e-4)
 
@@ -178,6 +181,7 @@ class ToolkitTests(unittest.TestCase):
         self.assertEqual(result["summary"]["sectors_with_candidates"], 2)
         self.assertEqual(result["summary"]["sectors_without_candidates"], 2)
         self.assertEqual(result["summary"]["candidate_count_total"], 4)
+        self.assertTrue(all(row["scan"]["strategy"] == "adaptive" for row in result["sector_results"]))
         for report in result["sector_results"][:2]:
             self.assertEqual(report["candidate_count"], 2)
             actual = [item["radius"] for item in report["candidates"]]
@@ -197,6 +201,44 @@ class ToolkitTests(unittest.TestCase):
             scan_zero_mode_family(self.model, ((0.5, 1), (0.5, 1)), 1.45, 2.1)
         with self.assertRaises(ValueError):
             scan_zero_mode_family(self.model, ((1.0, 1),), 1.45, 2.1)
+
+
+    def test_adaptive_scan_finds_narrow_minimum_missed_by_coarse_grid(self):
+        from superatom_ti.api import _scan_minima, _scan_minima_adaptive
+
+        center = 0.12345
+        width = 1e-4
+
+        def narrow_residual(value):
+            delta = value - center
+            return delta * delta / (width * width + delta * delta)
+
+        coarse = _scan_minima(narrow_residual, 0.0, 1.0, 5, 1e-6)
+        self.assertEqual(coarse, [])
+
+        adaptive, diagnostics = _scan_minima_adaptive(
+            narrow_residual, 0.0, 1.0, 5, 1e-6, max_samples=33
+        )
+        self.assertEqual(len(adaptive), 1)
+        self.assertLess(abs(adaptive[0]["value"] - center), 1e-6)
+        self.assertLess(adaptive[0]["residual"], 1e-10)
+        self.assertEqual(diagnostics["scout_grid_samples"], 33)
+        self.assertGreater(diagnostics["total_function_evaluations"], 33)
+        self.assertFalse(diagnostics["is_certified"])
+
+    def test_adaptive_scan_rejects_invalid_strategy_and_sample_budget(self):
+        with self.assertRaises(ValueError):
+            scan_zero_modes(self.model, 0.5, 1, 1.45, 2.1, strategy="mystery")
+        with self.assertRaises(ValueError):
+            scan_zero_modes(
+                self.model, 0.5, 1, 1.45, 2.1,
+                samples=10, strategy="adaptive", max_samples=9,
+            )
+        with self.assertRaises(ValueError):
+            scan_zero_modes(
+                self.model, 0.5, 1, 1.45, 2.1,
+                samples=10, strategy="grid", max_samples=20,
+            )
 
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):

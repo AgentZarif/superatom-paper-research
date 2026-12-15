@@ -70,6 +70,9 @@ def build_parser() -> argparse.ArgumentParser:
     zeros.add_argument("--radius-max", type=float, required=True)
     zeros.add_argument("--samples", type=int, default=1200)
     zeros.add_argument("--tolerance", type=float, default=1e-7)
+    zeros.add_argument("--strategy", choices=("adaptive", "grid"), default="adaptive")
+    zeros.add_argument("--max-samples", type=int, default=None,
+                       help="adaptive scout-grid size; defaults to up to 8x the base samples")
     zeros.set_defaults(handler=_zeros)
 
     levels = commands.add_parser("spectrum", help="scan determinant residual over an energy interval")
@@ -80,6 +83,9 @@ def build_parser() -> argparse.ArgumentParser:
     levels.add_argument("--energy-max", type=float, required=True)
     levels.add_argument("--samples", type=int, default=1800)
     levels.add_argument("--tolerance", type=float, default=1e-7)
+    levels.add_argument("--strategy", choices=("adaptive", "grid"), default="adaptive")
+    levels.add_argument("--max-samples", type=int, default=None,
+                        help="adaptive scout-grid size; defaults to up to 8x the base samples")
     levels.set_defaults(handler=_levels)
 
     fd = commands.add_parser("fd-spectrum", help="compute an independent finite-difference spectrum")
@@ -105,6 +111,8 @@ def build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--exact-tolerance", type=float, default=1e-7)
     compare.add_argument("--comparison-tolerance", type=float, default=1e-3,
                          help="absolute energy tolerance used to label agreement")
+    compare.add_argument("--exact-strategy", choices=("adaptive", "grid"), default="adaptive")
+    compare.add_argument("--exact-max-samples", type=int, default=None)
     compare.set_defaults(handler=_compare)
 
 
@@ -123,6 +131,8 @@ def build_parser() -> argparse.ArgumentParser:
     compare_family.add_argument("--exact-tolerance", type=float, default=1e-7)
     compare_family.add_argument("--comparison-tolerance", type=float, default=1e-3,
                                 help="absolute energy tolerance used to label agreement")
+    compare_family.add_argument("--exact-strategy", choices=("adaptive", "grid"), default="adaptive")
+    compare_family.add_argument("--exact-max-samples", type=int, default=None)
     compare_family.set_defaults(handler=_compare_family)
 
 
@@ -137,6 +147,9 @@ def build_parser() -> argparse.ArgumentParser:
     zero_family.add_argument("--radius-max", type=float, required=True)
     zero_family.add_argument("--samples", type=int, default=1200)
     zero_family.add_argument("--tolerance", type=float, default=1e-7)
+    zero_family.add_argument("--strategy", choices=("adaptive", "grid"), default="adaptive")
+    zero_family.add_argument("--max-samples", type=int, default=None,
+                             help="adaptive scout-grid size; defaults to up to 8x the base samples")
     zero_family.set_defaults(handler=_zero_mode_family)
 
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
@@ -154,7 +167,7 @@ def _info(args: argparse.Namespace) -> None:
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
         "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "validate"],
-        "scan_warning": "zero-modes and spectrum are finite-grid determinant searches and do not certify complete root counts",
+        "scan_warning": "zero-modes and spectrum default to adaptive multiresolution finite-grid searches; neither strategy certifies complete root counts",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
     })
@@ -176,7 +189,7 @@ def _zeros(args: argparse.Namespace) -> None:
     model = TIModel(args.A, args.B, args.M)
     _emit(scan_zero_modes(
         model, args.j, args.parity, args.radius_min, args.radius_max,
-        args.samples, args.tolerance,
+        args.samples, args.tolerance, strategy=args.strategy, max_samples=args.max_samples,
     ))
 
 
@@ -184,7 +197,7 @@ def _levels(args: argparse.Namespace) -> None:
     model = TIModel(args.A, args.B, args.M)
     _emit(scan_energy_levels(
         model, args.j, args.parity, args.radius, args.energy_min, args.energy_max,
-        args.samples, args.tolerance,
+        args.samples, args.tolerance, strategy=args.strategy, max_samples=args.max_samples,
     ))
 
 
@@ -211,6 +224,7 @@ def _compare(args: argparse.Namespace) -> None:
         grid_sizes=tuple(args.grids), exact_samples=args.exact_samples,
         exact_residual_tolerance=args.exact_tolerance,
         comparison_tolerance=args.comparison_tolerance,
+        exact_strategy=args.exact_strategy, exact_max_samples=args.exact_max_samples,
     ))
 
 
@@ -221,6 +235,7 @@ def _zero_mode_family(args: argparse.Namespace) -> None:
     _emit(scan_zero_mode_family(
         model, tuple(args.sectors), args.radius_min, args.radius_max,
         samples=args.samples, tolerance=args.tolerance,
+        strategy=args.strategy, max_samples=args.max_samples,
     ))
 
 def _compare_family(args: argparse.Namespace) -> None:
@@ -230,6 +245,7 @@ def _compare_family(args: argparse.Namespace) -> None:
         grid_sizes=tuple(args.grids), exact_samples=args.exact_samples,
         exact_residual_tolerance=args.exact_tolerance,
         comparison_tolerance=args.comparison_tolerance,
+        exact_strategy=args.exact_strategy, exact_max_samples=args.exact_max_samples,
     ))
 
 def _validate(args: argparse.Namespace) -> None:

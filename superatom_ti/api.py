@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.5.0"
+__version__ = "0.6.0"
 
 
 @dataclass(frozen=True)
@@ -113,40 +113,171 @@ def _scan_minima(function: Callable[[float], float], lower: float, upper: float,
     return found
 
 
+
+def _scan_minima_adaptive(function: Callable[[float], float], lower: float, upper: float,
+                          samples: int, tolerance: float,
+                          max_samples: int | None = None) -> tuple[list[dict], dict]:
+    """Run a multiresolution scout scan and locally tighten each candidate bracket.
+
+    The user-facing samples value defines the coarse request. Unless explicitly
+    overridden, the scout grid uses up to eight times as many points. Detected
+    minima are optimized and their brackets are repeatedly contracted around
+    the best point. This reduces, but cannot eliminate, the chance of missing
+    a narrow root between all sampled points.
+    """
+    if not (math.isfinite(lower) and math.isfinite(upper) and lower < upper):
+        raise ValueError("scan bounds must be finite and satisfy lower < upper")
+    if isinstance(samples, bool) or not isinstance(samples, int) or not 5 <= samples <= 200_000:
+        raise ValueError("samples must be an integer from 5 to 200000")
+    if not math.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError("tolerance must be finite and positive")
+    if max_samples is None:
+        max_samples = min(200_000, 8 * (samples - 1) + 1)
+    if isinstance(max_samples, bool) or not isinstance(max_samples, int):
+        raise ValueError("max_samples must be an integer")
+    if not samples <= max_samples <= 200_000:
+        raise ValueError("max_samples must be between samples and 200000")
+
+    grid = np.linspace(lower, upper, max_samples)
+    evaluation_count = 0
+
+    def evaluate(point: float) -> float:
+        nonlocal evaluation_count
+        value = float(function(float(point)))
+        evaluation_count += 1
+        if not math.isfinite(value):
+            raise FloatingPointError("adaptive scan encountered a non-finite residual")
+        return value
+
+    values = np.asarray([evaluate(float(x)) for x in grid], dtype=float)
+    minima = []
+    for i in range(1, max_samples - 1):
+        is_minimum = (
+            values[i] <= values[i - 1] and values[i] <= values[i + 1]
+            and (values[i] < values[i - 1] or values[i] < values[i + 1])
+        )
+        if is_minimum:
+            minima.append(i)
+
+    found: list[dict] = []
+    local_refinements = 0
+    for index in minima:
+        left, right = float(grid[index - 1]), float(grid[index + 1])
+        opt = minimize_scalar(
+            evaluate, bounds=(left, right), method="bounded",
+            options={"xatol": max(1e-14, (right - left) * 1e-12)},
+        )
+        if not opt.success or not math.isfinite(float(opt.fun)):
+            continue
+        x, residual = float(opt.x), float(opt.fun)
+
+        for _ in range(3):
+            width = right - left
+            new_left = max(lower, x - width * 0.25)
+            new_right = min(upper, x + width * 0.25)
+            if not new_left < new_right or new_right - new_left >= width:
+                break
+            refined = minimize_scalar(
+                evaluate, bounds=(new_left, new_right), method="bounded",
+                options={"xatol": max(1e-14, (new_right - new_left) * 1e-12)},
+            )
+            local_refinements += 1
+            refined_x, refined_residual = float(refined.x), float(refined.fun)
+            if refined.success and math.isfinite(refined_residual) and refined_residual <= residual:
+                x, residual = refined_x, refined_residual
+                left, right = new_left, new_right
+            else:
+                break
+
+        if residual <= tolerance:
+            found.append({"value": x, "residual": residual, "bracket": [left, right]})
+
+    found.sort(key=lambda item: item["value"])
+    spacing = max(
+        1e-9 * max(abs(lower), abs(upper), 1.0),
+        (upper - lower) / max(1, max_samples - 1) * 0.05,
+    )
+    deduplicated: list[dict] = []
+    for item in found:
+        if not deduplicated or abs(item["value"] - deduplicated[-1]["value"]) > spacing:
+            deduplicated.append(item)
+        elif item["residual"] < deduplicated[-1]["residual"]:
+            deduplicated[-1] = item
+
+    diagnostics = {
+        "strategy": "adaptive_multiresolution",
+        "base_samples": samples,
+        "scout_grid_samples": max_samples,
+        "refinement_factor": (max_samples - 1) / (samples - 1),
+        "scout_grid_evaluations": max_samples,
+        "total_function_evaluations": evaluation_count,
+        "local_minimum_brackets": len(minima),
+        "candidate_brackets_refined": len(minima),
+        "local_bracket_refinements": local_refinements,
+        "deduplicated_candidates": len(deduplicated),
+        "is_certified": False,
+    }
+    return deduplicated, diagnostics
+
+
+
 def scan_zero_modes(model: TIModel, j: float, parity: int, radius_min: float,
                     radius_max: float, samples: int = 1200,
-                    tolerance: float = 1e-7) -> dict:
-    """Scan radius for E=0 candidates using local minima of F.
+                    tolerance: float = 1e-7, strategy: str = "adaptive",
+                    max_samples: int | None = None) -> dict:
+    """Scan radius for E=0 candidates using grid or adaptive local-minimum search.
 
-    The search can miss narrow roots and does not certify completeness.
+    Adaptive mode uses a multiresolution scout grid and contracts each detected
+    candidate bracket. Neither strategy certifies that all roots are found.
     """
     j2, p = _sector(j, parity)
     if not math.isfinite(float(radius_min)) or float(radius_min) <= 0:
         raise ValueError("radius_min must be finite and positive")
-    candidates = _scan_minima(
-        lambda r: determinant_residual(model, 0.0, j2 / 2, p, r),
-        float(radius_min), float(radius_max), samples, float(tolerance),
-    )
+    if strategy not in ("grid", "adaptive"):
+        raise ValueError("strategy must be 'grid' or 'adaptive'")
+    function = lambda r: determinant_residual(model, 0.0, j2 / 2, p, r)
+    if strategy == "adaptive":
+        candidates, diagnostics = _scan_minima_adaptive(
+            function, float(radius_min), float(radius_max), samples,
+            float(tolerance), max_samples=max_samples,
+        )
+    else:
+        if max_samples is not None:
+            raise ValueError("max_samples is only supported with strategy='adaptive'")
+        candidates = _scan_minima(
+            function, float(radius_min), float(radius_max), samples, float(tolerance),
+        )
+        diagnostics = {
+            "strategy": "grid", "base_samples": samples,
+            "scout_grid_samples": samples, "refinement_factor": 1.0,
+            "total_function_evaluations": None, "local_minimum_brackets": None,
+            "candidate_brackets_refined": 0, "local_bracket_refinements": 0,
+            "deduplicated_candidates": len(candidates), "is_certified": False,
+        }
     return {
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "status": "candidates_found" if candidates else "no_candidate_within_tolerance",
-        "search_type": "finite_grid_local_minimum_non_certified",
-        "model": model.to_dict(),
-        "sector": {"j": j2 / 2, "parity": p},
-        "scan": {"radius_min": float(radius_min), "radius_max": float(radius_max),
-                 "samples": samples, "residual_tolerance": float(tolerance)},
+        "search_type": "adaptive_multiresolution_local_minimum_non_certified" if strategy == "adaptive" else "finite_grid_local_minimum_non_certified",
+        "model": model.to_dict(), "sector": {"j": j2 / 2, "parity": p},
+        "scan": {
+            "radius_min": float(radius_min), "radius_max": float(radius_max),
+            "samples": samples, "effective_samples": diagnostics["scout_grid_samples"],
+            "residual_tolerance": float(tolerance), **diagnostics,
+        },
         "candidates": [
             {"radius": x["value"], "residual": x["residual"], "grid_bracket": x["bracket"]}
             for x in candidates
         ],
-        "warning": "No candidates is not proof of absence; refine the grid and validate roots independently.",
+        "warning": "No candidates is not proof of absence. Adaptive mode reduces grid sensitivity but does not certify a complete root count.",
     }
 
 
 
 def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
                           radius_min: float, radius_max: float,
-                          samples: int = 1200, tolerance: float = 1e-7) -> dict:
+                          samples: int = 1200, tolerance: float = 1e-7,
+                          strategy: str = "adaptive",
+                          max_samples: int | None = None) -> dict:
     """Scan zero-mode radii independently across a requested sector family.
 
     Each sector uses scan_zero_modes and therefore a finite-grid local-minimum
@@ -180,6 +311,7 @@ def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         scan_zero_modes(
             model, j2 / 2.0, p, radius_min, radius_max,
             samples=samples, tolerance=tolerance,
+            strategy=strategy, max_samples=max_samples,
         )
         for j2, p in normalized
     ]
@@ -197,6 +329,7 @@ def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         {
             "sector": report["sector"],
             "status": report["status"],
+            "scan": report["scan"],
             "candidate_count": len(report["candidates"]),
             "candidates": report["candidates"],
         }
@@ -211,8 +344,15 @@ def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
             "radius_min": float(radius_min),
             "radius_max": float(radius_max),
             "samples": samples,
+            "strategy": strategy,
+            "max_samples": max_samples,
+            "effective_samples": (
+                max_samples if max_samples is not None
+                else min(200_000, 8 * (samples - 1) + 1) if strategy == "adaptive"
+                else samples
+            ),
             "residual_tolerance": float(tolerance),
-            "search_type": "finite_grid_local_minimum_non_certified",
+            "search_type": "adaptive_multiresolution_local_minimum_non_certified" if strategy == "adaptive" else "finite_grid_local_minimum_non_certified",
         },
         "summary": {
             "sector_count": len(reports),
@@ -226,7 +366,7 @@ def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         },
         "sector_results": sector_results,
         "warnings": [
-            "Each sector is scanned independently with a finite-grid local-minimum search.",
+            "Each sector is scanned independently with the selected fixed-grid or adaptive multiresolution local-minimum strategy.",
             "No candidate within the selected radius interval and residual tolerance is not proof that no zero mode exists.",
             "Increase scan resolution and independently validate candidate radii before interpreting them physically.",
         ],
@@ -235,29 +375,50 @@ def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
 
 def scan_energy_levels(model: TIModel, j: float, parity: int, radius: float,
                        energy_min: float, energy_max: float, samples: int = 1800,
-                       tolerance: float = 1e-7) -> dict:
+                       tolerance: float = 1e-7, strategy: str = "adaptive",
+                       max_samples: int | None = None) -> dict:
     """Scan an energy interval for candidate eigenvalues; not a certified count."""
     j2, p = _sector(j, parity)
     r = float(radius)
     if not math.isfinite(r) or r <= 0:
         raise ValueError("radius must be finite and positive")
-    candidates = _scan_minima(
-        lambda e: determinant_residual(model, e, j2 / 2, p, r),
-        float(energy_min), float(energy_max), samples, float(tolerance),
-    )
+    if strategy not in ("grid", "adaptive"):
+        raise ValueError("strategy must be 'grid' or 'adaptive'")
+    function = lambda e: determinant_residual(model, e, j2 / 2, p, r)
+    if strategy == "adaptive":
+        candidates, diagnostics = _scan_minima_adaptive(
+            function, float(energy_min), float(energy_max), samples,
+            float(tolerance), max_samples=max_samples,
+        )
+    else:
+        if max_samples is not None:
+            raise ValueError("max_samples is only supported with strategy='adaptive'")
+        candidates = _scan_minima(
+            function, float(energy_min), float(energy_max), samples, float(tolerance),
+        )
+        diagnostics = {
+            "strategy": "grid", "base_samples": samples,
+            "scout_grid_samples": samples, "refinement_factor": 1.0,
+            "total_function_evaluations": None, "local_minimum_brackets": None,
+            "candidate_brackets_refined": 0, "local_bracket_refinements": 0,
+            "deduplicated_candidates": len(candidates), "is_certified": False,
+        }
     return {
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "status": "candidates_found" if candidates else "no_candidate_within_tolerance",
-        "search_type": "finite_grid_local_minimum_non_certified",
+        "search_type": "adaptive_multiresolution_local_minimum_non_certified" if strategy == "adaptive" else "finite_grid_local_minimum_non_certified",
         "model": model.to_dict(), "sector": {"j": j2 / 2, "parity": p},
         "radius": r,
-        "scan": {"energy_min": float(energy_min), "energy_max": float(energy_max),
-                 "samples": samples, "residual_tolerance": float(tolerance)},
+        "scan": {
+            "energy_min": float(energy_min), "energy_max": float(energy_max),
+            "samples": samples, "effective_samples": diagnostics["scout_grid_samples"],
+            "residual_tolerance": float(tolerance), **diagnostics,
+        },
         "candidates": [
             {"energy": x["value"], "residual": x["residual"], "grid_bracket": x["bracket"]}
             for x in candidates
         ],
-        "warning": "A finite scan can miss or merge levels; compare with a denser scan and an independent discretization.",
+        "warning": "Adaptive mode reduces grid sensitivity but does not certify a complete spectrum; compare with independent discretization and refined scans.",
     }
 
 
@@ -421,7 +582,9 @@ def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
                     grid_sizes: tuple[int, ...] = (80, 160, 320),
                     exact_samples: int = 2401,
                     exact_residual_tolerance: float = 1e-7,
-                    comparison_tolerance: float = 1e-3) -> dict:
+                    comparison_tolerance: float = 1e-3,
+                    exact_strategy: str = "adaptive",
+                    exact_max_samples: int | None = None) -> dict:
     """Cross-check exact determinant roots against independent FD spectra.
 
     Exact levels are located by finite-grid minimization of the normalized
@@ -447,6 +610,7 @@ def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
     exact_result = scan_energy_levels(
         model, j2 / 2.0, p, r, elo, ehi,
         samples=exact_samples, tolerance=exact_residual_tolerance,
+        strategy=exact_strategy, max_samples=exact_max_samples,
     )
     convergence = convergence_study(
         model, j2 / 2.0, p, r, elo, ehi, grid_sizes=grid_sizes,
@@ -544,7 +708,7 @@ def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
         "radius": r,
         "energy_window": [elo, ehi],
         "methods": {
-            "exact": "normalized Bessel hard-wall determinant; finite-grid local-minimum search",
+            "exact": "normalized Bessel hard-wall determinant; adaptive multiresolution local-minimum search" if exact_strategy == "adaptive" else "normalized Bessel hard-wall determinant; fixed-grid local-minimum search",
             "finite_difference": "independent radial Hamiltonian; compact real-symmetric band matrix",
         },
         "counts": {
@@ -565,7 +729,7 @@ def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
             "level_convergence": convergence["level_convergence"],
         },
         "warnings": [
-            "The exact determinant root search is a finite-grid scan and can miss narrow roots.",
+            "The exact determinant root search is a finite-grid scan and can miss narrow roots; adaptive mode reduces grid sensitivity but does not certify completeness.",
             "Finite-difference values are discretized eigenvalues; convergence and Richardson values are diagnostics, not rigorous error bounds.",
             "Roots at or extremely near the scan-window endpoints may not be detected as interior local minima.",
             "Matching by sorted spectral index is used only as a numerical ordering convention; count mismatches must be resolved before drawing physical conclusions.",
@@ -578,7 +742,9 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
                           grid_sizes: tuple[int, ...] = (80, 160, 320),
                           exact_samples: int = 2401,
                           exact_residual_tolerance: float = 1e-7,
-                          comparison_tolerance: float = 1e-3) -> dict:
+                          comparison_tolerance: float = 1e-3,
+                          exact_strategy: str = "adaptive",
+                          exact_max_samples: int | None = None) -> dict:
     """Compare exact and finite-difference spectra for several (j, parity) sectors.
 
     Each sector is evaluated independently through compare_spectra. Levels are
@@ -615,6 +781,7 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
             grid_sizes=grid_sizes, exact_samples=exact_samples,
             exact_residual_tolerance=exact_residual_tolerance,
             comparison_tolerance=comparison_tolerance,
+            exact_strategy=exact_strategy, exact_max_samples=exact_max_samples,
         )
         for j2, p in normalized
     ]
@@ -672,6 +839,8 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         "comparison_settings": {
             "grid_sizes": list(grid_sizes),
             "exact_samples": exact_samples,
+            "exact_strategy": exact_strategy,
+            "exact_max_samples": exact_max_samples,
             "exact_residual_tolerance": float(exact_residual_tolerance),
             "comparison_tolerance_absolute_energy": float(comparison_tolerance),
             "matching_rule": "ascending spectral index within each sector only",
@@ -679,7 +848,7 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         "summary": summary,
         "sector_reports": reports,
         "warnings": [
-            "Each sector uses a finite-grid exact-determinant search; roots can be missed.",
+            "Each sector uses a finite-grid exact-determinant search; adaptive mode reduces grid sensitivity but roots can still be missed.",
             "Finite-difference levels are discretized values; convergence and Richardson diagnostics are not rigorous error bounds.",
             "A family-level pass means the reported counts agree under these numerical searches, not that every physical level has been certified.",
             "A sector with no candidates in the selected window is distinguished from a sector with mismatched counts.",

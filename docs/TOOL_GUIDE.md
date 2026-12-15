@@ -64,7 +64,7 @@ spherical-ti zero-modes --A 1 --B 1 --M 4.75 \\
   --samples 801 --tolerance 1e-7
 \`\`\`
 
-The result lists candidate radii, residuals, and the local grid brackets used in refinement. Increase \`--samples\` to resolve closely spaced candidates, and re-evaluate each reported candidate with the \`residual\` command.
+The result lists candidate radii, residuals, and the local grid brackets used in refinement, together with the effective scout-grid size and function-evaluation count. Increase \`--samples\` to resolve closely spaced candidates, and re-evaluate each reported candidate with the \`residual\` command.
 
 ### Scan an energy interval at fixed radius
 
@@ -189,6 +189,7 @@ python research_code/verify_toolkit_convergence.py
 python research_code/verify_toolkit_spectral_comparison.py
 python research_code/verify_toolkit_sector_family.py
 python research_code/verify_toolkit_zero_mode_family.py
+python research_code/verify_toolkit_adaptive_scan.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:

@@ -36,6 +36,8 @@ jobs:
         run: python research_code/verify_toolkit_sector_family.py
       - name: Run multi-sector zero-mode scan
         run: python research_code/verify_toolkit_zero_mode_family.py
+      - name: Run adaptive narrow-minimum benchmark
+        run: python research_code/verify_toolkit_adaptive_scan.py
       - name: Smoke-test multi-sector zero-mode CLI
         run: >-
           spherical-ti zero-mode-family --A 1 --B 1 --M 4.75

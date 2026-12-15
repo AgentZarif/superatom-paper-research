@@ -462,3 +462,23 @@ Toolkit version 0.5.0 adds a second sector-family workflow for zero-energy radiu
 
 The family report is a compact way to inspect multiple sectors with a common radius interval and tolerance. A sector with no candidate has not been proved to lack a zero mode: the underlying search is still a finite-grid local-minimum scan and may miss narrow candidates. The batch summary must not be interpreted as a certified count or a new physical result.
 
+
+
+## Checkpoint 029 — adaptive multiresolution determinant scans (2026-12-15)
+
+Toolkit version 0.6.0 adds an adaptive scan strategy for the exact normalized determinant.
+
+### Implementation
+
+- New internal routine: \`_scan_minima_adaptive\`.
+- The user-supplied \`samples\` parameter defines the base request. Unless overridden, the scout grid uses up to \(8\times(samples-1)+1\) points, capped at 200,000.
+- Each detected local-minimum bracket is optimized, then contracted and re-optimized up to three times.
+- Scan output records the base sample count, effective scout-grid size, total function evaluations, candidate-bracket count, local refinement count, and an explicit \`is_certified: false\` marker.
+- \`scan_zero_modes\`, \`scan_energy_levels\`, \`scan_zero_mode_family\`, \`compare_spectra\`, and \`compare_sector_family\` accept adaptive/grid strategy settings. Adaptive is the default; \`grid\` preserves the previous fixed-grid method.
+- CLI options: \`--strategy adaptive|grid\`, \`--max-samples\`, \`--exact-strategy adaptive|grid\`, and \`--exact-max-samples\`.
+- A synthetic narrow-well regression demonstrates a case missed by the 5-point legacy scan but recovered by a 33-point adaptive scout grid. The standalone benchmark writes `research_data/toolkit_adaptive_scan_example.json` and is run by CI.
+
+### Interpretation boundary
+
+The adaptive method samples more densely and polishes detected minima; it is not an interval algorithm and does not prove completeness. Two roots closer than the effective resolution can still be merged or missed. Increasing \`max_samples\` costs additional determinant evaluations. The fixed-grid method remains available for reproducibility.
+

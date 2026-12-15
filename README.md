@@ -29,7 +29,7 @@ spherical-ti zero-modes --A 1 --B 1 --M 4.75 \\
   --samples 801 --tolerance 1e-7
 \`\`\`
 
-The CLI emits JSON. The equivalent Python API is available from \`superatom_ti\`.
+The CLI emits JSON. The equivalent Python API is available from \`superatom_ti\`. Scans default to \`--strategy adaptive\`, which uses up to eight times the requested base samples and locally contracts detected candidate brackets. Set \`--max-samples\` to control the scout-grid budget or \`--strategy grid\` to reproduce the former fixed-grid scan.
 
 An independent radial finite-difference spectrum and convergence check are also available:
 
@@ -74,7 +74,7 @@ spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
 - Evaluates the normalized exact hard-wall determinant residual \(F(E,j,P;A,B,M,R)\).
 - Scans a radius interval for candidate \(E=0\) modes.
 - Scans an energy interval for candidate levels at fixed radius.
-- Refines candidate minima and returns their residuals and grid brackets.
+- Refines candidate minima and returns their residuals and grid brackets. Adaptive multiresolution scanning is the default; the original grid-only strategy remains available. Adaptive multiresolution scanning is the default, with the original grid-only strategy retained as an explicit option.
 - Computes an independent radial finite-difference spectrum with a compact banded solver.
 - Compares grid resolutions and reports convergence-order and Richardson diagnostics.
 - Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.

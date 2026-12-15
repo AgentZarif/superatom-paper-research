@@ -1,0 +1,45 @@
+{
+  "status": "PASS",
+  "date": "2026-12-15",
+  "test_function": {
+    "definition": "(x - center)^2 / (width^2 + (x - center)^2)",
+    "center": 0.12345,
+    "width": 0.0001,
+    "domain": [
+      0,
+      1
+    ]
+  },
+  "coarse_grid": {
+    "samples": 5,
+    "candidate_count": 0,
+    "interpretation": "The fixed grid does not sample the narrow minimum closely enough to register a local minimum."
+  },
+  "adaptive_scan": {
+    "tolerance": 0.000001,
+    "max_samples": 33,
+    "candidate": {
+      "value": 0.12344999998130957,
+      "residual": 3.493324758507296e-14,
+      "bracket": [
+        0.09375,
+        0.15625
+      ]
+    },
+    "diagnostics": {
+      "strategy": "adaptive_multiresolution",
+      "base_samples": 5,
+      "scout_grid_samples": 33,
+      "refinement_factor": 8,
+      "scout_grid_evaluations": 33,
+      "total_function_evaluations": 62,
+      "local_minimum_brackets": 1,
+      "candidate_brackets_refined": 1,
+      "local_bracket_refinements": 1,
+      "deduplicated_candidates": 1,
+      "is_certified": false
+    }
+  },
+  "scope": "Synthetic software regression only. It demonstrates one narrow-well case missed by a coarse scan and found by a denser adaptive scout grid. It is not a guarantee that arbitrary roots cannot be missed.",
+  "reproduction": "python research_code/verify_toolkit_adaptive_scan.py"
+}
