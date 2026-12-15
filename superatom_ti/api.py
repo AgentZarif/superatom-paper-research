@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 
 
 @dataclass(frozen=True)
@@ -199,6 +199,133 @@ def validate_sign_change_bracket(
             "This validates a local simple sign-changing root in the supported "
             "branch; it is not a complete root count. No sign change is not "
             "proof that no root exists."
+        ),
+    }
+
+
+
+def scan_sign_change_candidates(
+    model: TIModel, j: float, parity: int, scan_variable: str,
+    lower: float, upper: float, radius: float | None = None,
+    samples: int = 801, xtol: float = 1e-12,
+) -> dict:
+    """Find and refine sampled sign-changing determinant intervals.
+
+    This uses a finite uniform scout grid on the supported conjugate-root
+    branch. It detects simple crossings only when sampled endpoint signs
+    differ, and does not establish a complete root count.
+    """
+    j2, p = _sector(j, parity)
+    if scan_variable not in ("radius", "energy"):
+        raise ValueError("scan_variable must be 'radius' or 'energy'")
+    if isinstance(samples, bool) or not isinstance(samples, int) or not 2 <= samples <= 200_000:
+        raise ValueError("samples must be an integer from 2 to 200000")
+    try:
+        lo, hi, tolerance = float(lower), float(upper), float(xtol)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("scan bounds and xtol must be finite numbers") from exc
+    if not (math.isfinite(lo) and math.isfinite(hi) and lo < hi):
+        raise ValueError("scan bounds must be finite and satisfy lower < upper")
+    if not math.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError("xtol must be finite and positive")
+
+    fixed_radius = None
+    if scan_variable == "radius":
+        if radius is not None:
+            raise ValueError("radius must be omitted when scan_variable='radius'")
+        function = lambda value: signed_determinant_residual(
+            model, 0.0, j2 / 2.0, p, value
+        )
+    else:
+        if radius is None:
+            raise ValueError("radius is required when scan_variable='energy'")
+        try:
+            fixed_radius = float(radius)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("radius must be finite and positive") from exc
+        if not math.isfinite(fixed_radius) or fixed_radius <= 0:
+            raise ValueError("radius must be finite and positive")
+        function = lambda value: signed_determinant_residual(
+            model, value, j2 / 2.0, p, fixed_radius
+        )
+
+    evaluation_count = 0
+    def evaluate(value: float) -> float:
+        nonlocal evaluation_count
+        result = float(function(float(value)))
+        evaluation_count += 1
+        if not math.isfinite(result):
+            raise FloatingPointError("signed determinant scan returned a non-finite value")
+        return result
+
+    grid = np.linspace(lo, hi, samples)
+    values = np.asarray([evaluate(float(value)) for value in grid], dtype=float)
+    candidates = []
+    exact_grid_zero_count = 0
+    sign_change_bracket_count = 0
+    for index, value in enumerate(values):
+        if value == 0.0:
+            position = float(grid[index])
+            candidates.append({
+                "position": position, "residual": 0.0,
+                "bracket": [position, position], "kind": "exact_grid_zero",
+                "endpoint_signed_values": [0.0, 0.0],
+            })
+            exact_grid_zero_count += 1
+
+    for index in range(samples - 1):
+        left_value, right_value = float(values[index]), float(values[index + 1])
+        if (left_value < 0 < right_value) or (right_value < 0 < left_value):
+            left, right = float(grid[index]), float(grid[index + 1])
+            root = float(brentq(
+                evaluate, left, right, xtol=tolerance,
+                rtol=4.0 * np.finfo(float).eps, maxiter=100,
+            ))
+            residual = abs(evaluate(root))
+            candidates.append({
+                "position": root, "residual": residual,
+                "bracket": [left, right], "kind": "sign_change_bracket",
+                "endpoint_signed_values": [left_value, right_value],
+            })
+            sign_change_bracket_count += 1
+
+    candidates.sort(key=lambda item: item["position"])
+    grid_spacing = (hi - lo) / (samples - 1)
+    dedup_tolerance = max(1e-12 * max(abs(lo), abs(hi), 1.0), grid_spacing * 1e-8)
+    deduplicated = []
+    for item in candidates:
+        if not deduplicated or abs(item["position"] - deduplicated[-1]["position"]) > dedup_tolerance:
+            deduplicated.append(item)
+        elif item["residual"] < deduplicated[-1]["residual"]:
+            deduplicated[-1] = item
+
+    return {
+        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "status": (
+            "sampled_sign_changing_candidates_found" if deduplicated
+            else "no_sampled_sign_changes_or_grid_zeros"
+        ),
+        "scan_variable": scan_variable,
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "scan": {
+            "lower": lo, "upper": hi, "radius": fixed_radius,
+            "samples": samples, "grid_spacing": grid_spacing,
+            "xtol": tolerance,
+            "strategy": "uniform_signed_residual_sign_change_scan",
+        },
+        "summary": {
+            "candidate_count": len(deduplicated),
+            "sign_change_bracket_count": sign_change_bracket_count,
+            "exact_grid_zero_count": exact_grid_zero_count,
+            "function_evaluations": evaluation_count,
+            "is_certified": False,
+        },
+        "candidates": deduplicated,
+        "warning": (
+            "Only sign changes or exact zeros sampled on this finite grid are "
+            "reported. Two crossings inside one grid cell, even-multiplicity "
+            "roots, and roots missed by every grid may be absent. This is not "
+            "a complete root count or a proof of absence."
         ),
     }
 

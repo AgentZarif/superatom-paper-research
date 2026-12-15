@@ -597,3 +597,21 @@ The 150-point conjugacy benchmark passed in CI run **49581758064**.
 This extends numerical identity coverage only within the tested q=19 complex-conjugate bulk-root regime. It does not establish the signed representation for other discriminant branches, the confluent case, or any global root-count result.
 
 Full machine-readable output: \`research_data/signed_determinant_identity_example.json\`.
+
+
+## Checkpoint 033 — automated signed sign-change scans (2026-12-15)
+
+Toolkit version 0.9.0 adds \`scan_sign_change_candidates\` and the CLI command \`spherical-ti signed-scan\`.
+
+### Implementation
+
+- Samples the signed determinant on a uniform radius or energy grid, in the supported complex-conjugate bulk-root regime.
+- Records exact sampled zeros and intervals whose endpoint values have opposite signs.
+- Refines each sampled sign-changing interval with Brent's method.
+- Reports sample count, grid spacing, function-evaluation count, bracket endpoints, refined positions, and residuals.
+- Energy scans require a fixed positive radius. Radius scans are evaluated at \(E=0\).
+
+### Interpretation boundary
+
+The routine reports only crossings sampled by its finite grid. Two simple crossings inside a single grid cell can be missed if the endpoint signs match; even-multiplicity roots need not change sign and are not detected by this method. A no-candidate result is not proof of absence. This is a complementary route to non-negative residual-minimum scans, not interval arithmetic or a certified total root count.
+

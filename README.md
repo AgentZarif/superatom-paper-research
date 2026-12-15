@@ -81,6 +81,15 @@ spherical-ti stability-study --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
   --samples 401 --sample-budgets 401 1601 3201
 \`\`\`
 
+Scan the q=19 radius interval for sampled sign-changing candidates:
+
+\`\`\`bash
+spherical-ti signed-scan --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
+  --scan-variable radius --lower 1.45 --upper 2.10 --samples 801
+\`\`\`
+
+The count includes only crossings detected by the finite grid; it is not a complete root count.
+
 Independently check and refine a candidate bracket where the signed determinant changes sign:
 
 \`\`\`bash
@@ -105,6 +114,7 @@ This is restricted to the complex-conjugate bulk-root branch away from the repea
 - Scans zero-mode radii across several sectors in one call, retaining each sector's candidates and explicit no-candidate status.
 - Compares candidate counts and ordered positions across adaptive scout-grid budgets; this is a resolution diagnostic, not a completeness proof.
 - Uses a signed determinant component and Brent refinement to validate selected sign-changing candidate brackets in the complex-conjugate bulk-root regime.
+- Scans a finite grid for sign-changing determinant candidates and refines each sampled crossing; even roots and multiple crossings inside one grid cell may be missed.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 

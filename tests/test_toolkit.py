@@ -4,7 +4,7 @@ import unittest
 from superatom_ti import (
     TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
     scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
-    validate_sign_change_bracket, validate_installation,
+    validate_sign_change_bracket, scan_sign_change_candidates, validate_installation,
 )
 
 
@@ -343,6 +343,48 @@ class ToolkitTests(unittest.TestCase):
         self.assertIsNone(result["root"])
         with self.assertRaises(ValueError):
             signed_determinant_residual(self.model, 3.0, 0.5, 1, 1.6)
+
+    def test_signed_scan_recovers_two_known_radius_crossings(self):
+        result = scan_sign_change_candidates(
+            self.model, 0.5, 1, "radius", 1.45, 2.10, samples=801,
+        )
+        self.assertEqual(result["status"], "sampled_sign_changing_candidates_found")
+        self.assertEqual(result["summary"]["candidate_count"], 2)
+        actual = [row["position"] for row in result["candidates"]]
+        for value, expected in zip(actual, (1.5968885466001494, 1.9496794386208842)):
+            self.assertLess(abs(value - expected), 1e-9)
+        self.assertFalse(result["summary"]["is_certified"])
+
+    def test_signed_scan_recovers_zero_energy_crossing(self):
+        result = scan_sign_change_candidates(
+            self.model, 0.5, 1, "energy", -0.1, 0.1,
+            radius=1.5968885466001494, samples=401,
+        )
+        self.assertEqual(result["summary"]["candidate_count"], 1)
+        self.assertLess(abs(result["candidates"][0]["position"]), 1e-9)
+
+    def test_signed_scan_no_crossing_is_not_absence_proof(self):
+        result = scan_sign_change_candidates(
+            self.model, 0.5, 1, "radius", 1.7, 1.8, samples=101,
+        )
+        self.assertEqual(result["status"], "no_sampled_sign_changes_or_grid_zeros")
+        self.assertEqual(result["summary"]["candidate_count"], 0)
+
+    def test_signed_scan_rejects_unsupported_branch_and_invalid_settings(self):
+        with self.assertRaises(ValueError):
+            scan_sign_change_candidates(
+                self.model, 0.5, 1, "energy", -3.0, 3.0,
+                radius=1.6, samples=101,
+            )
+        with self.assertRaises(ValueError):
+            scan_sign_change_candidates(
+                self.model, 0.5, 1, "radius", 1.0, 2.0, samples=1,
+            )
+        with self.assertRaises(ValueError):
+            scan_sign_change_candidates(
+                self.model, 0.5, 1, "radius", 1.0, 2.0,
+                radius=1.6, samples=101,
+            )
 
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):

@@ -135,6 +135,20 @@ spherical-ti bracket-check --A 1 --B 1 --M 4.75 \
 
 For an energy bracket, use \`--scan-variable energy\`, set \`--lower\` and \`--upper\` to energy bounds, and provide the fixed \`--radius\`. The command rejects unsupported real-root or near-confluent regimes rather than assigning an arbitrary sign. A reported sign-change bracket validates a local simple crossing numerically. No sign change does **not** exclude an even-multiplicity root or prove the interval root-free; it is not a complete root count.
 
+### Scan for sign-changing determinant candidates
+
+The signed scan samples the signed determinant on a uniform grid and refines adjacent intervals with opposite endpoint signs using Brent's method:
+
+\`\`\`bash
+spherical-ti signed-scan --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --scan-variable radius \
+  --lower 1.45 --upper 2.10 --samples 801
+\`\`\`
+
+For an energy scan, set \`--scan-variable energy\`, specify the energy bounds with \`--lower\` and \`--upper\`, and provide the fixed \`--radius\`. The command operates only on the complex-conjugate bulk-root branch accepted by \`signed_determinant_residual\`.
+
+This can automate discovery of sampled simple crossings. It can miss two crossings inside one grid cell, roots missed by the grid, or even-multiplicity roots that do not change sign. The reported count is only the number of sampled sign-changing candidates—not the total number of roots.
+
 ### Compare exact and finite-difference spectra
 
 \`\`\`bash
@@ -222,6 +236,7 @@ python research_code/verify_toolkit_adaptive_scan.py
 python research_code/verify_toolkit_resolution_stability.py
 python research_code/verify_toolkit_sign_change_brackets.py
 python research_code/verify_signed_determinant_identity.py
+python research_code/verify_toolkit_signed_scan.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:

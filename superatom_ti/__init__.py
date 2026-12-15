@@ -13,6 +13,7 @@ from .api import (
     resolution_stability_study,
     signed_determinant_residual,
     validate_sign_change_bracket,
+    scan_sign_change_candidates,
     validate_installation,
 )
 
@@ -30,5 +31,6 @@ __all__ = [
     "resolution_stability_study",
     "signed_determinant_residual",
     "validate_sign_change_bracket",
+    "scan_sign_change_candidates",
     "validate_installation",
 ]
