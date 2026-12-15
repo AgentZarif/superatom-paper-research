@@ -581,3 +581,19 @@ The test grid covers:
 
 This produces 150 comparisons of \(|F_{\rm signed}|\) against the existing non-negative normalized residual. It tests both parity constructions and a range of orders and arguments while remaining in the declared complex-conjugate bulk-root regime. It does not extend the signed formula to real-root or confluent regimes, nor does it establish root completeness.
 
+
+
+### Checkpoint 032 — benchmark and CI record
+
+The 150-point conjugacy benchmark passed in CI run **49581758064**.
+
+- Five angular-momentum values (\(j=1/2\) through \(9/2\)), both parities, five energies, and three radii were tested at \(q=19\).
+- All **150/150** evaluated signed residuals had magnitudes equal to the existing normalized non-negative residual at reported floating-point precision.
+- Maximum absolute magnitude difference: **0.0**; maximum relative magnitude difference: **0.0** in the script's computed double-precision values.
+- Package test suites passed **29/29** on Python 3.10, 3.11, and 3.12.
+- Historical-source tests passed (core **16/16**, upgrades **10/10**), along with the confluent determinant audit and finite-difference operator-equivalence regression.
+- CI run **49581758064** completed successfully with all four jobs green.
+
+This extends numerical identity coverage only within the tested q=19 complex-conjugate bulk-root regime. It does not establish the signed representation for other discriminant branches, the confluent case, or any global root-count result.
+
+Full machine-readable output: \`research_data/signed_determinant_identity_example.json\`.

@@ -1,0 +1,38 @@
+{
+  "status": "PASS",
+  "date": "2026-12-15",
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q_4BM_over_A2": 19
+  },
+  "case_count": 150,
+  "j_values": [
+    0.5,
+    1.5,
+    2.5,
+    3.5,
+    4.5
+  ],
+  "parities": [
+    -1,
+    1
+  ],
+  "energies": [
+    -1.8,
+    -0.4,
+    0,
+    0.9,
+    1.8
+  ],
+  "radii": [
+    0.9,
+    1.6,
+    2.8
+  ],
+  "max_absolute_magnitude_difference": 0,
+  "max_relative_magnitude_difference": 0,
+  "scope": "This checks the signed/absolute determinant identity for 150 selected points on the complex-conjugate bulk-root branch. It does not validate real-root or confluent branches and is not a root-count or completeness proof.",
+  "reproduction": "python research_code/verify_signed_determinant_identity.py"
+}
