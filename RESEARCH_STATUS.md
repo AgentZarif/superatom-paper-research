@@ -482,3 +482,18 @@ Toolkit version 0.6.0 adds an adaptive scan strategy for the exact normalized de
 
 The adaptive method samples more densely and polishes detected minima; it is not an interval algorithm and does not prove completeness. Two roots closer than the effective resolution can still be merged or missed. Increasing \`max_samples\` costs additional determinant evaluations. The fixed-grid method remains available for reproducibility.
 
+
+
+### Adaptive-scan validation and benchmark records
+
+CI run **49506118881** passed on Python 3.10, 3.11, and 3.12 and passed the historical-source regression job. Each package job ran 20 unit tests.
+
+- The narrow synthetic-well benchmark: a 5-point fixed grid returned zero candidates; the 33-point adaptive scout returned one candidate at \(x=0.12344999998130957\), with residual \(3.49\times10^{-14}\). This is one demonstrated miss/recovery case, not a completeness guarantee.
+- The q=19 zero-mode family scan used a 401-point base request and 3,201 scout points. Both \(j=1/2\) parities recovered two radii, \(1.5968885469341243\) and \(1.9496794393615484\), with residuals \(9.32\times10^{-10}\) and \(1.51\times10^{-9}\). The \(j=3/2\) scans returned no candidates in \(R\in[1.45,2.10]\).
+- The four-sector exact/FD comparison retained its prior count-matched outcome and narrow-window mismatch guard with the adaptive exact scan enabled.
+
+The current outputs are checked in as:
+- \`research_data/toolkit_adaptive_scan_example.json\`
+- \`research_data/toolkit_zero_mode_family_example.json\`
+- \`research_data/toolkit_sector_family_example.json\`
+

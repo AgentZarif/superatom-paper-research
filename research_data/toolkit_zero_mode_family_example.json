@@ -11,8 +11,11 @@
     "radius_min": 1.45,
     "radius_max": 2.1,
     "samples": 401,
+    "strategy": "adaptive",
+    "max_samples": null,
+    "effective_samples": 3201,
     "residual_tolerance": 1e-7,
-    "search_type": "finite_grid_local_minimum_non_certified"
+    "search_type": "adaptive_multiresolution_local_minimum_non_certified"
   },
   "summary": {
     "sector_count": 4,
@@ -57,22 +60,41 @@
         "parity": -1
       },
       "status": "candidates_found",
+      "scan": {
+        "radius_min": 1.45,
+        "radius_max": 2.1,
+        "samples": 401,
+        "effective_samples": 3201,
+        "residual_tolerance": 1e-7,
+        "strategy": "adaptive",
+        "algorithm": "multiresolution_local_minimum",
+        "base_samples": 401,
+        "scout_grid_samples": 3201,
+        "refinement_factor": 8,
+        "scout_grid_evaluations": 3201,
+        "total_function_evaluations": 3247,
+        "local_minimum_brackets": 2,
+        "candidate_brackets_refined": 2,
+        "local_bracket_refinements": 2,
+        "deduplicated_candidates": 2,
+        "is_certified": false
+      },
       "candidate_count": 2,
       "candidates": [
         {
-          "radius": 1.5968885379621571,
-          "residual": 2.411491002992238e-8,
+          "radius": 1.5968885469341243,
+          "residual": 9.323672002080881e-10,
           "grid_bracket": [
-            1.594625,
-            1.597875
+            1.59665625,
+            1.5970625
           ]
         },
         {
-          "radius": 1.9496794404346365,
-          "residual": 3.687134519647822e-9,
+          "radius": 1.9496794393615484,
+          "residual": 1.5056787593772814e-9,
           "grid_bracket": [
-            1.9472500000000001,
-            1.9505
+            1.949484375,
+            1.949890625
           ]
         }
       ]
@@ -83,22 +105,41 @@
         "parity": 1
       },
       "status": "candidates_found",
+      "scan": {
+        "radius_min": 1.45,
+        "radius_max": 2.1,
+        "samples": 401,
+        "effective_samples": 3201,
+        "residual_tolerance": 1e-7,
+        "strategy": "adaptive",
+        "algorithm": "multiresolution_local_minimum",
+        "base_samples": 401,
+        "scout_grid_samples": 3201,
+        "refinement_factor": 8,
+        "scout_grid_evaluations": 3201,
+        "total_function_evaluations": 3247,
+        "local_minimum_brackets": 2,
+        "candidate_brackets_refined": 2,
+        "local_bracket_refinements": 2,
+        "deduplicated_candidates": 2,
+        "is_certified": false
+      },
       "candidate_count": 2,
       "candidates": [
         {
-          "radius": 1.5968885379621571,
-          "residual": 2.411491002992238e-8,
+          "radius": 1.5968885469341243,
+          "residual": 9.323672002080881e-10,
           "grid_bracket": [
-            1.594625,
-            1.597875
+            1.59665625,
+            1.5970625
           ]
         },
         {
-          "radius": 1.9496794404346365,
-          "residual": 3.687134519647822e-9,
+          "radius": 1.9496794393615484,
+          "residual": 1.5056787593772814e-9,
           "grid_bracket": [
-            1.9472500000000001,
-            1.9505
+            1.949484375,
+            1.949890625
           ]
         }
       ]
@@ -109,6 +150,25 @@
         "parity": -1
       },
       "status": "no_candidate_within_tolerance",
+      "scan": {
+        "radius_min": 1.45,
+        "radius_max": 2.1,
+        "samples": 401,
+        "effective_samples": 3201,
+        "residual_tolerance": 1e-7,
+        "strategy": "adaptive",
+        "algorithm": "multiresolution_local_minimum",
+        "base_samples": 401,
+        "scout_grid_samples": 3201,
+        "refinement_factor": 8,
+        "scout_grid_evaluations": 3201,
+        "total_function_evaluations": 3201,
+        "local_minimum_brackets": 0,
+        "candidate_brackets_refined": 0,
+        "local_bracket_refinements": 0,
+        "deduplicated_candidates": 0,
+        "is_certified": false
+      },
       "candidate_count": 0,
       "candidates": []
     },
@@ -118,6 +178,25 @@
         "parity": 1
       },
       "status": "no_candidate_within_tolerance",
+      "scan": {
+        "radius_min": 1.45,
+        "radius_max": 2.1,
+        "samples": 401,
+        "effective_samples": 3201,
+        "residual_tolerance": 1e-7,
+        "strategy": "adaptive",
+        "algorithm": "multiresolution_local_minimum",
+        "base_samples": 401,
+        "scout_grid_samples": 3201,
+        "refinement_factor": 8,
+        "scout_grid_evaluations": 3201,
+        "total_function_evaluations": 3201,
+        "local_minimum_brackets": 0,
+        "candidate_brackets_refined": 0,
+        "local_bracket_refinements": 0,
+        "deduplicated_candidates": 0,
+        "is_certified": false
+      },
       "candidate_count": 0,
       "candidates": []
     }
