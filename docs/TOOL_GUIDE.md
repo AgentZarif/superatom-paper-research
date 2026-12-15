@@ -96,6 +96,24 @@ spherical-ti converge --A 1 --B 1 --M 4.75 \\
 
 The command compares sorted levels between grids, reports adjacent differences, an observed convergence-order estimate when three grids contain the same number of levels, and a second-order Richardson estimate. The Richardson value assumes an asymptotic \(O(h^2)\) error and is a diagnostic, not a certified error bar. Keep the energy window wide enough that it does not cut through a level.
 
+### Compare exact and finite-difference spectra
+
+\`\`\`bash
+spherical-ti compare --A 1 --B 1 --M 4.75 \\
+  --j 0.5 --parity 1 --radius 1.5968885466001494 \\
+  --energy-min -0.3 --energy-max 0.3 --grids 80 160 320 \\
+  --exact-samples 401 --comparison-tolerance 1e-3
+\`\`\`
+
+This runs both numerical routes, compares their level counts, matches levels by ascending spectral index when counts allow it, and reports:
+- exact determinant candidates and their residuals;
+- finite-difference energies at every requested grid;
+- the exact determinant residual evaluated at each finite-difference energy;
+- finest-grid and Richardson-extrapolated energy differences;
+- explicit status when level counts disagree.
+
+The tool does not invent a complete match when the counts differ. Such cases are reported as mismatches or partial matches. The comparison tolerance is an absolute energy threshold in the same units as the model parameters; it is a user-selected diagnostic, not an uncertainty estimate.
+
 ### Inspect the supported functionality
 
 \`\`\`bash
@@ -123,7 +141,7 @@ result = scan_zero_modes(
 print(result["candidates"])
 \`\`\`
 
-Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, \`finite_difference_levels\`, \`convergence_study\`, and \`validate_installation\`.
+Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`, \`scan_energy_levels\`, \`finite_difference_levels\`, \`convergence_study\`, \`compare_spectra\`, and \`validate_installation\`.
 
 ## 5. Numerical limitations — read before interpreting results
 
@@ -145,9 +163,10 @@ Run:
 python -m unittest discover -s tests -v
 spherical-ti validate
 python research_code/verify_toolkit_convergence.py
+python research_code/verify_toolkit_spectral_comparison.py
 \`\`\`
 
-The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
+The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
 
 \`\`\`bash
 python /path/to/repository/research_code/verify_toolkit_fd_operator.py .
