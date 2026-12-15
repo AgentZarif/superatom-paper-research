@@ -365,3 +365,45 @@ The full workflow passed:
 
 This is a software and numerical-method improvement, not a new physical result. The finite-difference discretization is independent of the Bessel determinant calculation but reproduces the archive's original radial Hamiltonian. Convergence behavior must still be evaluated per model, sector, and energy window. The tool continues to support the ideal continuum hard-wall TI model with finite positive (A,B,M); no lattice/boundary robustness, material prediction, or all-(j) theorem is added.
 
+## Checkpoint 026 — exact-versus-finite-difference spectral comparison (2026-12-15)
+
+Toolkit version 0.3.0 adds an automated cross-method spectrum comparison.
+
+### New API and CLI
+
+- Python API: `compare_spectra(...)`.
+- CLI: `spherical-ti compare`.
+- The exact route scans minima of the normalized Bessel hard-wall determinant.
+- The independent route computes radial finite-difference spectra over several grid sizes using the compact symmetric band Hamiltonian.
+- Exact and FD levels are paired by ascending spectral index only where counts permit it.
+- Outputs include exact determinant residuals, FD energies at each grid, residuals evaluated at each FD energy, finest-grid differences, and second-order Richardson differences where available.
+- It reports grid-dependent level counts, exact/FD count mismatches, and agreement relative to an explicitly user-selected absolute energy tolerance.
+- Partial matches are explicitly marked; the routine does not fabricate a complete one-to-one match when counts disagree.
+
+### Verified matched benchmark
+
+For (A=B=1), (M=4.75), (q=19), (j=1/2), parity (+1), and (R=1.5968885466001494), with energy window ([-0.3,0.3]):
+- Exact determinant scan found one candidate at (E=-1.39313\times10^{-14}), residual (1.41802\times10^{-14}).
+- FD grid sizes 80, 160, 320 each found one level: (3.95964\times10^{-4}), (1.00245\times10^{-4}), and (2.52191\times10^{-5}).
+- The second-order Richardson estimate was (1.78992\times10^{-9}), differing from the exact candidate by (1.78993\times10^{-9}).
+- At the selected tolerance (10^{-3}), the report labels the two methods as agreeing.
+
+### Deliberate mismatch guard
+
+A second benchmark restricts the energy window to ([-10^{-5},10^{-5}]). The exact scan finds the zero-energy candidate, while the finite-difference grids find no levels because their discretized eigenvalue lies outside that narrow interval. The report correctly returns `exact_fd_level_count_mismatch` and `level_counts_do_not_match`. This tests that the comparison engine does not force a false match.
+
+### CI and reproducibility
+
+The complete CI run 49466648366 passed:
+- package installation, 13 package tests, CLI validation, convergence benchmark and spectral-comparison benchmark on Python 3.10, 3.11 and 3.12;
+- historical ZIP extraction and package overlay;
+- original core tests 16/16 and upgrade tests 10/10;
+- zero-mode reproduction and confluent repeated-root audit;
+- compact band-operator equivalence against the archived implementation, 32/32 cases.
+
+Reproduce the new comparison benchmark with `python research_code/verify_toolkit_spectral_comparison.py`. Its recorded output is `research_data/toolkit_spectral_comparison_example.json`.
+
+### Scope
+
+This is a numerical software capability, not a new physical theorem or novelty claim. The exact determinant scan is a finite-grid local-minimum search and can miss roots. The FD spectrum is discretized. Sorted-index matching is a practical comparison convention, and the selected tolerance is a diagnostic threshold, not a rigorous error bar. The new benchmark validates one sector and model plus a mismatch guard; it does not establish global spectral completeness.
+
