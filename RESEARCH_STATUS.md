@@ -548,3 +548,21 @@ The signed route is deliberately restricted to this complex-conjugate branch and
 - A bracket without a sign change is not treated as root-free: an even-multiplicity root or other non-crossing zero may not change sign.
 - This is a local numerical bracket check, not interval arithmetic or a certified global root count.
 
+
+
+### Checkpoint 031 — bracket benchmark and CI record
+
+The reproducibility benchmark passed in CI run **49580854108**.
+
+For \(A=B=1\), \(M=4.75\) (\(q=19\)), \(j=1/2\), parity \(+1\):
+
+- Radius bracket \([1.596,1.598]\): endpoint signed residuals \(-2.48777028154436\times10^{-3}\) and \(+3.091616703908547\times10^{-3}\). Brent refinement returned \(R=1.5968885466001488\), with signed residual magnitude \(1.67\times10^{-15}\).
+- Radius bracket \([1.949,1.951]\): endpoint signed residuals \(+1.3798714326880139\times10^{-3}\) and \(-2.6895800715025443\times10^{-3}\). Refinement returned \(R=1.9496794386208847\), with residual magnitude \(8.69\times10^{-17}\).
+- Energy bracket \([-0.1,0.1]\) at \(R=1.5968885466001494\): refinement returned \(E=-7.12\times10^{-16}\), with residual magnitude \(6.67\times10^{-16}\).
+- Guard interval \([1.7,1.8]\): both signed endpoint values were positive; the routine returned \`no_sign_change_detected\` and no fabricated root.
+
+All three selected brackets reproduce the known q=19 roots. This is local sign-change validation in the supported complex-conjugate bulk-root regime. It does not rule out even-multiplicity roots or establish completeness in any interval.
+
+CI run **49580854108** completed successfully with all four jobs green. Package tests: **28/28** on Python 3.10, 3.11, and 3.12. Historical-source suites: core **16/16** and upgrades **10/10** passed; the confluent repeated-root audit and compact finite-difference operator-equivalence check also passed.
+
+Full machine-readable output: \`research_data/toolkit_sign_change_bracket_example.json\`.
