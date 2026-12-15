@@ -82,7 +82,11 @@ def build_parser() -> argparse.ArgumentParser:
     compare = commands.add_parser(
         "compare", help="cross-check exact determinant roots against finite-difference spectra"
     )
-    _fd_args(compare)
+    _model_args(compare)
+    _sector_args(compare)
+    compare.add_argument("--radius", type=float, required=True)
+    compare.add_argument("--energy-min", type=float, required=True)
+    compare.add_argument("--energy-max", type=float, required=True)
     compare.add_argument("--grids", type=int, nargs="+", default=[80, 160, 320])
     compare.add_argument("--exact-samples", type=int, default=2401)
     compare.add_argument("--exact-tolerance", type=float, default=1e-7)
