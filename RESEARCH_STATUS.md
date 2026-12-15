@@ -516,3 +516,16 @@ Toolkit version 0.7.0 adds \`resolution_stability_study\` and the CLI command \`
 
 A stable result means only that the same number of candidates was returned at the tested finite resolutions and their ordered positions changed by no more than the user-selected tolerance. A root can be missed by every grid, and close roots can be merged. An all-empty result is explicitly labelled as not proving absence. The routine is not interval arithmetic, a certified root count, or a completeness guarantee.
 
+
+
+### Checkpoint 030 — benchmark and CI record
+
+The q=19 reproducibility run completed successfully in CI run **49579039052**.
+
+- Radius scan: \(A=B=1\), \(M=4.75\), \(j=1/2\), parity \(+1\), \(R\in[1.45,2.10]\). Scout-grid budgets 401, 1,601, and 3,201 each returned two candidates. The largest adjacent-budget position shift was \(2.2726003301443143\times10^{-9}\); the two highest-resolution radii were \(1.5968885469341243\) and \(1.9496794393615484\).
+- Energy scan: same model and sector, fixed \(R=1.5968885466001494\), \(E\in[-0.1,0.1]\). Budgets 401 and 1,601 each returned one candidate. The largest shift was \(8.427103373069446\times10^{-16}\); the refined candidate was numerically consistent with \(E=0\).
+- Both studies returned \`stable_under_refinement\` at a position tolerance of \(10^{-5}\). These are selected-window numerical stability results, not certified root counts or evidence of completeness.
+
+CI run **49579039052** completed with all four jobs successful. The Python 3.10, 3.11, and 3.12 package jobs each passed **24/24** tests and the resolution-stability benchmark plus CLI smoke test. The historical-source job also passed its regression suites (core 16/16 and upgrades 10/10), the confluent repeated-root audit, and the finite-difference operator-equivalence check.
+
+Full machine-readable output: \`research_data/toolkit_resolution_stability_example.json\`.
