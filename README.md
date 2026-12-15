@@ -1,27 +1,47 @@
-# Superatom / spherical topological-insulator research archive
+# Superatom and spherical topological-insulator research archive
 
-> **Import state (2026-12-08):** This private GitHub branch currently contains the documentation bootstrap. The complete local project has 59 tracked files, including source code, raw numerical data, figures, and its Git history. To import the complete snapshot into this repository, use the portable bundle and commands in [docs/GITHUB_IMPORT.md](docs/GITHUB_IMPORT.md). Do not regard the bootstrap alone as the complete source archive.
+An independent computational research archive containing two distinct studies. They are maintained together because they were developed in the same project history; **no physical mechanism connecting them has been established**.
 
-This repository preserves the computational project `superatom_topology_v2` and the subsequent audit work on its spherical topological-insulator (TI) model. The project contains two physically distinct studies:
+## Research tracks
 
-1. A spherical-jellium model with phenomenological spin–orbit coupling (SOC), shell rearrangements, total-energy calculations, and SOC-profile comparisons.
-2. A continuum spherical topological-insulator model with hard-wall confinement, radial spectra, finite-size scaling, and a lattice comparison.
+### 1. Spherical jellium with spin–orbit coupling
 
-They are kept together here because they arrived in one source archive, **not** because a physical connection between them has been established. Do not merge their conclusions without demonstrating such a connection.
+A spherical-jellium model with phenomenological spin–orbit coupling (SOC), used to examine shell rearrangements, total-energy calculations, and comparisons between SOC profiles.
 
-## Repository layout
+### 2. Continuum spherical topological-insulator model
 
-- `code/` — original jellium and TI solvers, analysis, figure generation, and validation tests.
-- `data/` — original numerical arrays, summaries, validation logs, and results registry data.
-- `figures/` — original figures from the computational archive.
-- `research_code/` and `research_data/` — the first additional zero-mode audit and its verification output.
-- `docs/AUDIT_001.md` — source/literature audit and the initial zero-mode derivation.
-- `RESEARCH_STATUS.md` — dated research log, current gate, limitations, and next tasks.
-- `RESULTS_REGISTRY.md` — provenance table for the original archive's reported quantities.
-- `CHECKSUMS.sha256` — checksum manifest for the original archive files as originally supplied. It is retained as source provenance; after the research edits, it is not a checksum of every file in this Git repository.
-- `docs/REPOSITORY_IMPORT_AUDIT.md` — inventory and integrity caveats for the GitHub import.
+A continuum spherical topological-insulator (TI) model with hard-wall confinement, radial spectra, finite-size scaling, and a lattice comparison. The current audit focuses on zero-energy crossings and the mathematical structure of the associated threshold/fold conditions.
 
-## Setup and tests
+These tracks must be interpreted independently. Results from one model are not evidence for conclusions in the other.
+
+## Current scientific status
+
+- The original project log records **16/16 core tests** and **10/10 upgrade tests** passing. These are project test results, not independent scientific validation.
+- The zero-mode verification script reproduces the two recorded (j=1/2), Bi₂Te₃-like zero-energy radii against the archived exact determinant, with finite-difference estimates converging under radial-grid refinement.
+- A crossing-count argument is recorded for the lowest (j=1/2) sector of the ideal continuum hard-wall model.
+- A complete root-count and threshold-ordering treatment for higher angular-momentum sectors remains unresolved.
+- The lattice audit indicates that the relevant crossing radii are not large compared with the penetration length; the observed low-energy eigenvectors therefore do not establish well-localized surface modes.
+
+## Literature and novelty boundary
+
+Spherical hard-wall quantisation and finite-size gap closures have prior literature, including Gioia et al., *Physical Review B* **100**, 205417 (2019). Reproducing that spectrum or its reported Bi₂Te₃-like gap closures is not, by itself, a novel result.
+
+The current zero-mode fold analysis is a candidate mathematical refinement. Its novelty relative to existing half-integer complex-Bessel results, its extension to (j\geq 3/2), and any physical consequence beyond the established spherical spectrum remain open questions. No claim of a new topological invariant, universal theorem, or submission-ready result is made.
+
+## Repository contents and reproducibility status
+
+The GitHub snapshot currently contains the documentation bootstrap. It does **not** yet contain the complete computational source tree and datasets described in the research archive. The complete local snapshot was preserved separately as a Git bundle; the import instructions and integrity caveats are documented in:
+
+- [GitHub import instructions](docs/GITHUB_IMPORT.md)
+- [Repository import audit](docs/REPOSITORY_IMPORT_AUDIT.md)
+- [Research status log](RESEARCH_STATUS.md)
+- [Results registry](RESULTS_REGISTRY.md)
+
+The original archive is described as containing 59 tracked files, including source code, numerical arrays, figures, validation logs, and tests. The current GitHub bootstrap should not be presented as a fully reproducible release until those materials have been imported and checked against the manifest.
+
+## Reproduction commands
+
+Once the complete source tree and its declared environment are restored:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -31,14 +51,8 @@ python code/tests_upgrades.py
 python research_code/verify_zero_mode_crossings.py
 ```
 
-The full reproduction workflow is described in `run_all.sh`; the quick workflow reuses the shipped scan data where possible. Numerical results depend on the shipped data and software environment.
+The quick workflow reuses shipped scan data where possible. Numerical results depend on the supplied data and software environment.
 
-## Research status and scientific caution
+## Citation and reuse
 
-The spherical hard-wall TI spectrum and its material-dependent finite-size gap closures were already studied in prior literature, including Gioia et al., *Physical Review B* **100**, 205417 (2019). Reproducing the known spherical spectrum or its Bi₂Te₃-like gap closures is not by itself a novel result. The current research direction investigates whether the zero-mode fold/threshold structure admits a mathematically complete classification and yields a new physical consequence beyond that prior work.
-
-A complete analytic classification is recorded for the `j=1/2` sector in the current research log. Higher-angular-momentum completeness, novelty against the half-integer complex-Bessel literature, and robust consequences for lattice-regularized systems remain unresolved. **This is not a manuscript and is not submission-ready.** See `RESEARCH_STATUS.md` and `docs/REPOSITORY_IMPORT_AUDIT.md` before using any claim.
-
-## Citation / reuse
-
-This is a research archive, not a released software product. No license has been added because the ownership and licensing status of all original source materials has not been independently established. Obtain permission before redistributing third-party content.
+This is a research archive, not a released software package. The ownership and licensing status of all original source materials has not been independently established. Do not assume that the source archive, third-party assets, manuscript, figures, or datasets are covered by a repository-level software licence. Obtain permission before redistributing material whose rights are unclear.
