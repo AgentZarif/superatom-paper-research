@@ -615,3 +615,18 @@ Toolkit version 0.9.0 adds \`scan_sign_change_candidates\` and the CLI command \
 
 The routine reports only crossings sampled by its finite grid. Two simple crossings inside a single grid cell can be missed if the endpoint signs match; even-multiplicity roots need not change sign and are not detected by this method. A no-candidate result is not proof of absence. This is a complementary route to non-negative residual-minimum scans, not interval arithmetic or a certified total root count.
 
+
+
+### Checkpoint 033 — signed-scan benchmark and CI record
+
+The finite-grid signed-scan benchmark passed in CI run **49583194921** for \(A=B=1\), \(M=4.75\), \(q=19\), \(j=1/2\), parity \(+1\).
+
+- Radius scan, \(R\in[1.45,2.10]\), 801 samples: two sign-changing brackets were detected and refined to \(R=1.5968885466001494\) and \(R=1.9496794386207774\). Residuals were \(0\) and \(2.17\times10^{-13}\). The scan used 813 function evaluations, including Brent refinement.
+- Energy scan, \(E\in[-0.1,0.1]\), \(R=1.5968885466001494\), 401 samples: the zero-energy root landed exactly on a grid point and was recorded as one exact sampled zero. This is distinct from a sign-changing bracket.
+- Control interval \(R\in[1.7,1.8]\), 101 samples: no sampled sign change or exact grid zero was reported.
+
+CI run **49583194921** completed with all four jobs successful. Each Python 3.10, 3.11, and 3.12 package suite passed **33/33** tests. The historical-source suites passed (core **16/16**, upgrades **10/10**), and the existing confluent determinant and finite-difference operator checks remained green.
+
+The reported two radius candidates and one energy candidate are sampled sign-changing/exact-grid candidates. They are not a certified total root count; a finite grid can miss multiple crossings inside one cell and even-multiplicity roots.
+
+Full machine-readable output: \`research_data/toolkit_signed_scan_example.json\`.
