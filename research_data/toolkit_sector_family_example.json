@@ -167,29 +167,18 @@
     "overall_status": "all_sector_counts_matched"
   },
   "mismatch_guard": {
-    "overall_status": "sector_count_mismatch_requires_review",
-    "mismatch_sector_count": 1,
-    "sector_status": "exact_fd_level_count_mismatch",
     "energy_window": [
       -0.00001,
       0.00001
     ],
+    "overall_status": "sector_count_mismatch_requires_review",
+    "mismatch_sector_count": 1,
+    "sector_status": "exact_fd_level_count_mismatch",
     "exact_candidates": 1,
     "finite_difference_counts": [
       0,
       0
     ]
-  },
-  "ci": {
-    "run_id": 49471739420,
-    "result": "success",
-    "package_test_matrix": [
-      "3.10",
-      "3.11",
-      "3.12"
-    ],
-    "package_unit_tests_per_job": 16,
-    "historical_source_tests": "success"
   },
   "scope": "The benchmark validates family bookkeeping and mismatch propagation for selected model parameters and sectors. It is not a certified root count, global completeness proof, material prediction, or physical novelty claim.",
   "reproduction": "python research_code/verify_toolkit_sector_family.py"

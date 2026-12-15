@@ -54,6 +54,7 @@ def main() -> dict:
 
     result = {
         "status": "PASS",
+        "date": "2026-12-15",
         "model": model.to_dict(),
         "family_benchmark": {
             "sectors_requested": [
@@ -76,6 +77,7 @@ def main() -> dict:
             "overall_status": family["status"],
         },
         "mismatch_guard": {
+            "energy_window": [-1e-5, 1e-5],
             "overall_status": mismatch_guard["status"],
             "mismatch_sector_count": mismatch_guard["summary"]["count_mismatch_sector_count"],
             "sector_status": mismatch_guard["sector_reports"][0]["status"],
