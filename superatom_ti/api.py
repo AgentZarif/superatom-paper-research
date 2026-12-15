@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 
 @dataclass(frozen=True)
@@ -323,6 +323,163 @@ def convergence_study(model: TIModel, j: float, parity: int, radius: float,
             "not certified continuum error bounds. Ensure the energy window does not "
             "cut through a level and compare against the exact determinant where possible."
         ),
+    }
+
+
+def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
+                    energy_min: float, energy_max: float,
+                    grid_sizes: tuple[int, ...] = (80, 160, 320),
+                    exact_samples: int = 2401,
+                    exact_residual_tolerance: float = 1e-7,
+                    comparison_tolerance: float = 1e-3) -> dict:
+    """Cross-check exact determinant roots against independent FD spectra.
+
+    Exact levels are located by finite-grid minimization of the normalized
+    Bessel determinant. FD levels are obtained from the separately assembled
+    radial band Hamiltonian. Levels are paired by sorted spectral index only
+    when counts permit it; count mismatches are reported rather than hidden.
+
+    The reported comparison tolerance is an absolute energy difference in
+    the caller's unit system. It is a diagnostic threshold, not an error bar.
+    """
+    j2, p = _sector(j, parity)
+    r = float(radius)
+    elo, ehi = float(energy_min), float(energy_max)
+    if not math.isfinite(r) or r <= 0:
+        raise ValueError("radius must be finite and positive")
+    if not (math.isfinite(elo) and math.isfinite(ehi) and elo < ehi):
+        raise ValueError("energy bounds must be finite and satisfy energy_min < energy_max")
+    if not math.isfinite(comparison_tolerance) or comparison_tolerance <= 0:
+        raise ValueError("comparison_tolerance must be finite and positive")
+    if not math.isfinite(exact_residual_tolerance) or exact_residual_tolerance <= 0:
+        raise ValueError("exact_residual_tolerance must be finite and positive")
+
+    exact_result = scan_energy_levels(
+        model, j2 / 2.0, p, r, elo, ehi,
+        samples=exact_samples, tolerance=exact_residual_tolerance,
+    )
+    convergence = convergence_study(
+        model, j2 / 2.0, p, r, elo, ehi, grid_sizes=grid_sizes,
+    )
+    exact_levels = exact_result["candidates"]
+    fd_counts = convergence["level_counts"]
+    fd_stable = len(set(fd_counts)) == 1
+    finest_count = fd_counts[-1]
+    exact_count = len(exact_levels)
+
+    if not fd_stable:
+        status = "fd_level_count_changed_across_grids"
+    elif exact_count != finest_count:
+        status = "exact_fd_level_count_mismatch"
+    elif exact_count == 0:
+        status = "no_levels_in_window"
+    else:
+        status = "matched_by_sorted_spectral_order"
+
+    # Produce partial matches when possible, but mark them as partial whenever
+    # counts disagree or change with grid. Never imply a complete one-to-one map.
+    common_count = min(exact_count, finest_count)
+    matches = []
+    for index in range(common_count):
+        fd_by_grid = [
+            run["energies"][index] if len(run["energies"]) > index else None
+            for run in convergence["per_grid_results"]
+        ]
+        exact_energy = float(exact_levels[index]["energy"])
+        fd_finest = float(fd_by_grid[-1])
+        conv_row = (
+            convergence["level_convergence"][index]
+            if len(convergence["level_convergence"]) > index else {}
+        )
+        richardson = conv_row.get(
+            "richardson_limit_estimate_assuming_second_order"
+        )
+        fd_residuals = [
+            {
+                "grid_points": grid_sizes[k],
+                "energy": energy,
+                "exact_determinant_residual": (
+                    determinant_residual(model, energy, j2 / 2.0, p, r)
+                    if energy is not None else None
+                ),
+            }
+            for k, energy in enumerate(fd_by_grid)
+        ]
+        finest_difference = fd_finest - exact_energy
+        extrapolated_difference = (
+            float(richardson) - exact_energy if richardson is not None else None
+        )
+        matches.append({
+            "spectral_index": index,
+            "exact_energy": exact_energy,
+            "exact_determinant_residual": float(exact_levels[index]["residual"]),
+            "finite_difference_energies_by_grid": fd_by_grid,
+            "finite_difference_finest_energy": fd_finest,
+            "finite_difference_finest_minus_exact": finest_difference,
+            "absolute_finest_difference": abs(finest_difference),
+            "richardson_estimate_assuming_second_order": richardson,
+            "richardson_minus_exact": extrapolated_difference,
+            "absolute_richardson_difference": (
+                abs(extrapolated_difference) if extrapolated_difference is not None else None
+            ),
+            "finite_difference_levels_evaluated_in_exact_determinant": fd_residuals,
+        })
+
+    if status == "matched_by_sorted_spectral_order":
+        errors = [item["absolute_richardson_difference"] for item in matches
+                  if item["absolute_richardson_difference"] is not None]
+        if not errors:
+            errors = [item["absolute_finest_difference"] for item in matches]
+        maximum_error = max(errors) if errors else 0.0
+        agreement = (
+            "agreement_within_tolerance"
+            if maximum_error <= comparison_tolerance
+            else "disagreement_requires_review"
+        )
+    elif status == "no_levels_in_window":
+        maximum_error = 0.0
+        agreement = "both_methods_found_no_levels"
+    else:
+        maximum_error = None
+        agreement = "level_counts_do_not_match"
+
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "status": status,
+        "agreement": agreement,
+        "matching_rule": "ascending_energy_spectral_index; partial rows are explicitly marked",
+        "model": model.to_dict(),
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "radius": r,
+        "energy_window": [elo, ehi],
+        "methods": {
+            "exact": "normalized Bessel hard-wall determinant; finite-grid local-minimum search",
+            "finite_difference": "independent radial Hamiltonian; compact real-symmetric band matrix",
+        },
+        "counts": {
+            "exact_determinant_candidates": exact_count,
+            "finite_difference_by_grid": [
+                {"grid_points": n, "levels": count}
+                for n, count in zip(grid_sizes, fd_counts)
+            ],
+            "counts_agree": status == "matched_by_sorted_spectral_order" or status == "no_levels_in_window",
+        },
+        "comparison_tolerance_absolute_energy": float(comparison_tolerance),
+        "maximum_absolute_difference_used_for_agreement": maximum_error,
+        "matches": matches,
+        "exact_scan": exact_result["scan"],
+        "finite_difference_convergence": {
+            "grid_sizes": convergence["grid_sizes"],
+            "level_counts": fd_counts,
+            "level_convergence": convergence["level_convergence"],
+        },
+        "warnings": [
+            "The exact determinant root search is a finite-grid scan and can miss narrow roots.",
+            "Finite-difference values are discretized eigenvalues; convergence and Richardson values are diagnostics, not rigorous error bounds.",
+            "Roots at or extremely near the scan-window endpoints may not be detected as interior local minima.",
+            "Matching by sorted spectral index is used only as a numerical ordering convention; count mismatches must be resolved before drawing physical conclusions.",
+        ],
     }
 
 def validate_installation() -> dict:
