@@ -7,7 +7,8 @@ import sys
 
 from .api import (
     TIModel, __version__, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
-    finite_difference_levels, scan_energy_levels, scan_zero_modes, resolution_stability_study,
+    finite_difference_levels, scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
+    validate_sign_change_bracket,
     validate_installation,
 )
 
@@ -169,6 +170,19 @@ def build_parser() -> argparse.ArgumentParser:
     stability.add_argument("--position-tolerance", type=float, default=1e-5)
     stability.set_defaults(handler=_stability_study)
 
+    bracket = commands.add_parser(
+        "bracket-check", help="validate and refine a signed determinant sign-change bracket"
+    )
+    _model_args(bracket)
+    _sector_args(bracket)
+    bracket.add_argument("--scan-variable", choices=("radius", "energy"), required=True)
+    bracket.add_argument("--lower", type=float, required=True)
+    bracket.add_argument("--upper", type=float, required=True)
+    bracket.add_argument("--radius", type=float, default=None,
+                         help="required only when --scan-variable energy")
+    bracket.add_argument("--xtol", type=float, default=1e-12)
+    bracket.set_defaults(handler=_bracket_check)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -183,8 +197,8 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "validate"],
-        "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; refinement stability does not certify complete root counts",
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "validate"],
+        "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; bracket-check is a local sign-change check, not a complete root count",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
     })
@@ -273,6 +287,14 @@ def _stability_study(args: argparse.Namespace) -> None:
         sample_budgets=tuple(args.sample_budgets) if args.sample_budgets else None,
         residual_tolerance=args.tolerance,
         position_tolerance=args.position_tolerance,
+    ))
+
+
+def _bracket_check(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(validate_sign_change_bracket(
+        model, args.j, args.parity, args.scan_variable,
+        args.lower, args.upper, radius=args.radius, xtol=args.xtol,
     ))
 
 

@@ -11,6 +11,8 @@ from .api import (
     scan_zero_mode_family,
     scan_zero_modes,
     resolution_stability_study,
+    signed_determinant_residual,
+    validate_sign_change_bracket,
     validate_installation,
 )
 
@@ -26,5 +28,7 @@ __all__ = [
     "scan_zero_mode_family",
     "scan_zero_modes",
     "resolution_stability_study",
+    "signed_determinant_residual",
+    "validate_sign_change_bracket",
     "validate_installation",
 ]

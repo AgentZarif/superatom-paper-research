@@ -9,12 +9,12 @@ import math
 from typing import Callable, Sequence
 
 import numpy as np
-from scipy.optimize import minimize_scalar
+from scipy.optimize import brentq, minimize_scalar
 from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 
 
 @dataclass(frozen=True)
@@ -55,6 +55,152 @@ def _sector(j: float, parity: int) -> tuple[int, int]:
     if parity not in (-1, 1):
         raise ValueError("parity must be +1 or -1")
     return int(twice), int(parity)
+
+
+
+def signed_determinant_residual(
+    model: TIModel, energy: float, j: float, parity: int, radius: float,
+) -> float:
+    """Return a signed normalized determinant on the conjugate-root branch.
+
+    For real E and real model parameters, a negative bulk discriminant makes
+    k_1^2 and k_2^2 complex conjugates. The two determinant terms are then
+    conjugates, so D=t1-t2 is purely imaginary. Im(D)/(S*sep) is a real signed
+    scalar whose absolute value is the existing residual F. This implementation
+    deliberately rejects real-root and near-confluent regimes.
+    """
+    j2, p = _sector(j, parity)
+    try:
+        e, r = float(energy), float(radius)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("energy and radius must be finite numbers") from exc
+    if not math.isfinite(e):
+        raise ValueError("energy must be finite")
+    if not math.isfinite(r) or r <= 0:
+        raise ValueError("radius must be finite and positive")
+
+    discriminant = (
+        (2.0 * model.M * model.B - model.A**2) ** 2
+        - 4.0 * model.B**2 * (model.M**2 - e**2)
+    )
+    if not math.isfinite(discriminant) or discriminant >= 0.0:
+        raise ValueError(
+            "signed residual is supported only when the bulk k^2 roots are a "
+            "strict complex-conjugate pair"
+        )
+
+    determinant, scale_sum, k2 = _exact.det_parts(
+        e, j2, p, model.M, model.A, model.B, r
+    )
+    denominator = abs(k2[0]) + abs(k2[1]) + 1e-300
+    separation = abs(k2[0] - k2[1]) / denominator
+    if separation <= 1e-5:
+        raise ValueError(
+            "signed residual is unavailable in the near-confluent regime "
+            "(relative bulk-root separation <= 1e-5)"
+        )
+    scale = float(scale_sum) * separation
+    if not math.isfinite(scale) or scale <= 1e-300:
+        raise FloatingPointError("determinant normalization is singular")
+    phase_error = abs(float(determinant.real))
+    if phase_error > 1e-10 * max(float(scale_sum), 1e-300):
+        raise FloatingPointError(
+            "determinant is not numerically on the expected imaginary axis"
+        )
+    value = float(determinant.imag / (scale + 1e-300))
+    if not math.isfinite(value):
+        raise FloatingPointError("signed determinant residual is non-finite")
+    return value
+
+
+def validate_sign_change_bracket(
+    model: TIModel, j: float, parity: int, scan_variable: str,
+    lower: float, upper: float, radius: float | None = None,
+    xtol: float = 1e-12,
+) -> dict:
+    """Independently refine a candidate bracket if its signed residual changes sign.
+
+    This is available only on the complex-conjugate bulk-root branch. A sign
+    change plus Brent refinement validates a simple local crossing; no sign
+    change does not exclude an even-multiplicity or otherwise missed root.
+    """
+    j2, p = _sector(j, parity)
+    if scan_variable not in ("radius", "energy"):
+        raise ValueError("scan_variable must be 'radius' or 'energy'")
+    try:
+        lo, hi, tolerance = float(lower), float(upper), float(xtol)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("bracket bounds and xtol must be finite numbers") from exc
+    if not (math.isfinite(lo) and math.isfinite(hi) and lo < hi):
+        raise ValueError("bracket bounds must be finite and satisfy lower < upper")
+    if not math.isfinite(tolerance) or tolerance <= 0:
+        raise ValueError("xtol must be finite and positive")
+
+    fixed_radius = None
+    if scan_variable == "radius":
+        if radius is not None:
+            raise ValueError("radius must be omitted when scan_variable='radius'")
+        function = lambda value: signed_determinant_residual(
+            model, 0.0, j2 / 2.0, p, value
+        )
+    else:
+        if radius is None:
+            raise ValueError("radius is required when scan_variable='energy'")
+        try:
+            fixed_radius = float(radius)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("radius must be finite and positive") from exc
+        if not math.isfinite(fixed_radius) or fixed_radius <= 0:
+            raise ValueError("radius must be finite and positive")
+        function = lambda value: signed_determinant_residual(
+            model, value, j2 / 2.0, p, fixed_radius
+        )
+
+    left_value, right_value = float(function(lo)), float(function(hi))
+    root = None
+    root_residual = None
+    if left_value == 0.0:
+        root = lo
+        root_residual = 0.0
+        status = "endpoint_zero_detected"
+    elif right_value == 0.0:
+        root = hi
+        root_residual = 0.0
+        status = "endpoint_zero_detected"
+    elif (left_value < 0 < right_value) or (right_value < 0 < left_value):
+        root = float(brentq(
+            function, lo, hi, xtol=tolerance, rtol=4.0 * np.finfo(float).eps,
+            maxiter=100,
+        ))
+        root_residual = abs(float(function(root)))
+        status = "sign_change_bracket_validated"
+    else:
+        status = "no_sign_change_detected"
+
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "status": status,
+        "scan_variable": scan_variable,
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "bracket": [lo, hi],
+        "radius": fixed_radius,
+        "signed_residual_endpoints": {
+            "lower": left_value, "upper": right_value,
+        },
+        "sign_change_detected": (
+            (left_value < 0 < right_value) or (right_value < 0 < left_value)
+        ),
+        "root": root,
+        "root_residual": root_residual,
+        "method": "signed_determinant_component_and_brentq",
+        "is_certified": False,
+        "warning": (
+            "This validates a local simple sign-changing root in the supported "
+            "branch; it is not a complete root count. No sign change is not "
+            "proof that no root exists."
+        ),
+    }
 
 
 def determinant_residual(model: TIModel, energy: float, j: float, parity: int, radius: float) -> float:

@@ -3,7 +3,8 @@ import unittest
 
 from superatom_ti import (
     TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
-    scan_energy_levels, scan_zero_modes, resolution_stability_study, validate_installation,
+    scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
+    validate_sign_change_bracket, validate_installation,
 )
 
 
@@ -287,6 +288,39 @@ class ToolkitTests(unittest.TestCase):
                 self.model, 0.5, 1, "radius", 1.0, 2.0,
                 samples=101, sample_budgets=(101, 101),
             )
+
+    def test_signed_determinant_matches_absolute_residual_on_conjugate_branch(self):
+        signed = signed_determinant_residual(self.model, 0.0, 0.5, 1, 1.5)
+        residual = determinant_residual(self.model, 0.0, 0.5, 1, 1.5)
+        self.assertAlmostEqual(abs(signed), residual, delta=1e-12)
+
+    def test_sign_change_bracket_refines_known_radius_root(self):
+        result = validate_sign_change_bracket(
+            self.model, 0.5, 1, "radius", 1.596, 1.598,
+        )
+        self.assertEqual(result["status"], "sign_change_bracket_validated")
+        self.assertTrue(result["sign_change_detected"])
+        self.assertLess(abs(result["root"] - 1.5968885466001494), 1e-9)
+        self.assertLess(result["root_residual"], 1e-10)
+        self.assertFalse(result["is_certified"])
+
+    def test_sign_change_bracket_refines_zero_energy_root(self):
+        result = validate_sign_change_bracket(
+            self.model, 0.5, 1, "energy", -0.1, 0.1,
+            radius=1.5968885466001494,
+        )
+        self.assertEqual(result["status"], "sign_change_bracket_validated")
+        self.assertLess(abs(result["root"]), 1e-9)
+        self.assertLess(result["root_residual"], 1e-10)
+
+    def test_bracket_without_sign_change_is_not_an_absence_proof(self):
+        result = validate_sign_change_bracket(
+            self.model, 0.5, 1, "radius", 1.7, 1.8,
+        )
+        self.assertEqual(result["status"], "no_sign_change_detected")
+        self.assertIsNone(result["root"])
+        with self.assertRaises(ValueError):
+            signed_determinant_residual(self.model, 3.0, 0.5, 1, 1.6)
 
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):

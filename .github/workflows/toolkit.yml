@@ -40,6 +40,8 @@ jobs:
         run: python research_code/verify_toolkit_adaptive_scan.py
       - name: Run resolution-stability benchmark
         run: python research_code/verify_toolkit_resolution_stability.py
+      - name: Run signed determinant bracket benchmark
+        run: python research_code/verify_toolkit_sign_change_brackets.py
       - name: Smoke-test multi-sector zero-mode CLI
         run: >-
           spherical-ti zero-mode-family --A 1 --B 1 --M 4.75
@@ -56,6 +58,10 @@ jobs:
           spherical-ti stability-study --A 1 --B 1 --M 4.75 --j 0.5 --parity 1
           --scan-variable radius --lower 1.45 --upper 2.10 --samples 101
           --sample-budgets 101 401
+      - name: Smoke-test signed bracket CLI
+        run: >-
+          spherical-ti bracket-check --A 1 --B 1 --M 4.75 --j 0.5 --parity 1
+          --scan-variable radius --lower 1.596 --upper 1.598
       - name: Check module CLI
         run: python -m superatom_ti info
 

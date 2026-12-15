@@ -529,3 +529,22 @@ The q=19 reproducibility run completed successfully in CI run **49579039052**.
 CI run **49579039052** completed with all four jobs successful. The Python 3.10, 3.11, and 3.12 package jobs each passed **24/24** tests and the resolution-stability benchmark plus CLI smoke test. The historical-source job also passed its regression suites (core 16/16 and upgrades 10/10), the confluent repeated-root audit, and the finite-difference operator-equivalence check.
 
 Full machine-readable output: \`research_data/toolkit_resolution_stability_example.json\`.
+
+
+## Checkpoint 031 — signed determinant bracket validation (2026-12-15)
+
+Toolkit version 0.8.0 adds \`signed_determinant_residual\` and \`validate_sign_change_bracket\`, exposed by the CLI command \`spherical-ti bracket-check\`.
+
+### Mathematical domain
+
+When the bulk dispersion discriminant is strictly negative, the two \(k^2\) roots are complex conjugates. For real \(E,A,B,M,R\), the principal square roots and spherical-Bessel factors are conjugate in pairs, so the two determinant terms satisfy \(t_2=\overline{t_1}\). Thus \(D=t_1-t_2\) is purely imaginary, and \(\operatorname{Im}D/(S\,\mathrm{sep})\) is a real signed scalar whose magnitude equals the existing normalized residual \(F\).
+
+The signed route is deliberately restricted to this complex-conjugate branch and to relative bulk-root separation \(>10^{-5}\), matching the existing solver's non-confluent evaluation branch. Real-root and near-confluent regimes are rejected.
+
+### Numerical validation policy
+
+- Opposite-signed endpoint values are refined with Brent's bracketing solver.
+- The result records endpoint values, the refined root, and its residual.
+- A bracket without a sign change is not treated as root-free: an even-multiplicity root or other non-crossing zero may not change sign.
+- This is a local numerical bracket check, not interval arithmetic or a certified global root count.
+

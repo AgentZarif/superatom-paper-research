@@ -121,6 +121,20 @@ For an energy scan at a fixed radius, set \`--scan-variable energy\`, use energy
 
 This is a resolution-sensitivity diagnostic, **not** interval arithmetic, a certified root count, or a guarantee that every root was found. Every tested grid can miss the same narrow root, and close roots can be merged.
 
+### Validate a candidate bracket using the signed determinant
+
+On the branch where the two bulk \(k^2\) roots are a complex-conjugate pair and are not near their repeated-root limit, the raw determinant terms are conjugates. The raw determinant is therefore purely imaginary (up to floating-point error), and its normalized imaginary part supplies a signed scalar. Its absolute value agrees with the existing non-negative determinant residual.
+
+Use opposite-signed endpoint values to independently refine a local bracket with Brent's method:
+
+\`\`\`bash
+spherical-ti bracket-check --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --scan-variable radius \
+  --lower 1.596 --upper 1.598
+\`\`\`
+
+For an energy bracket, use \`--scan-variable energy\`, set \`--lower\` and \`--upper\` to energy bounds, and provide the fixed \`--radius\`. The command rejects unsupported real-root or near-confluent regimes rather than assigning an arbitrary sign. A reported sign-change bracket validates a local simple crossing numerically. No sign change does **not** exclude an even-multiplicity root or prove the interval root-free; it is not a complete root count.
+
 ### Compare exact and finite-difference spectra
 
 \`\`\`bash
@@ -206,6 +220,7 @@ python research_code/verify_toolkit_sector_family.py
 python research_code/verify_toolkit_zero_mode_family.py
 python research_code/verify_toolkit_adaptive_scan.py
 python research_code/verify_toolkit_resolution_stability.py
+python research_code/verify_toolkit_sign_change_brackets.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
@@ -215,6 +230,8 @@ python /path/to/repository/research_code/verify_toolkit_fd_operator.py .
 \`\`\`
 
 This latter check compares the new package operator with the archived dense radial Hamiltonian. It verifies implementation equivalence, not physical completeness.
+
+The sign-change bracket benchmark writes `research_data/toolkit_sign_change_bracket_example.json`; it validates selected radius and energy brackets on the complex-conjugate bulk-root branch.
 
 The resolution-stability benchmark writes `research_data/toolkit_resolution_stability_example.json`; it checks persistence of selected q=19 radius and energy candidates over finite scout-grid budgets, without asserting completeness.
 
