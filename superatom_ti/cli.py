@@ -7,7 +7,7 @@ import sys
 
 from .api import (
     TIModel, __version__, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
-    finite_difference_levels, scan_energy_levels, scan_zero_modes,
+    finite_difference_levels, scan_energy_levels, scan_zero_modes, resolution_stability_study,
     validate_installation,
 )
 
@@ -152,6 +152,23 @@ def build_parser() -> argparse.ArgumentParser:
                              help="adaptive scout-grid size; defaults to up to 8x the base samples")
     zero_family.set_defaults(handler=_zero_mode_family)
 
+    stability = commands.add_parser(
+        "stability-study", help="check candidate stability across scout-grid budgets"
+    )
+    _model_args(stability)
+    _sector_args(stability)
+    stability.add_argument("--scan-variable", choices=("radius", "energy"), required=True)
+    stability.add_argument("--lower", type=float, required=True)
+    stability.add_argument("--upper", type=float, required=True)
+    stability.add_argument("--radius", type=float, default=None,
+                           help="required only when --scan-variable energy")
+    stability.add_argument("--samples", type=int, default=401)
+    stability.add_argument("--sample-budgets", type=int, nargs="+", default=None,
+                           help="increasing scout-grid sizes; default: base, 8x, 32x")
+    stability.add_argument("--tolerance", type=float, default=1e-7)
+    stability.add_argument("--position-tolerance", type=float, default=1e-5)
+    stability.set_defaults(handler=_stability_study)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -166,8 +183,8 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "validate"],
-        "scan_warning": "zero-modes and spectrum default to adaptive multiresolution finite-grid searches; neither strategy certifies complete root counts",
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "validate"],
+        "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; refinement stability does not certify complete root counts",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
     })
@@ -247,6 +264,17 @@ def _compare_family(args: argparse.Namespace) -> None:
         comparison_tolerance=args.comparison_tolerance,
         exact_strategy=args.exact_strategy, exact_max_samples=args.exact_max_samples,
     ))
+
+def _stability_study(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(resolution_stability_study(
+        model, args.j, args.parity, args.scan_variable, args.lower, args.upper,
+        radius=args.radius, samples=args.samples,
+        sample_budgets=tuple(args.sample_budgets) if args.sample_budgets else None,
+        residual_tolerance=args.tolerance,
+        position_tolerance=args.position_tolerance,
+    ))
+
 
 def _validate(args: argparse.Namespace) -> None:
     result = validate_installation()

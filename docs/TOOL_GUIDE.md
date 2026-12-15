@@ -106,6 +106,21 @@ spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
 
 Each requested (j, parity) sector is passed independently to the existing zero-mode radius scanner. The response includes every sector's candidate radii, residuals, local scan brackets, and candidate counts, plus an aggregate summary. A sector with no candidates is labelled \`no_candidate_within_tolerance\`; it does **not** mean that the sector has been proved to contain no zero mode. The search remains a finite-grid local-minimum scan. Increase the sample count and validate candidate radii independently before interpreting them.
 
+### Check candidate stability across scout-grid resolutions
+
+Use the stability study to check whether candidate counts and positions persist as the adaptive determinant scanner receives larger scout grids:
+
+\`\`\`bash
+spherical-ti stability-study --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --scan-variable radius \
+  --lower 1.45 --upper 2.10 --samples 401 \
+  --sample-budgets 401 1601 3201 --position-tolerance 1e-5
+\`\`\`
+
+For an energy scan at a fixed radius, set \`--scan-variable energy\`, use energy bounds with \`--lower\` and \`--upper\`, and add \`--radius\`. The output reports candidate counts at every budget and pairs candidates by ascending scan coordinate only when adjacent counts agree. \`stable_under_refinement\` means that the tested finite-grid counts stayed equal and adjacent candidate shifts stayed within the selected position tolerance. Other statuses flag count changes, position changes, or an all-empty scan that is not an absence proof.
+
+This is a resolution-sensitivity diagnostic, **not** interval arithmetic, a certified root count, or a guarantee that every root was found. Every tested grid can miss the same narrow root, and close roots can be merged.
+
 ### Compare exact and finite-difference spectra
 
 \`\`\`bash
@@ -190,6 +205,7 @@ python research_code/verify_toolkit_spectral_comparison.py
 python research_code/verify_toolkit_sector_family.py
 python research_code/verify_toolkit_zero_mode_family.py
 python research_code/verify_toolkit_adaptive_scan.py
+python research_code/verify_toolkit_resolution_stability.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
@@ -199,6 +215,8 @@ python /path/to/repository/research_code/verify_toolkit_fd_operator.py .
 \`\`\`
 
 This latter check compares the new package operator with the archived dense radial Hamiltonian. It verifies implementation equivalence, not physical completeness.
+
+The resolution-stability benchmark writes `research_data/toolkit_resolution_stability_example.json`; it checks persistence of selected q=19 radius and energy candidates over finite scout-grid budgets, without asserting completeness.
 
 The self-check exercises known \(j=1/2\) zero-mode radii at \(q=19\), the repeated-root equality case \(q=1\), continuity across that equality, and recovery of the known pair by the radius scanner. These are regression checks against selected archived benchmarks, not a proof of global spectral completeness.
 

@@ -497,3 +497,22 @@ The current outputs are checked in as:
 - \`research_data/toolkit_zero_mode_family_example.json\`
 - \`research_data/toolkit_sector_family_example.json\`
 
+
+
+## Checkpoint 030 — resolution-stability diagnostics (2026-12-15)
+
+Toolkit version 0.7.0 adds \`resolution_stability_study\` and the CLI command \`spherical-ti stability-study\`.
+
+### Implementation
+
+- The study reruns the same exact-determinant radius scan or fixed-radius energy scan over a strictly increasing sequence of adaptive scout-grid budgets.
+- It records candidate counts, residuals, local brackets, function-evaluation totals, and candidate-position shifts between adjacent budgets.
+- Statuses distinguish \`stable_under_refinement\`, \`candidate_count_changed_with_resolution\`, \`candidate_locations_not_stable\`, and \`no_candidates_at_any_resolution_no_absence_proof\`.
+- Candidate pairing is by ascending scan coordinate, and is attempted only when adjacent counts agree.
+- Default budgets are the base sample count and up to 8x and 32x refinements, capped at 200,000 scout points. Explicit budgets allow reproducible studies.
+- Both radius and energy scans are supported.
+
+### Interpretation boundary
+
+A stable result means only that the same number of candidates was returned at the tested finite resolutions and their ordered positions changed by no more than the user-selected tolerance. A root can be missed by every grid, and close roots can be merged. An all-empty result is explicitly labelled as not proving absence. The routine is not interval arithmetic, a certified root count, or a completeness guarantee.
+

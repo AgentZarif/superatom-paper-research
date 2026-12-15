@@ -67,6 +67,14 @@ spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
   --radius-min 1.45 --radius-max 2.10 --samples 401 --tolerance 1e-7
 \`\`\`
 
+Check whether candidate counts and positions persist as the scout grid is refined:
+
+\`\`\`bash
+spherical-ti stability-study --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
+  --scan-variable radius --lower 1.45 --upper 2.10 \
+  --samples 401 --sample-budgets 401 1601 3201
+\`\`\`
+
 **Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
 
 ## What the tool does
@@ -80,6 +88,7 @@ spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
 - Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.
 - Runs the same comparison over a requested family of angular-momentum/parity sectors and separately tallies count mismatches and energy-tolerance disagreements.
 - Scans zero-mode radii across several sectors in one call, retaining each sector's candidates and explicit no-candidate status.
+- Compares candidate counts and ordered positions across adaptive scout-grid budgets; this is a resolution diagnostic, not a completeness proof.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 

@@ -3,7 +3,7 @@ import unittest
 
 from superatom_ti import (
     TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
-    scan_energy_levels, scan_zero_modes, validate_installation,
+    scan_energy_levels, scan_zero_modes, resolution_stability_study, validate_installation,
 )
 
 
@@ -238,6 +238,54 @@ class ToolkitTests(unittest.TestCase):
             scan_zero_modes(
                 self.model, 0.5, 1, 1.45, 2.1,
                 samples=10, strategy="grid", max_samples=20,
+            )
+
+    def test_resolution_stability_study_tracks_zero_mode_candidates(self):
+        result = resolution_stability_study(
+            self.model, 0.5, 1, "radius", 1.45, 2.10,
+            samples=101, sample_budgets=(101, 401, 1601),
+            residual_tolerance=1e-7, position_tolerance=5e-4,
+        )
+        self.assertEqual(result["status"], "stable_under_refinement")
+        self.assertEqual(result["summary"]["candidate_counts"], [2, 2, 2])
+        self.assertFalse(result["summary"]["is_certified"])
+        actual = [row["value"] for row in result["resolution_runs"][-1]["candidates"]]
+        for value, expected in zip(actual, (1.5968885466001494, 1.9496794386208842)):
+            self.assertLess(abs(value - expected), 2e-4)
+
+    def test_resolution_stability_study_supports_energy_scan(self):
+        result = resolution_stability_study(
+            self.model, 0.5, 1, "energy", -0.1, 0.1,
+            radius=1.5968885466001494, samples=101,
+            sample_budgets=(101, 401), position_tolerance=5e-4,
+        )
+        self.assertEqual(result["status"], "stable_under_refinement")
+        self.assertEqual(result["summary"]["candidate_counts"], [1, 1])
+        self.assertLess(abs(result["resolution_runs"][-1]["candidates"][0]["value"]), 1e-5)
+
+    def test_resolution_stability_labels_empty_scans_without_absence_claim(self):
+        result = resolution_stability_study(
+            self.model, 1.5, 1, "radius", 1.45, 2.10,
+            samples=101, sample_budgets=(101, 401),
+        )
+        self.assertEqual(result["status"], "no_candidates_at_any_resolution_no_absence_proof")
+        self.assertIsNone(result["summary"]["max_abs_candidate_shift"])
+
+    def test_resolution_stability_rejects_invalid_settings(self):
+        with self.assertRaises(ValueError):
+            resolution_stability_study(
+                self.model, 0.5, 1, "momentum", 1.0, 2.0,
+                samples=101, sample_budgets=(101, 401),
+            )
+        with self.assertRaises(ValueError):
+            resolution_stability_study(
+                self.model, 0.5, 1, "energy", -0.1, 0.1,
+                samples=101, sample_budgets=(101, 401),
+            )
+        with self.assertRaises(ValueError):
+            resolution_stability_study(
+                self.model, 0.5, 1, "radius", 1.0, 2.0,
+                samples=101, sample_budgets=(101, 101),
             )
 
     def test_zero_mode_scan_rejects_nonpositive_radius(self):

@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.6.0"
+__version__ = "0.7.0"
 
 
 @dataclass(frozen=True)
@@ -422,6 +422,164 @@ def scan_energy_levels(model: TIModel, j: float, parity: int, radius: float,
         "warning": "Adaptive mode reduces grid sensitivity but does not certify a complete spectrum; compare with independent discretization and refined scans.",
     }
 
+
+
+
+def resolution_stability_study(
+    model: TIModel, j: float, parity: int, scan_variable: str,
+    lower: float, upper: float, radius: float | None = None,
+    samples: int = 401, sample_budgets: Sequence[int] | None = None,
+    residual_tolerance: float = 1e-7, position_tolerance: float = 1e-5,
+) -> dict:
+    """Compare determinant candidates across increasing adaptive scout grids.
+
+    This is a resolution-sensitivity diagnostic only. Agreement between finite
+    scout grids does not establish that every root has been found.
+    """
+    j2, p = _sector(j, parity)
+    if scan_variable not in ("radius", "energy"):
+        raise ValueError("scan_variable must be 'radius' or 'energy'")
+    if isinstance(samples, bool) or not isinstance(samples, int) or not 5 <= samples <= 200_000:
+        raise ValueError("samples must be an integer from 5 to 200000")
+    try:
+        lo, hi = float(lower), float(upper)
+        residual_tol, position_tol = float(residual_tolerance), float(position_tolerance)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("scan bounds and tolerances must be finite numbers") from exc
+    if not (math.isfinite(lo) and math.isfinite(hi) and lo < hi):
+        raise ValueError("scan bounds must be finite and satisfy lower < upper")
+    if not math.isfinite(residual_tol) or residual_tol <= 0:
+        raise ValueError("residual_tolerance must be finite and positive")
+    if not math.isfinite(position_tol) or position_tol <= 0:
+        raise ValueError("position_tolerance must be finite and positive")
+
+    radius_value = None
+    if scan_variable == "radius":
+        if radius is not None:
+            raise ValueError("radius must be omitted when scan_variable='radius'")
+    else:
+        if radius is None:
+            raise ValueError("radius is required when scan_variable='energy'")
+        try:
+            radius_value = float(radius)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("radius must be finite and positive") from exc
+        if not math.isfinite(radius_value) or radius_value <= 0:
+            raise ValueError("radius must be finite and positive")
+
+    if sample_budgets is None:
+        proposed = (
+            samples, min(200_000, 8 * (samples - 1) + 1),
+            min(200_000, 32 * (samples - 1) + 1),
+        )
+        budgets = tuple(dict.fromkeys(proposed))
+    else:
+        try:
+            budgets = tuple(sample_budgets)
+        except TypeError as exc:
+            raise ValueError("sample_budgets must be an increasing sequence of integers") from exc
+    if len(budgets) < 2:
+        raise ValueError("at least two distinct sample budgets are required")
+    if any(
+        isinstance(value, bool) or not isinstance(value, int)
+        or value < samples or value > 200_000 for value in budgets
+    ):
+        raise ValueError("each sample budget must be an integer between samples and 200000")
+    if any(right <= left for left, right in zip(budgets, budgets[1:])):
+        raise ValueError("sample_budgets must be strictly increasing")
+
+    value_key = "radius" if scan_variable == "radius" else "energy"
+    runs = []
+    for budget in budgets:
+        if scan_variable == "radius":
+            report = scan_zero_modes(
+                model, j2 / 2.0, p, lo, hi, samples=samples,
+                tolerance=residual_tol, strategy="adaptive", max_samples=budget,
+            )
+        else:
+            report = scan_energy_levels(
+                model, j2 / 2.0, p, radius_value, lo, hi, samples=samples,
+                tolerance=residual_tol, strategy="adaptive", max_samples=budget,
+            )
+        candidates = [
+            {"value": float(row[value_key]), "residual": float(row["residual"]),
+             "bracket": row["grid_bracket"]}
+            for row in report["candidates"]
+        ]
+        runs.append({
+            "sample_budget": budget,
+            "effective_samples": report["scan"]["effective_samples"],
+            "candidate_count": len(candidates),
+            "total_function_evaluations": report["scan"].get("total_function_evaluations"),
+            "candidates": candidates,
+        })
+
+    counts = [run["candidate_count"] for run in runs]
+    counts_stable = len(set(counts)) == 1
+    all_empty = all(count == 0 for count in counts)
+    adjacent, shifts_all = [], []
+    for previous, current in zip(runs, runs[1:]):
+        equal = previous["candidate_count"] == current["candidate_count"]
+        if equal and previous["candidate_count"] > 0:
+            shifts = [
+                abs(a["value"] - b["value"])
+                for a, b in zip(previous["candidates"], current["candidates"])
+            ]
+            shifts_all.extend(shifts)
+            max_shift = max(shifts, default=0.0)
+            within = max_shift <= position_tol
+        elif equal:
+            shifts, max_shift, within = [], None, None
+        else:
+            shifts, max_shift, within = None, None, None
+        adjacent.append({
+            "from_sample_budget": previous["sample_budget"],
+            "to_sample_budget": current["sample_budget"],
+            "candidate_counts_equal": equal,
+            "candidate_position_shifts": shifts,
+            "max_abs_candidate_shift": max_shift,
+            "within_position_tolerance": within,
+        })
+
+    if all_empty:
+        status = "no_candidates_at_any_resolution_no_absence_proof"
+    elif not counts_stable:
+        status = "candidate_count_changed_with_resolution"
+    else:
+        status = (
+            "stable_under_refinement"
+            if max(shifts_all, default=0.0) <= position_tol
+            else "candidate_locations_not_stable"
+        )
+    max_abs_shift = max(shifts_all, default=0.0) if counts_stable and not all_empty else None
+
+    return {
+        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "status": status, "model": model.to_dict(),
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "scan": {
+            "scan_variable": scan_variable, "lower": lo, "upper": hi,
+            "radius": radius_value, "base_samples": samples,
+            "sample_budgets": list(budgets),
+            "residual_tolerance": residual_tol,
+            "position_tolerance": position_tol, "strategy": "adaptive",
+        },
+        "resolution_runs": runs, "adjacent_comparisons": adjacent,
+        "summary": {
+            "candidate_counts": counts, "candidate_count_stable": counts_stable,
+            "max_abs_candidate_shift": max_abs_shift,
+            "candidate_positions_within_tolerance": (
+                max_abs_shift <= position_tol if max_abs_shift is not None else None
+            ),
+            "is_certified": False,
+        },
+        "warnings": [
+            "Stable means only that candidate counts and ordered positions persisted across the tested finite scout-grid budgets.",
+            "Roots can be missed by every tested grid, and close roots can be merged; this is not a root-count proof.",
+            "No candidates at any tested resolution is not proof that no root exists.",
+            "Candidate pairing uses ascending scan coordinate when counts agree; this is a diagnostic convention.",
+        ],
+    }
 
 
 def _finite_difference_banded(model: TIModel, j2: int, parity: int,

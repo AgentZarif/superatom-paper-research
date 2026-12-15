@@ -10,6 +10,7 @@ from .api import (
     scan_energy_levels,
     scan_zero_mode_family,
     scan_zero_modes,
+    resolution_stability_study,
     validate_installation,
 )
 
@@ -24,5 +25,6 @@ __all__ = [
     "scan_energy_levels",
     "scan_zero_mode_family",
     "scan_zero_modes",
+    "resolution_stability_study",
     "validate_installation",
 ]
