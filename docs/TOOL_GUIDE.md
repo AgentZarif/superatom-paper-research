@@ -180,7 +180,7 @@ python research_code/verify_toolkit_spectral_comparison.py
 python research_code/verify_toolkit_sector_family.py
 \`\`\`
 
-The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
+The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector example writes \`research_data/toolkit_sector_family_example.json\`; the checked-in JSON records the four-sector benchmark and its narrow-window mismatch guard. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
 
 \`\`\`bash
 python /path/to/repository/research_code/verify_toolkit_fd_operator.py .

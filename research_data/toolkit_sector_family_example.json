@@ -1,0 +1,196 @@
+{
+  "status": "PASS",
+  "date": "2026-12-15",
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q_4BM_over_A2": 19
+  },
+  "family_benchmark": {
+    "sectors_requested": [
+      {
+        "j": 0.5,
+        "parity": -1
+      },
+      {
+        "j": 0.5,
+        "parity": 1
+      },
+      {
+        "j": 1.5,
+        "parity": -1
+      },
+      {
+        "j": 1.5,
+        "parity": 1
+      }
+    ],
+    "radius": 1.5968885466001494,
+    "energy_window": [
+      -0.8,
+      0.8
+    ],
+    "grid_sizes": [
+      80,
+      160,
+      320
+    ],
+    "summary": {
+      "sector_count": 4,
+      "matched_sector_count": 2,
+      "no_levels_in_window_sector_count": 2,
+      "count_mismatch_sector_count": 0,
+      "energy_disagreement_sector_count": 0,
+      "agreement_status_counts": {
+        "agreement_within_tolerance": 2,
+        "both_methods_found_no_levels": 2
+      },
+      "exact_determinant_candidates_total": 2,
+      "finite_difference_finest_grid_levels_total": 2,
+      "matched_rows_total": 2,
+      "status_counts": {
+        "matched_by_sorted_spectral_order": 2,
+        "no_levels_in_window": 2
+      }
+    },
+    "sector_results": [
+      {
+        "sector": {
+          "j": 0.5,
+          "parity": -1
+        },
+        "status": "matched_by_sorted_spectral_order",
+        "agreement": "agreement_within_tolerance",
+        "counts": {
+          "exact_determinant_candidates": 1,
+          "finite_difference_by_grid": [
+            {
+              "grid_points": 80,
+              "levels": 1
+            },
+            {
+              "grid_points": 160,
+              "levels": 1
+            },
+            {
+              "grid_points": 320,
+              "levels": 1
+            }
+          ],
+          "counts_agree": true
+        },
+        "match_rows": 1
+      },
+      {
+        "sector": {
+          "j": 0.5,
+          "parity": 1
+        },
+        "status": "matched_by_sorted_spectral_order",
+        "agreement": "agreement_within_tolerance",
+        "counts": {
+          "exact_determinant_candidates": 1,
+          "finite_difference_by_grid": [
+            {
+              "grid_points": 80,
+              "levels": 1
+            },
+            {
+              "grid_points": 160,
+              "levels": 1
+            },
+            {
+              "grid_points": 320,
+              "levels": 1
+            }
+          ],
+          "counts_agree": true
+        },
+        "match_rows": 1
+      },
+      {
+        "sector": {
+          "j": 1.5,
+          "parity": -1
+        },
+        "status": "no_levels_in_window",
+        "agreement": "both_methods_found_no_levels",
+        "counts": {
+          "exact_determinant_candidates": 0,
+          "finite_difference_by_grid": [
+            {
+              "grid_points": 80,
+              "levels": 0
+            },
+            {
+              "grid_points": 160,
+              "levels": 0
+            },
+            {
+              "grid_points": 320,
+              "levels": 0
+            }
+          ],
+          "counts_agree": true
+        },
+        "match_rows": 0
+      },
+      {
+        "sector": {
+          "j": 1.5,
+          "parity": 1
+        },
+        "status": "no_levels_in_window",
+        "agreement": "both_methods_found_no_levels",
+        "counts": {
+          "exact_determinant_candidates": 0,
+          "finite_difference_by_grid": [
+            {
+              "grid_points": 80,
+              "levels": 0
+            },
+            {
+              "grid_points": 160,
+              "levels": 0
+            },
+            {
+              "grid_points": 320,
+              "levels": 0
+            }
+          ],
+          "counts_agree": true
+        },
+        "match_rows": 0
+      }
+    ],
+    "overall_status": "all_sector_counts_matched"
+  },
+  "mismatch_guard": {
+    "overall_status": "sector_count_mismatch_requires_review",
+    "mismatch_sector_count": 1,
+    "sector_status": "exact_fd_level_count_mismatch",
+    "energy_window": [
+      -0.00001,
+      0.00001
+    ],
+    "exact_candidates": 1,
+    "finite_difference_counts": [
+      0,
+      0
+    ]
+  },
+  "ci": {
+    "run_id": 49471739420,
+    "result": "success",
+    "package_test_matrix": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "package_unit_tests_per_job": 16,
+    "historical_source_tests": "success"
+  },
+  "scope": "The benchmark validates family bookkeeping and mismatch propagation for selected model parameters and sectors. It is not a certified root count, global completeness proof, material prediction, or physical novelty claim.",
+  "reproduction": "python research_code/verify_toolkit_sector_family.py"
+}
