@@ -49,7 +49,6 @@ spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
   --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 \\
   --grids 80 160 320 --exact-samples 401
 \`\`\`
-\`\`\`
 
 **Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
 
