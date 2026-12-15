@@ -435,6 +435,18 @@ The repository is public. The MIT license in \`LICENSE\` is explicitly scoped to
 
 ## Checkpoint 028 — batch zero-mode radius scans (2026-12-15)
 
+### Benchmark result recorded
+
+For \(A=B=1\), \(M=4.75\) (\(q=19\)), the interval \(R\in[1.45,2.10]\), 401 samples, and residual tolerance \(10^{-7}\):
+
+- Both \(j=1/2\) parities recover \(R\approx1.5968885379621571\) and \(R\approx1.9496794404346365\).
+- The corresponding residuals are \(2.41149\times10^{-8}\) and \(3.68713\times10^{-9}\).
+- Both \(j=3/2\) parities return no candidate in this interval.
+- The result is stored in \`research_data/toolkit_zero_mode_family_example.json\`.
+
+The recovered radii agree with the existing \(j=1/2\) benchmark values within the test threshold. The \(j=3/2\) no-candidate output is only a finite-scan result and is not an independent absence proof.
+
+
 Toolkit version 0.5.0 adds a second sector-family workflow for zero-energy radius candidates.
 
 ### User-facing additions
