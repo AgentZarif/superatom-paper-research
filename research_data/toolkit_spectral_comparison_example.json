@@ -1,0 +1,68 @@
+{
+  "status": "PASS",
+  "date": "2026-12-15",
+  "benchmark": {
+    "model": {
+      "A": 1,
+      "B": 1,
+      "M": 4.75,
+      "q_4BM_over_A2": 19
+    },
+    "sector": {
+      "j": 0.5,
+      "parity": 1
+    },
+    "radius": 1.5968885466001494,
+    "energy_window": [
+      -0.3,
+      0.3
+    ],
+    "exact_candidate_count": 1,
+    "finite_difference_counts": [
+      1,
+      1,
+      1
+    ],
+    "exact_energy": -1.3931301044419669e-14,
+    "finite_difference_energies_by_grid": [
+      0.00039596376763872954,
+      0.00010024542321040997,
+      0.00002521908418495755
+    ],
+    "richardson_estimate_assuming_second_order": 1.7899178575533957e-9,
+    "absolute_richardson_difference": 1.7899317888544402e-9,
+    "exact_determinant_residual": 1.4180192874893086e-14,
+    "agreement": "agreement_within_tolerance",
+    "comparison_tolerance_absolute_energy": 0.001
+  },
+  "mismatch_guard": {
+    "energy_window": [
+      -0.00001,
+      0.00001
+    ],
+    "exact_candidate_count": 1,
+    "finite_difference_counts": [
+      0,
+      0
+    ],
+    "status": "exact_fd_level_count_mismatch",
+    "agreement": "level_counts_do_not_match",
+    "interpretation": "A narrow window includes the exact zero mode but excludes the nonzero finite-grid approximation. The comparator exposes the count mismatch instead of manufacturing a pair."
+  },
+  "ci": {
+    "run_id": 49466648366,
+    "result": "success",
+    "package_tests_python": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "package_unit_tests_per_job": 13,
+    "historical_core_tests": "16/16",
+    "historical_upgrade_tests": "10/10",
+    "confluent_audit": "72 equality cases and 1008 continuity comparisons passed",
+    "operator_equivalence": "32/32 cases passed"
+  },
+  "scope": "One benchmark validates the matching and mismatch-reporting workflow. Exact-root scans are finite-grid searches; FD spectra are discretized; sorted-index matching and the tolerance are diagnostics, not a completeness proof or rigorous error estimate.",
+  "reproduction": "python research_code/verify_toolkit_spectral_comparison.py"
+}
