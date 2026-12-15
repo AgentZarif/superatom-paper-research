@@ -27,7 +27,7 @@
       ]
     },
     "diagnostics": {
-      "strategy": "adaptive_multiresolution",
+      "strategy": "adaptive",
       "base_samples": 5,
       "scout_grid_samples": 33,
       "refinement_factor": 8,
@@ -37,7 +37,8 @@
       "candidate_brackets_refined": 1,
       "local_bracket_refinements": 1,
       "deduplicated_candidates": 1,
-      "is_certified": false
+      "is_certified": false,
+      "algorithm": "multiresolution_local_minimum"
     }
   },
   "scope": "Synthetic software regression only. It demonstrates one narrow-well case missed by a coarse scan and found by a denser adaptive scout grid. It is not a guarantee that arbitrary roots cannot be missed.",

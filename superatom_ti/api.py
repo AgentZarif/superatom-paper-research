@@ -205,7 +205,8 @@ def _scan_minima_adaptive(function: Callable[[float], float], lower: float, uppe
             deduplicated[-1] = item
 
     diagnostics = {
-        "strategy": "adaptive_multiresolution",
+        "strategy": "adaptive",
+        "algorithm": "multiresolution_local_minimum",
         "base_samples": samples,
         "scout_grid_samples": max_samples,
         "refinement_factor": (max_samples - 1) / (samples - 1),
