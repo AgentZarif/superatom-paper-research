@@ -2,7 +2,7 @@ import math
 import unittest
 
 from superatom_ti import (
-    TIModel, convergence_study, determinant_residual, finite_difference_levels,
+    TIModel, compare_spectra, convergence_study, determinant_residual, finite_difference_levels,
     scan_energy_levels, scan_zero_modes, validate_installation,
 )
 
@@ -81,6 +81,39 @@ class ToolkitTests(unittest.TestCase):
         self.assertGreater(row["observed_order_estimate"], 1.2)
         self.assertLess(row["observed_order_estimate"], 2.8)
         self.assertIsNotNone(row["richardson_limit_estimate_assuming_second_order"])
+
+
+    def test_exact_fd_comparison_matches_benchmark_level(self):
+        result = compare_spectra(
+            self.model, 0.5, 1, 1.5968885466001494, -0.3, 0.3,
+            grid_sizes=(80, 160, 320), exact_samples=401,
+        )
+        self.assertEqual(result["status"], "matched_by_sorted_spectral_order")
+        self.assertEqual(result["agreement"], "agreement_within_tolerance")
+        self.assertEqual(result["counts"]["exact_determinant_candidates"], 1)
+        self.assertEqual(
+            [item["levels"] for item in result["counts"]["finite_difference_by_grid"]],
+            [1, 1, 1],
+        )
+        self.assertLess(
+            result["matches"][0]["absolute_richardson_difference"], 1e-3
+        )
+        self.assertLess(
+            result["matches"][0]["exact_determinant_residual"], 1e-7
+        )
+
+    def test_exact_fd_comparison_reports_count_mismatch(self):
+        result = compare_spectra(
+            self.model, 0.5, 1, 1.5968885466001494, -1e-5, 1e-5,
+            grid_sizes=(80, 160), exact_samples=401,
+        )
+        self.assertEqual(result["status"], "exact_fd_level_count_mismatch")
+        self.assertEqual(result["agreement"], "level_counts_do_not_match")
+        self.assertEqual(result["counts"]["exact_determinant_candidates"], 1)
+        self.assertEqual(
+            [item["levels"] for item in result["counts"]["finite_difference_by_grid"]],
+            [0, 0],
+        )
 
     def test_convergence_rejects_nonincreasing_grid_sizes(self):
         with self.assertRaises(ValueError):
