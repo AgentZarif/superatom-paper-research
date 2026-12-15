@@ -70,7 +70,7 @@ spherical-ti compare-family --A 1 --B 1 --M 4.75 \
 - Computes an independent radial finite-difference spectrum with a compact banded solver.
 - Compares grid resolutions and reports convergence-order and Richardson diagnostics.
 - Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.
-- Runs the same comparison over a requested family of angular-momentum/parity sectors and summarizes sector-level discrepancies.
+- Runs the same comparison over a requested family of angular-momentum/parity sectors and separately tallies count mismatches and energy-tolerance disagreements.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 

@@ -534,12 +534,21 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
     )
     empty_count = sum(report["status"] == "no_levels_in_window" for report in reports)
     mismatch_count = len(reports) - matched_count - empty_count
+    energy_review_count = sum(
+        report["agreement"] == "disagreement_requires_review" for report in reports
+    )
     status_counts = {
         status: sum(report["status"] == status for report in reports)
         for status in sorted({report["status"] for report in reports})
     }
+    agreement_status_counts = {
+        agreement: sum(report["agreement"] == agreement for report in reports)
+        for agreement in sorted({report["agreement"] for report in reports})
+    }
     if mismatch_count:
         overall_status = "sector_count_mismatch_requires_review"
+    elif energy_review_count:
+        overall_status = "energy_agreement_requires_review"
     elif matched_count:
         overall_status = "all_sector_counts_matched"
     else:
@@ -550,6 +559,8 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         "matched_sector_count": matched_count,
         "no_levels_in_window_sector_count": empty_count,
         "count_mismatch_sector_count": mismatch_count,
+        "energy_disagreement_sector_count": energy_review_count,
+        "agreement_status_counts": agreement_status_counts,
         "exact_determinant_candidates_total": sum(
             report["counts"]["exact_determinant_candidates"] for report in reports
         ),
@@ -564,6 +575,7 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         "tool_version": __version__,
         "status": overall_status,
         "counts_agree_in_all_sectors": mismatch_count == 0,
+        "agreement_within_tolerance_in_all_matched_sectors": energy_review_count == 0,
         "model": model.to_dict(),
         "radius": float(radius),
         "energy_window": [float(energy_min), float(energy_max)],

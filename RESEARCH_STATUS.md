@@ -419,7 +419,7 @@ Toolkit version 0.4.0 adds a batch comparison layer over the single-sector exact
 - CLI: \`spherical-ti compare-family\`, accepting explicit \`J:PARITY\` tokens.
 - Each requested \`(j, parity)\` sector is evaluated independently with \`compare_spectra\`.
 - Pairing remains within a sector and uses ascending spectral index only; no cross-sector assignment is attempted.
-- The family summary tallies matched sectors, sectors with no levels in the selected interval, count-mismatch sectors, and aggregate candidate/level/match counts.
+- The family summary tallies matched sectors, sectors with no levels in the selected interval, count-mismatch sectors, energy-tolerance disagreements, and aggregate candidate/level/match counts. Equal level counts do not automatically count as energy agreement.
 - Duplicate sectors and malformed/non-half-integer sector specifications are rejected before numerical work.
 - Per-sector reports preserve the existing warnings, count changes, partial matches, determinant residuals, and Richardson diagnostics.
 - Reproducible benchmark: \`python research_code/verify_toolkit_sector_family.py\`, which writes \`research_data/toolkit_sector_family_example.json\`.

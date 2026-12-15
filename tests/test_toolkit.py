@@ -138,6 +138,19 @@ class ToolkitTests(unittest.TestCase):
             sum(len(item["matches"]) for item in reports),
         )
 
+
+    def test_sector_family_separates_energy_disagreement_from_count_mismatch(self):
+        result = compare_sector_family(
+            self.model, ((0.5, 1),), 1.5968885466001494,
+            -0.3, 0.3, grid_sizes=(80, 160), exact_samples=401,
+            comparison_tolerance=1e-15,
+        )
+        self.assertTrue(result["counts_agree_in_all_sectors"])
+        self.assertEqual(result["summary"]["count_mismatch_sector_count"], 0)
+        self.assertEqual(result["summary"]["energy_disagreement_sector_count"], 1)
+        self.assertEqual(result["status"], "energy_agreement_requires_review")
+        self.assertFalse(result["agreement_within_tolerance_in_all_matched_sectors"])
+
     def test_sector_family_rejects_empty_duplicate_and_invalid_sectors(self):
         with self.assertRaises(ValueError):
             compare_sector_family(self.model, (), 1.6, -0.3, 0.3)

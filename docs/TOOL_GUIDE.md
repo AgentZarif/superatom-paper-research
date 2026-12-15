@@ -125,7 +125,7 @@ spherical-ti compare-family --A 1 --B 1 --M 4.75 \
 
 This runs the single-sector comparison independently for every requested (j, parity) pair. Levels are matched by sorted spectral index **within each sector only**; no matching is attempted between different sectors. The family summary reports matched sectors, empty energy windows, count-mismatch sectors, and aggregate level counts. The full per-sector reports are retained, including partial matches and warnings.
 
-An overall \`all_sector_counts_matched\` status means the two numerical searches reported compatible counts for every requested sector (or both found no levels in a sector). It is not a certified completeness result. A \`sector_count_mismatch_requires_review\` status means at least one sector has a grid-dependent count or an exact/finite-difference count mismatch.
+An overall \`all_sector_counts_matched\` status means the two numerical searches reported compatible counts for every requested sector (or both found no levels in a sector). It is not a certified completeness result. A \`sector_count_mismatch_requires_review\` status means at least one sector has a grid-dependent count or an exact/finite-difference count mismatch. If counts match but at least one sector exceeds the chosen absolute energy tolerance, the family status is \`energy_agreement_requires_review\`; this is distinct from a count mismatch.
 
 ### Inspect the supported functionality
 
