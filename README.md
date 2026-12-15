@@ -50,6 +50,12 @@ spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
   --grids 80 160 320 --exact-samples 401
 \`\`\`
 
+Validate the signed determinant identity over a sector/energy/radius test grid:
+
+```bash
+python research_code/verify_signed_determinant_identity.py
+```
+
 Run the same comparison across several angular-momentum/parity sectors:
 
 \`\`\`bash

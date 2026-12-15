@@ -221,6 +221,7 @@ python research_code/verify_toolkit_zero_mode_family.py
 python research_code/verify_toolkit_adaptive_scan.py
 python research_code/verify_toolkit_resolution_stability.py
 python research_code/verify_toolkit_sign_change_brackets.py
+python research_code/verify_signed_determinant_identity.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:

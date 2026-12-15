@@ -294,6 +294,28 @@ class ToolkitTests(unittest.TestCase):
         residual = determinant_residual(self.model, 0.0, 0.5, 1, 1.5)
         self.assertAlmostEqual(abs(signed), residual, delta=1e-12)
 
+    def test_signed_determinant_identity_across_sectors_energies_and_radii(self):
+        energies = (-1.8, -0.4, 0.0, 0.9, 1.8)
+        radii = (0.9, 1.6, 2.8)
+        cases = 0
+        for twice_j in (1, 3, 5, 7, 9):
+            j = twice_j / 2
+            for parity in (-1, 1):
+                for energy in energies:
+                    for radius in radii:
+                        signed = signed_determinant_residual(
+                            self.model, energy, j, parity, radius
+                        )
+                        residual = determinant_residual(
+                            self.model, energy, j, parity, radius
+                        )
+                        self.assertAlmostEqual(
+                            abs(signed), residual, delta=max(1e-12, 1e-9 * residual),
+                            msg=(j, parity, energy, radius),
+                        )
+                        cases += 1
+        self.assertEqual(cases, 150)
+
     def test_sign_change_bracket_refines_known_radius_root(self):
         result = validate_sign_change_bracket(
             self.model, 0.5, 1, "radius", 1.596, 1.598,

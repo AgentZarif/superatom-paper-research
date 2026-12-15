@@ -566,3 +566,18 @@ All three selected brackets reproduce the known q=19 roots. This is local sign-c
 CI run **49580854108** completed successfully with all four jobs green. Package tests: **28/28** on Python 3.10, 3.11, and 3.12. Historical-source suites: core **16/16** and upgrades **10/10** passed; the confluent repeated-root audit and compact finite-difference operator-equivalence check also passed.
 
 Full machine-readable output: \`research_data/toolkit_sign_change_bracket_example.json\`.
+
+
+## Checkpoint 032 — signed-determinant conjugacy regression (2026-12-15)
+
+Added a deterministic cross-sector regression of the signed determinant identity, with a standalone CI benchmark.
+
+The test grid covers:
+- \(j=1/2,3/2,5/2,7/2,9/2\);
+- both parities;
+- energies \(E\in\{-1.8,-0.4,0,0.9,1.8\}\);
+- radii \(R\in\{0.9,1.6,2.8\}\);
+- \(A=B=1\), \(M=4.75\) (\(q=19\)).
+
+This produces 150 comparisons of \(|F_{\rm signed}|\) against the existing non-negative normalized residual. It tests both parity constructions and a range of orders and arguments while remaining in the declared complex-conjugate bulk-root regime. It does not extend the signed formula to real-root or confluent regimes, nor does it establish root completeness.
+
