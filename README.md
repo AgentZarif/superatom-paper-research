@@ -62,6 +62,16 @@ Validate the signed determinant identity over a sector/energy/radius test grid:
 python research_code/verify_signed_determinant_identity.py
 ```
 
+Estimate selected-window energy-root counts by the complex argument principle:
+
+\`\`\`bash
+spherical-ti contour-count --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
+  --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8 \
+  --imaginary-height 0.2 --resolutions 32 64 128 256
+\`\`\`
+
+This is a sampled contour-winding diagnostic, not a certified count.
+
 Cross-check exact residual minima, signed crossings, and the independent finite-difference solver:
 
 ```bash

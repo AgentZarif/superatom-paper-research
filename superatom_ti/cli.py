@@ -6,7 +6,7 @@ import json
 import sys
 
 from .api import (
-    TIModel, __version__, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
+    TIModel, __version__, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
     finite_difference_levels, scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates,
     validate_installation,
@@ -197,6 +197,18 @@ def build_parser() -> argparse.ArgumentParser:
     signed_scan.add_argument("--xtol", type=float, default=1e-12)
     signed_scan.set_defaults(handler=_signed_scan)
 
+    contour = commands.add_parser(
+        "contour-count", help="estimate energy-root count from a complex secular contour winding"
+    )
+    _model_args(contour)
+    _sector_args(contour)
+    contour.add_argument("--radius", type=float, required=True)
+    contour.add_argument("--energy-min", type=float, required=True)
+    contour.add_argument("--energy-max", type=float, required=True)
+    contour.add_argument("--imaginary-height", type=float, default=0.2)
+    contour.add_argument("--resolutions", type=int, nargs="+", default=[32, 64, 128, 256])
+    contour.set_defaults(handler=_contour_count)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -211,7 +223,7 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "spherical-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
         "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; bracket-check is a local sign-change check, not a complete root count",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
@@ -318,6 +330,16 @@ def _signed_scan(args: argparse.Namespace) -> None:
         model, args.j, args.parity, args.scan_variable,
         args.lower, args.upper, radius=args.radius,
         samples=args.samples, xtol=args.xtol,
+    ))
+
+
+def _contour_count(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(argument_principle_study(
+        model, args.j, args.parity, args.radius,
+        args.energy_min, args.energy_max,
+        imaginary_height=args.imaginary_height,
+        contour_resolutions=tuple(args.resolutions),
     ))
 
 

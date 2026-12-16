@@ -50,6 +50,8 @@ jobs:
         run: python research_code/verify_toolkit_signed_scan.py
       - name: Run three-route root cross-check
         run: python research_code/verify_three_route_root_crosscheck.py
+      - name: Run argument-principle winding benchmark
+        run: python research_code/verify_argument_principle_count.py
       - name: Smoke-test multi-sector zero-mode CLI
         run: >-
           spherical-ti zero-mode-family --A 1 --B 1 --M 4.75
@@ -74,6 +76,11 @@ jobs:
         run: >-
           spherical-ti signed-scan --A 1 --B 1 --M 4.75 --j 0.5 --parity 1
           --scan-variable radius --lower 1.45 --upper 2.10 --samples 401
+      - name: Smoke-test argument-principle CLI
+        run: >-
+          spherical-ti contour-count --A 1 --B 1 --M 4.75 --j 0.5 --parity 1
+          --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8
+          --imaginary-height 0.2 --resolutions 32 64 128
       - name: Check module CLI
         run: python -m superatom_ti info
 

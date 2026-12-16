@@ -693,3 +693,31 @@ CI run **49730291759** completed successfully. Each Python 3.10, 3.11, and 3.12 
 
 Aggregate machine-readable result: \`research_data/three_route_root_crosscheck_summary.json\`. Running \`research_code/verify_three_route_root_crosscheck.py\` writes the full detailed report.
 
+
+
+## Checkpoint 036 — complex argument-principle winding diagnostic (2026-12-16)
+
+Toolkit version 0.10.0 adds \`argument_principle_study\` and the \`spherical-ti contour-count\` command.
+
+### Secular function and branch handling
+
+Let \(x_i=k_i^2\), \(D(E)\) be the raw two-root hard-wall determinant, and define
+
+\[
+G(E)=\frac{D(E)}{x_2-x_1}.
+\]
+
+Swapping the two unordered characteristic roots changes the signs of both numerator and denominator, so the quotient is invariant. The diagnostic rejects contours containing or touching bulk-root coalescence points and the \(E=\pm M\) points where one \(k_i^2\) vanishes and amplitude ratios require special treatment.
+
+### Numerical procedure
+
+- Computes the complex secular function along a counterclockwise rectangle in the complex-energy plane.
+- Estimates the winding number from wrapped phase increments between adjacent contour samples.
+- Repeats the calculation at increasing points-per-side resolutions.
+- Records the estimated integer at each resolution, distance from an integer, maximum phase step, minimum secular magnitude, bulk-root separation, and minimum \(|k_i^2|\).
+- Returns \`stable_argument_principle_winding_count\` only when the integer agrees across tested resolutions and the numerical phase/clearance checks pass.
+
+### Interpretation boundary
+
+The argument principle counts zeros minus poles for an analytic function, but this implementation approximates the contour phase with finitely many samples and does not rigorously bound phase variation between points. The reported count is a numerical diagnostic, not a certified zero count. The user must choose a rectangle that excludes branch coalescence and \(k_i=0\) singularities; the API explicitly rejects detected singular points inside or on the contour.
+

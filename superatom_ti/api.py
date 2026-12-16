@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.9.0"
+__version__ = "0.10.0"
 
 
 @dataclass(frozen=True)
@@ -327,6 +327,189 @@ def scan_sign_change_candidates(
             "roots, and roots missed by every grid may be absent. This is not "
             "a complete root count or a proof of absence."
         ),
+    }
+
+
+
+def argument_principle_study(
+    model: TIModel, j: float, parity: int, radius: float,
+    energy_min: float, energy_max: float, imaginary_height: float = 0.2,
+    contour_resolutions: Sequence[int] = (32, 64, 128, 256),
+) -> dict:
+    """Estimate an energy-root count from the winding of a complex secular function.
+
+    The function uses G(E)=D(E)/(k_2^2-k_1^2), where D is the raw hard-wall
+    determinant. Dividing by the root separation makes G invariant under
+    swapping the two bulk roots. A rectangular contour must exclude bulk-root
+    coalescence points and k_i=0 points. This is a sampled argument-principle
+    diagnostic, not a certified zero count.
+    """
+    j2, p = _sector(j, parity)
+    try:
+        r = float(radius)
+        elo, ehi = float(energy_min), float(energy_max)
+        height = float(imaginary_height)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("radius, energy bounds, and contour height must be finite numbers") from exc
+    if not math.isfinite(r) or r <= 0:
+        raise ValueError("radius must be finite and positive")
+    if not (math.isfinite(elo) and math.isfinite(ehi) and elo < ehi):
+        raise ValueError("energy bounds must be finite and satisfy energy_min < energy_max")
+    if not math.isfinite(height) or height <= 0:
+        raise ValueError("imaginary_height must be finite and positive")
+
+    try:
+        resolutions = tuple(contour_resolutions)
+    except TypeError as exc:
+        raise ValueError("contour_resolutions must be a strictly increasing sequence") from exc
+    if len(resolutions) < 2:
+        raise ValueError("at least two contour resolutions are required")
+    if any(
+        isinstance(value, bool) or not isinstance(value, int)
+        or value < 8 or value > 100_000 for value in resolutions
+    ):
+        raise ValueError("each contour resolution must be an integer from 8 to 100000")
+    if any(right <= left for left, right in zip(resolutions, resolutions[1:])):
+        raise ValueError("contour_resolutions must be strictly increasing")
+
+    # Bulk-root coalescence occurs where the quadratic discriminant vanishes.
+    # The amplitude ratios also have k_i denominators at E = +/- M.
+    branch_point_square = (
+        4.0 * model.A**2 * model.B * model.M - model.A**4
+    ) / (4.0 * model.B**2)
+    branch_root = np.sqrt(complex(branch_point_square))
+    singular_points = (
+        complex(branch_root), complex(-branch_root),
+        complex(model.M), complex(-model.M),
+    )
+    boundary_tolerance = 1e-12 * max(abs(elo), abs(ehi), height, 1.0)
+
+    def inside_contour(point: complex) -> bool:
+        return (
+            elo - boundary_tolerance <= point.real <= ehi + boundary_tolerance
+            and -height - boundary_tolerance <= point.imag <= height + boundary_tolerance
+        )
+
+    enclosed_singularities = [point for point in singular_points if inside_contour(point)]
+    if enclosed_singularities:
+        raise ValueError(
+            "contour contains or touches a bulk-root coalescence point or k_i=0 point; "
+            "choose an energy rectangle that excludes these singularities"
+        )
+
+    per_resolution = []
+    for points_per_side in resolutions:
+        bottom = np.linspace(elo, ehi, points_per_side, endpoint=False) - 1j * height
+        right = ehi + 1j * np.linspace(-height, height, points_per_side, endpoint=False)
+        top = np.linspace(ehi, elo, points_per_side, endpoint=False) + 1j * height
+        left = elo + 1j * np.linspace(height, -height, points_per_side, endpoint=False)
+        contour = np.concatenate((bottom, right, top, left))
+
+        secular_values = []
+        minimum_relative_root_separation = float("inf")
+        minimum_absolute_k_squared = float("inf")
+        for energy in contour:
+            determinant, _, k_squared = _exact.det_parts(
+                energy, j2, p, model.M, model.A, model.B, r
+            )
+            separation = abs(k_squared[1] - k_squared[0]) / (
+                abs(k_squared[0]) + abs(k_squared[1]) + 1e-300
+            )
+            minimum_relative_root_separation = min(
+                minimum_relative_root_separation, float(separation)
+            )
+            minimum_absolute_k_squared = min(
+                minimum_absolute_k_squared,
+                float(min(abs(k_squared[0]), abs(k_squared[1]))),
+            )
+            root_difference = k_squared[1] - k_squared[0]
+            if abs(root_difference) <= 1e-14 * max(
+                abs(k_squared[0]), abs(k_squared[1]), 1.0
+            ):
+                raise ValueError(
+                    "contour approaches the repeated bulk-root regime; "
+                    "move it farther from the coalescence points"
+                )
+            value = complex(determinant / root_difference)
+            if not (math.isfinite(value.real) and math.isfinite(value.imag)):
+                raise FloatingPointError("complex secular determinant is non-finite on the contour")
+            secular_values.append(value)
+
+        values = np.asarray(secular_values, dtype=complex)
+        magnitudes = np.abs(values)
+        maximum_magnitude = float(np.max(magnitudes))
+        minimum_magnitude = float(np.min(magnitudes))
+        if maximum_magnitude <= 0 or minimum_magnitude <= 1e-280 * maximum_magnitude:
+            raise FloatingPointError(
+                "secular determinant is zero or numerically too close to zero on the contour"
+            )
+
+        phases = np.angle(values)
+        phase_increments = np.angle(np.exp(1j * (np.roll(phases, -1) - phases)))
+        total_phase_change = float(np.sum(phase_increments))
+        winding_float = total_phase_change / (2.0 * math.pi)
+        winding_integer = int(round(winding_float))
+        integer_distance = abs(winding_float - winding_integer)
+        maximum_phase_step = float(np.max(np.abs(phase_increments)))
+
+        per_resolution.append({
+            "points_per_side": points_per_side,
+            "total_contour_points": int(len(contour)),
+            "winding_float": winding_float,
+            "winding_integer": winding_integer,
+            "distance_from_integer": integer_distance,
+            "maximum_absolute_phase_step_radians": maximum_phase_step,
+            "minimum_secular_magnitude": minimum_magnitude,
+            "maximum_secular_magnitude": maximum_magnitude,
+            "minimum_relative_bulk_root_separation": minimum_relative_root_separation,
+            "minimum_absolute_bulk_k_squared": minimum_absolute_k_squared,
+        })
+
+    winding_values = [row["winding_integer"] for row in per_resolution]
+    winding_stable = len(set(winding_values)) == 1
+    integer_accurate = all(row["distance_from_integer"] <= 1e-6 for row in per_resolution)
+    phase_resolved = per_resolution[-1]["maximum_absolute_phase_step_radians"] < math.pi / 2
+    contour_clear = all(
+        row["minimum_secular_magnitude"] / row["maximum_secular_magnitude"] > 1e-12
+        for row in per_resolution
+    )
+    status = (
+        "stable_argument_principle_winding_count"
+        if winding_stable and integer_accurate and phase_resolved and contour_clear
+        else "contour_resolution_or_clearance_requires_review"
+    )
+    return {
+        "tool": "spherical-ti-toolkit",
+        "tool_version": __version__,
+        "status": status,
+        "model": model.to_dict(),
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "radius": r,
+        "energy_rectangle": {
+            "real_min": elo, "real_max": ehi,
+            "imaginary_min": -height, "imaginary_max": height,
+            "orientation": "counterclockwise",
+        },
+        "secular_function": "G(E)=D(E)/(k_2^2-k_1^2), symmetric under exchange of the two bulk roots",
+        "excluded_singular_points": [
+            {"real": point.real, "imaginary": point.imag}
+            for point in singular_points
+        ],
+        "resolution_results": per_resolution,
+        "summary": {
+            "winding_counts": winding_values,
+            "winding_count_stable": winding_stable,
+            "estimated_zero_count": winding_values[-1] if winding_stable else None,
+            "integer_accuracy_passed": integer_accurate,
+            "finest_contour_phase_resolution_passed": phase_resolved,
+            "contour_clearance_passed": contour_clear,
+            "is_certified": False,
+        },
+        "warnings": [
+            "This is a discretized contour-phase estimate of the argument principle, not interval arithmetic or a certified root count.",
+            "The count is meaningful only if the secular function is analytic and has no poles inside the contour; bulk-root coalescence and k_i=0 singular points are screened for this model.",
+            "A stable integer across sampled contour resolutions does not provide a rigorous bound on unresolved phase variation between contour points.",
+        ],
     }
 
 

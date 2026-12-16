@@ -1,6 +1,7 @@
 """Spherical hard-wall topological-insulator toolkit."""
 from .api import (
     TIModel,
+    argument_principle_study,
     __version__,
     compare_sector_family,
     compare_spectra,
@@ -19,6 +20,7 @@ from .api import (
 
 __all__ = [
     "TIModel",
+    "argument_principle_study",
     "__version__",
     "compare_sector_family",
     "compare_spectra",

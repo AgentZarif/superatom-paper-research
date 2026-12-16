@@ -2,7 +2,7 @@ import math
 import unittest
 
 from superatom_ti import (
-    TIModel, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
+    TIModel, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
     scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates, validate_installation,
 )
@@ -414,6 +414,34 @@ class ToolkitTests(unittest.TestCase):
             scan_sign_change_candidates(
                 self.model, 0.5, 1, "radius", 1.0, 2.0,
                 radius=1.6, samples=101,
+            )
+
+    def test_argument_principle_count_matches_selected_q19_windows(self):
+        for j, parity, expected_count in (
+            (0.5, -1, 1), (0.5, 1, 1), (1.5, -1, 0), (1.5, 1, 0),
+        ):
+            result = argument_principle_study(
+                self.model, j, parity, 1.5968885466001494,
+                -0.8, 0.8, imaginary_height=0.2,
+                contour_resolutions=(32, 64, 128),
+            )
+            self.assertEqual(
+                result["status"], "stable_argument_principle_winding_count",
+                result,
+            )
+            self.assertEqual(result["summary"]["estimated_zero_count"], expected_count)
+            self.assertFalse(result["summary"]["is_certified"])
+
+    def test_argument_principle_rejects_contours_through_singularities(self):
+        with self.assertRaisesRegex(ValueError, "coalescence point"):
+            argument_principle_study(
+                self.model, 0.5, 1, 1.6, -3.0, 3.0,
+                imaginary_height=0.2, contour_resolutions=(32, 64),
+            )
+        with self.assertRaises(ValueError):
+            argument_principle_study(
+                self.model, 0.5, 1, 1.6, -0.8, 0.8,
+                contour_resolutions=(64, 32),
             )
 
     def test_three_route_energy_scan_agrees_for_benchmark_sectors(self):

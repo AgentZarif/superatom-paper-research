@@ -149,6 +149,25 @@ For an energy scan, set \`--scan-variable energy\`, specify the energy bounds wi
 
 This can automate discovery of sampled simple crossings. It can miss two crossings inside one grid cell, roots missed by the grid, or even-multiplicity roots that do not change sign. The reported count is only the number of sampled sign-changing candidates—not the total number of roots.
 
+### Estimate the energy-root count with a complex contour
+
+The toolkit also offers an argument-principle diagnostic based on the complex secular function
+
+\[
+G(E)=\frac{D(E)}{k_2^2-k_1^2},
+\]
+
+where \(D(E)\) is the raw two-root hard-wall determinant. This divided determinant is invariant under exchanging the two bulk roots. A counterclockwise contour winding estimates the number of zeros inside the complex-energy rectangle, provided the secular function is analytic there and the contour avoids its singular points.
+
+\`\`\`bash
+spherical-ti contour-count --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --radius 1.5968885466001494 \
+  --energy-min -0.8 --energy-max 0.8 --imaginary-height 0.2 \
+  --resolutions 32 64 128 256
+\`\`\`
+
+The output compares integer winding estimates across several contour resolutions and reports phase-step and singularity-clearance diagnostics. The command rejects rectangles containing a bulk-root coalescence point or \(k_i=0\) point. Its winding is still computed from finitely many contour samples: even a stable integer is a **numerical count, not a proof**.
+
 ### Compare exact and finite-difference spectra
 
 \`\`\`bash
@@ -239,6 +258,7 @@ python research_code/verify_signed_determinant_identity.py
 python research_code/verify_signed_determinant_regimes.py
 python research_code/verify_toolkit_signed_scan.py
 python research_code/verify_three_route_root_crosscheck.py
+python research_code/verify_argument_principle_count.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
