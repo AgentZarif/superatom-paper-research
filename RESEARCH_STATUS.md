@@ -675,3 +675,21 @@ The selected q=19 point is \(A=B=1\), \(M=4.75\), \(R=1.5968885466001494\), over
 
 The audit reports method counts separately and compares energies only where candidates are returned by all three routes. The all-empty selected-window result for j=3/2 is not an absence proof outside that window. Finite-difference values remain discretized estimates, not exact roots.
 
+
+
+### Checkpoint 035 — three-route benchmark and CI record
+
+The three-route benchmark passed in CI run **49730291759** (all four jobs successful).
+
+For \(A=B=1\), \(M=4.75\), \(q=19\), \(R=1.5968885466001494\), and \(E\in[-0.8,0.8]\):
+
+- \(j=1/2,P=-1\): adaptive determinant root \(E=-1.0142\times10^{-15}\), signed-scan root \(E=0\), and finite-difference energies \(-3.95964\times10^{-4}\), \(-1.00245\times10^{-4}\), and \(-2.52191\times10^{-5}\) for \(n=80,160,320\).
+- \(j=1/2,P=+1\): adaptive determinant root \(E=9.7220\times10^{-16}\), signed-scan root \(E=0\), and finite-difference energies \(+3.95964\times10^{-4}\), \(+1.00245\times10^{-4}\), and \(+2.52191\times10^{-5}\).
+- Both \(j=3/2\) parities returned zero candidates in the selected window from all three routes and all three FD grids. This is only a selected-window cross-check, not an absence theorem.
+
+The finest FD energy differs from the adaptive exact root by \(2.52191\times10^{-5}\) in both \(j=1/2\) parities. The FD sequence is consistent with second-order convergence toward the zero-energy crossing; it is not a rigorous error bound.
+
+CI run **49730291759** completed successfully. Each Python 3.10, 3.11, and 3.12 package suite passed **36/36** tests. Historical-source regression passed core **16/16** and upgrades **10/10**, with the confluent determinant and FD-operator equivalence checks successful.
+
+Aggregate machine-readable result: \`research_data/three_route_root_crosscheck_summary.json\`. Running \`research_code/verify_three_route_root_crosscheck.py\` writes the full detailed report.
+
