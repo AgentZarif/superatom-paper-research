@@ -50,8 +50,8 @@ class AuditTests(unittest.TestCase):
 
     def test_warns_on_nonconvergence(self):
         data = sample()
-        data["finite_difference_convergence"][1]["R_roots"] = [0.91, 1.81]
-        data["finite_difference_convergence"][1]["absolute_error_vs_exact"] = [0.09, 0.19]
+        data["finite_difference_convergence"][1]["R_roots"] = [0.89, 1.79]
+        data["finite_difference_convergence"][1]["absolute_error_vs_exact"] = [0.11, 0.21]
         result = MODULE.audit(data)
         self.assertTrue(result["valid"], result["errors"])
         self.assertTrue(any("not strictly decreasing" in x for x in result["warnings"]))
