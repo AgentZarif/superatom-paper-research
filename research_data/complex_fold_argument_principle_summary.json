@@ -1,0 +1,108 @@
+{
+  "status": "independently rerun bounded numerical argument-principle audit; not interval-certified",
+  "rectangle": {
+    "real_min": 0.001,
+    "real_max": 45,
+    "imag_min": 0.001,
+    "imag_max": 5
+  },
+  "arithmetic": {
+    "mpmath_decimal_precision": 80,
+    "subdivisions_per_edge": [
+      250,
+      500,
+      1000,
+      2000,
+      4000
+    ]
+  },
+  "sectors": [
+    {
+      "j": "1/2",
+      "newton_root_count": 14,
+      "winding_counts": [
+        14,
+        14,
+        14,
+        14,
+        14
+      ],
+      "minimum_boundary_abs_F": 0.0012152307818766779,
+      "maximum_phase_increment_at_4000": 0.01422537061744323,
+      "first_five_q_fold": [
+        13.75966977117611,
+        28.14120954233203,
+        45.65848077229044,
+        66.02390380495265,
+        89.030726702412
+      ]
+    },
+    {
+      "j": "3/2",
+      "newton_root_count": 13,
+      "winding_counts": [
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "minimum_boundary_abs_F": 0.00047131024931146396,
+      "maximum_phase_increment_at_4000": 0.7016963085827775,
+      "first_five_q_fold": [
+        35.4349352748916,
+        60.066428993919,
+        88.019047810193,
+        119.215761003629,
+        153.497462238507
+      ]
+    },
+    {
+      "j": "5/2",
+      "newton_root_count": 13,
+      "winding_counts": [
+        13,
+        13,
+        13,
+        13,
+        13
+      ],
+      "minimum_boundary_abs_F": 1.3331428707441985e-7,
+      "maximum_phase_increment_at_4000": 1.406283196271068,
+      "first_five_q_fold": [
+        66.18678943915184,
+        101.320246665081,
+        139.509944321444,
+        181.029377461175,
+        225.827033341947
+      ]
+    },
+    {
+      "j": "7/2",
+      "newton_root_count": 12,
+      "winding_counts": [
+        12,
+        12,
+        12,
+        12,
+        12
+      ],
+      "minimum_boundary_abs_F": 2.6934408309720793e-11,
+      "maximum_phase_increment_at_4000": 2.110584530007832,
+      "first_five_q_fold": [
+        105.8135593936753,
+        151.815192437636,
+        200.333955039817,
+        252.088139088306,
+        307.173279511752
+      ]
+    }
+  ],
+  "conclusion": "Winding integers stable over five resolutions; dense Newton enumeration agrees. Supports exhaustion of zeros only inside the specified rectangle.",
+  "caveats": [
+    "Sampled contour phase is numerical, not interval-certified.",
+    "The j=7/2 minimum boundary magnitude is small.",
+    "No zeros outside the rectangle are counted.",
+    "No global first-fold theorem for the entire first quadrant follows."
+  ]
+}

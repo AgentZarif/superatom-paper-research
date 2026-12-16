@@ -1,0 +1,157 @@
+{
+  "status": "interval-enclosed argument-principle count and Krawczyk root isolation for l=0,1,2; no interval count for l=3",
+  "fold_equation": "F_l(z)=j_(l+1)(z)-i*j_l(z)=0; q_fold=1+(Re(z)/Im(z))^2",
+  "tail_localization": {
+    "identity": "exp(-2y)=|B_l(z)/A_l(z)|",
+    "bounds": [
+      {
+        "l": 0,
+        "Q_upper": 13.75967,
+        "r0": 1,
+        "K": 0.3333333333333333,
+        "y_plus": 1.357601304754964,
+        "radius_bound": 5.035890239862468,
+        "quarter_disk_R": 5.1
+      },
+      {
+        "l": 1,
+        "Q_upper": 35.434936,
+        "r0": 3,
+        "K": 0.2727272727272727,
+        "y_plus": 1.848847204745537,
+        "radius_bound": 11.00567914371307,
+        "quarter_disk_R": 11.1
+      },
+      {
+        "l": 2,
+        "Q_upper": 66.18679,
+        "r0": 10,
+        "K": 0.4838709677419355,
+        "y_plus": 1.666430760880165,
+        "radius_bound": 13.55729146887403,
+        "quarter_disk_R": 14
+      },
+      {
+        "l": 3,
+        "Q_upper": 105.81356,
+        "r0": 18,
+        "K": 0.6451612903225806,
+        "y_plus": 1.628322221112435,
+        "radius_bound": 16.74985348876995,
+        "quarter_disk_R": 18
+      }
+    ]
+  },
+  "origin_exclusion": {
+    "relative_L_disk_bounds": {
+      "l0": 0.23346551023449588,
+      "l1": 0.2051798494352871,
+      "l2": 0.19307689839057432
+    },
+    "criterion": "L_l=K_l/z^(2l+3) remains in a disk centered at L_l(0) of radius < 1/4 |L_l(0)| in |z|<=sqrt(2)/10"
+  },
+  "interval_zero_counts": [
+    {
+      "j": "1/2",
+      "quarter_disk_R": 5.1,
+      "cells": {
+        "real": 22,
+        "outer_arc": 7,
+        "imag": 14
+      },
+      "winding": [
+        0.9999999999999999,
+        1
+      ],
+      "integer": 1,
+      "roots": [
+        {
+          "q_interval": [
+            "13.75966977117610543981045524112461457478",
+            "13.75966977117610550235890965552557338701"
+          ],
+          "box_halfwidth": 1e-18,
+          "krawczyk_inclusion": true
+        }
+      ]
+    },
+    {
+      "j": "3/2",
+      "quarter_disk_R": 11.1,
+      "cells": {
+        "real": 135,
+        "outer_arc": 10,
+        "imag": 112
+      },
+      "winding": [
+        1.9999999999999998,
+        2
+      ],
+      "integer": 2,
+      "roots": [
+        {
+          "q_interval": [
+            "35.43493527489159608024358414103498863581",
+            "35.43493527489159626654104161336162479438"
+          ],
+          "box_halfwidth": 1e-18,
+          "krawczyk_inclusion": true
+        },
+        {
+          "q_interval": [
+            "60.06642899391878356588028152813439457556",
+            "60.06642899391878381109086652683625161453"
+          ],
+          "box_halfwidth": 1e-18,
+          "krawczyk_inclusion": true
+        }
+      ]
+    },
+    {
+      "j": "5/2",
+      "quarter_disk_R": 14,
+      "cells": {
+        "real": 3070,
+        "outer_arc": 11,
+        "imag": 3014
+      },
+      "winding": [
+        2.9999999999999996,
+        3
+      ],
+      "integer": 3,
+      "roots": [
+        {
+          "q_interval": [
+            "66.18678943915194889263777376842344222492",
+            "66.18678943915194926582030009483925961072"
+          ],
+          "box_halfwidth": 1e-18,
+          "krawczyk_inclusion": true
+        },
+        {
+          "q_interval": [
+            "101.3202466650824486068331044682835217039",
+            "101.3202466650824490613717853842280113520"
+          ],
+          "box_halfwidth": 1e-18,
+          "krawczyk_inclusion": true
+        },
+        {
+          "q_interval": [
+            "139.5099443214448691466383767835445669575",
+            "139.5099443214448696915382170419863040535"
+          ],
+          "box_halfwidth": 1e-18,
+          "krawczyk_inclusion": true
+        }
+      ]
+    }
+  ],
+  "conclusion": "Global first-fold minimality established for j=1/2,3/2,5/2 within the ideal continuum spherical hard-wall model. l=3 tail localized but its interval count remains open.",
+  "caveats": [
+    "The result does not establish a physical prediction or robustness to boundary-condition changes or lattice regularization.",
+    "Gioia et al. (2019) already derive arbitrary-j spherical hard-wall quantization; the contribution is the parameter-resolved first-fold classification, not a new spectrum.",
+    "Higher sectors j>=7/2 remain unproved."
+  ]
+}

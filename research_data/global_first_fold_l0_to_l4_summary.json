@@ -1,0 +1,132 @@
+{
+  "status": "independent clean-room interval-enclosed global first-fold verification",
+  "model_scope": "H=(M-B k^2) tau_z + A tau_x(sigma.k), spherical hard-wall boundary, A,B,M>0",
+  "fold_equation": "F_l(z)=j_(l+1)(z)-i*j_l(z)=0, z=x+i y, x>0,y>0",
+  "fold_parameter": "q_fold=1+(x/y)^2; q=4BM/A^2",
+  "method": {
+    "interval_precision_digits": 60,
+    "point_root_precision_digits": 80,
+    "contour_acceptance_factor": 0.95,
+    "inner_radius": 0.5,
+    "outer_radii": {
+      "j=1/2": 5.1,
+      "j=3/2": 11.1,
+      "j=5/2": 14,
+      "j=7/2": 18,
+      "j=9/2": 30
+    },
+    "origin_exclusion": "regularized spherical-Bessel series bounds |j_(l+1)/j_l|<1 for |z|<=sqrt(2)/2",
+    "inner_arc_phase_bound": "explicit total variation bound, all sectors < pi",
+    "outer_contour": "interval bounds for K and K'; each accepted segment image lies in a zero-free disk",
+    "root_isolation": "Krawczyk inclusion in real/imaginary boxes of half-width 1e-18",
+    "tail_localization": "Laurent polynomial bounds |B_l/A_l|>=K/r and rational y upper bounds"
+  },
+  "sectors": [
+    {
+      "j": "1/2",
+      "l": 0,
+      "count": 1,
+      "cells": 26,
+      "first_q_interval": [
+        "13.75966977117610543981045524112461457478386781297769671805669641468562",
+        "13.7596697711761055023589096555255733870087205691095081879599730998795"
+      ],
+      "origin_ratio_bound": 0.2713701375790538,
+      "inner_arc_phase_bound": 0.9440015687813923,
+      "tail": {
+        "Q": 13.75967,
+        "r0": 1,
+        "K": "1/3",
+        "y_upper": "1.357602",
+        "radius_bound": 5.035892818806434
+      }
+    },
+    {
+      "j": "3/2",
+      "l": 1,
+      "count": 2,
+      "cells": 65,
+      "first_q_interval": [
+        "35.43493527489159608024358414103498863581349227116638653734373670511283",
+        "35.43493527489159626654104161336162479437862962880542699786592083721305"
+      ],
+      "origin_ratio_bound": 0.15448395633769463,
+      "inner_arc_phase_bound": 0.7599089478939274,
+      "tail": {
+        "Q": 35.434936,
+        "r0": 3,
+        "K": "3/11",
+        "y_upper": "1.848848",
+        "radius_bound": 11.005683877644264
+      }
+    },
+    {
+      "j": "5/2",
+      "l": 2,
+      "count": 3,
+      "cells": 189,
+      "first_q_interval": [
+        "66.18678943915194889263777376842344222492117071310080544788317429501017",
+        "66.18678943915194926582030009483925961071974310144366321762891380240826"
+      ],
+      "origin_ratio_bound": 0.10777939569759486,
+      "inner_arc_phase_bound": 0.6836840256696564,
+      "tail": {
+        "Q": 66.18679,
+        "r0": 10,
+        "K": "15/31",
+        "y_upper": "1.666432",
+        "radius_bound": 13.55730154976618
+      }
+    },
+    {
+      "j": "7/2",
+      "l": 3,
+      "count": 4,
+      "cells": 1375,
+      "first_q_interval": [
+        "105.8135593936753539185517366773666478479398339513612699088889851051942",
+        "105.8135593936753545419662113784287160798209444098802138414148731293573"
+      ],
+      "origin_ratio_bound": 0.0827029991389911,
+      "inner_arc_phase_bound": 0.6420092361578768,
+      "tail": {
+        "Q": 105.81356,
+        "r0": 18,
+        "K": "20/31",
+        "y_upper": "1.628323",
+        "radius_bound": 16.74986150085284
+      }
+    },
+    {
+      "j": "9/2",
+      "l": 4,
+      "count": 7,
+      "cells": 18001,
+      "first_q_interval": [
+        "154.1876891873994009954810320876116799498931480908782132828768881317793",
+        "154.1876891873994019326101027808388242645259034896771125886740925093349"
+      ],
+      "origin_ratio_bound": 0.06707242615343617,
+      "inner_arc_phase_bound": 0.6157393244498068,
+      "tail": {
+        "Q": 154.18769,
+        "r0": 30,
+        "K": "25/31",
+        "y_upper": "1.603054",
+        "radius_bound": 19.905495973536176
+      }
+    }
+  ],
+  "conclusion": "The interval winding count equals the number of Krawczyk-isolated first-quadrant roots in each certified quarter-disk. Tail localization excludes any fold with q_fold at or below the candidate threshold outside the disk. The first fold is therefore globally minimal for j=1/2,3/2,5/2,7/2,9/2 within this ideal continuum hard-wall model.",
+  "limitations": [
+    "No proof for j>=11/2; the next l=5 attempt exceeded the execution limit.",
+    "The stricter 80-digit / 0.90 contour stability experiment also exceeded the execution limit and is not counted as a pass.",
+    "No new arbitrary-j quantization equation or new TI spectrum is claimed; that spectrum is prior art.",
+    "No material-specific prediction or robustness to non-hard-wall / lattice regularization is established."
+  ],
+  "reproducibility": {
+    "code_gzip": "research_code/verify_global_first_fold_l0_to_l4.py.gz",
+    "result_gzip": "research_data/global_first_fold_l0_to_l4.json.gz"
+  }
+}

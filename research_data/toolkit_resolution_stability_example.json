@@ -1,0 +1,248 @@
+{
+  "status": "PASS",
+  "date": "2026-12-15",
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q_4BM_over_A2": 19
+  },
+  "radius_study": {
+    "tool": "spherical-ti-toolkit",
+    "tool_version": "0.7.0",
+    "status": "stable_under_refinement",
+    "model": {
+      "A": 1,
+      "B": 1,
+      "M": 4.75,
+      "q_4BM_over_A2": 19
+    },
+    "sector": {
+      "j": 0.5,
+      "parity": 1
+    },
+    "scan": {
+      "scan_variable": "radius",
+      "lower": 1.45,
+      "upper": 2.1,
+      "radius": null,
+      "base_samples": 401,
+      "sample_budgets": [
+        401,
+        1601,
+        3201
+      ],
+      "residual_tolerance": 1e-7,
+      "position_tolerance": 0.00001,
+      "strategy": "adaptive"
+    },
+    "resolution_runs": [
+      {
+        "sample_budget": 401,
+        "effective_samples": 401,
+        "candidate_count": 2,
+        "total_function_evaluations": 474,
+        "candidates": [
+          {
+            "value": 1.5968885458651614,
+            "residual": 2.0518852528344036e-9,
+            "bracket": [
+              1.596076037962157,
+              1.5977010379621572
+            ]
+          },
+          {
+            "value": 1.9496794404346365,
+            "residual": 3.687134519647822e-9,
+            "bracket": [
+              1.9472500000000001,
+              1.9505
+            ]
+          }
+        ]
+      },
+      {
+        "sample_budget": 1601,
+        "effective_samples": 1601,
+        "candidate_count": 2,
+        "total_function_evaluations": 1668,
+        "candidates": [
+          {
+            "value": 1.596888545871183,
+            "residual": 2.0350740502960927e-9,
+            "bracket": [
+              1.5967869901955023,
+              1.596990115195502
+            ]
+          },
+          {
+            "value": 1.9496794416341487,
+            "residual": 6.125595961195111e-9,
+            "bracket": [
+              1.94928125,
+              1.9500937500000002
+            ]
+          }
+        ]
+      },
+      {
+        "sample_budget": 3201,
+        "effective_samples": 3201,
+        "candidate_count": 2,
+        "total_function_evaluations": 3247,
+        "candidates": [
+          {
+            "value": 1.5968885469341243,
+            "residual": 9.323672002080881e-10,
+            "bracket": [
+              1.59665625,
+              1.5970625
+            ]
+          },
+          {
+            "value": 1.9496794393615484,
+            "residual": 1.5056787593772814e-9,
+            "bracket": [
+              1.949484375,
+              1.949890625
+            ]
+          }
+        ]
+      }
+    ],
+    "adjacent_comparisons": [
+      {
+        "from_sample_budget": 401,
+        "to_sample_budget": 1601,
+        "candidate_counts_equal": true,
+        "candidate_position_shifts": [
+          6.021627640961924e-12,
+          1.199512267291425e-9
+        ],
+        "max_abs_candidate_shift": 1.199512267291425e-9,
+        "within_position_tolerance": true
+      },
+      {
+        "from_sample_budget": 1601,
+        "to_sample_budget": 3201,
+        "candidate_counts_equal": true,
+        "candidate_position_shifts": [
+          1.0629412905416302e-9,
+          2.2726003301443143e-9
+        ],
+        "max_abs_candidate_shift": 2.2726003301443143e-9,
+        "within_position_tolerance": true
+      }
+    ],
+    "summary": {
+      "candidate_counts": [
+        2,
+        2,
+        2
+      ],
+      "candidate_count_stable": true,
+      "max_abs_candidate_shift": 2.2726003301443143e-9,
+      "candidate_positions_within_tolerance": true,
+      "is_certified": false
+    },
+    "warnings": [
+      "Stable means only that candidate counts and ordered positions persisted across the tested finite scout-grid budgets.",
+      "Roots can be missed by every tested grid, and close roots can be merged; this is not a root-count proof.",
+      "No candidates at any tested resolution is not proof that no root exists.",
+      "Candidate pairing uses ascending scan coordinate when counts agree; this is a diagnostic convention."
+    ]
+  },
+  "energy_study": {
+    "tool": "spherical-ti-toolkit",
+    "tool_version": "0.7.0",
+    "status": "stable_under_refinement",
+    "model": {
+      "A": 1,
+      "B": 1,
+      "M": 4.75,
+      "q_4BM_over_A2": 19
+    },
+    "sector": {
+      "j": 0.5,
+      "parity": 1
+    },
+    "scan": {
+      "scan_variable": "energy",
+      "lower": -0.1,
+      "upper": 0.1,
+      "radius": 1.5968885466001494,
+      "base_samples": 401,
+      "sample_budgets": [
+        401,
+        1601
+      ],
+      "residual_tolerance": 1e-7,
+      "position_tolerance": 0.00001,
+      "strategy": "adaptive"
+    },
+    "resolution_runs": [
+      {
+        "sample_budget": 401,
+        "effective_samples": 401,
+        "candidate_count": 1,
+        "total_function_evaluations": 490,
+        "candidates": [
+          {
+            "value": 8.08905673271515e-16,
+            "residual": 1.0009547911689252e-15,
+            "bracket": [
+              -0.0002499999999987061,
+              0.0002500000000012943
+            ]
+          }
+        ]
+      },
+      {
+        "sample_budget": 1601,
+        "effective_samples": 1601,
+        "candidate_count": 1,
+        "total_function_evaluations": 1683,
+        "candidates": [
+          {
+            "value": -3.380466403542962e-17,
+            "residual": 0,
+            "bracket": [
+              -0.00006250000000196104,
+              0.00006249999999803907
+            ]
+          }
+        ]
+      }
+    ],
+    "adjacent_comparisons": [
+      {
+        "from_sample_budget": 401,
+        "to_sample_budget": 1601,
+        "candidate_counts_equal": true,
+        "candidate_position_shifts": [
+          8.427103373069446e-16
+        ],
+        "max_abs_candidate_shift": 8.427103373069446e-16,
+        "within_position_tolerance": true
+      }
+    ],
+    "summary": {
+      "candidate_counts": [
+        1,
+        1
+      ],
+      "candidate_count_stable": true,
+      "max_abs_candidate_shift": 8.427103373069446e-16,
+      "candidate_positions_within_tolerance": true,
+      "is_certified": false
+    },
+    "warnings": [
+      "Stable means only that candidate counts and ordered positions persisted across the tested finite scout-grid budgets.",
+      "Roots can be missed by every tested grid, and close roots can be merged; this is not a root-count proof.",
+      "No candidates at any tested resolution is not proof that no root exists.",
+      "Candidate pairing uses ascending scan coordinate when counts agree; this is a diagnostic convention."
+    ]
+  },
+  "scope": "The benchmark checks persistence of selected q=19 determinant candidates across the listed finite scout-grid budgets. It does not certify root counts or exclude roots missed at every budget.",
+  "reproduction": "python research_code/verify_toolkit_resolution_stability.py"
+}

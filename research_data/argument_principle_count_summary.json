@@ -1,0 +1,119 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "toolkit_version": "0.12.0",
+  "ci": {
+    "run_id": 49748546724,
+    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49748546724",
+    "conclusion": "success",
+    "package_tests_per_python_version": "41/41",
+    "python_versions": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "historical_core_tests": "16/16",
+    "historical_upgrade_tests": "10/10"
+  },
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q": 19
+  },
+  "radius": 1.5968885466001494,
+  "energy_rectangle": {
+    "real_min": -0.8,
+    "real_max": 0.8,
+    "imaginary_min": -0.2,
+    "imaginary_max": 0.2
+  },
+  "points_per_side_resolutions": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "sectors": [
+    {
+      "sector": {
+        "j": 0.5,
+        "parity": -1
+      },
+      "winding_counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "estimated_zero_count": 1,
+      "finest_maximum_phase_step_radians": 0.03126901644462964,
+      "contour_secular_magnitude_clearance_ratio": 0.23830823204782833
+    },
+    {
+      "sector": {
+        "j": 0.5,
+        "parity": 1
+      },
+      "winding_counts": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "estimated_zero_count": 1,
+      "finest_maximum_phase_step_radians": 0.031324392796098444,
+      "contour_secular_magnitude_clearance_ratio": 0.21438793238602014
+    },
+    {
+      "sector": {
+        "j": 1.5,
+        "parity": -1
+      },
+      "winding_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "estimated_zero_count": 0,
+      "finest_maximum_phase_step_radians": 0.00043081986966197024,
+      "contour_secular_magnitude_clearance_ratio": 0.7346086214119504
+    },
+    {
+      "sector": {
+        "j": 1.5,
+        "parity": 1
+      },
+      "winding_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "estimated_zero_count": 0,
+      "finest_maximum_phase_step_radians": 0.0007123513937552735,
+      "contour_secular_magnitude_clearance_ratio": 0.5234993173000009
+    }
+  ],
+  "screened_singular_points": {
+    "bulk_root_coalescence": [
+      "-sqrt(4.5)",
+      "sqrt(4.5)"
+    ],
+    "zero_bulk_root": [
+      "-4.75",
+      "4.75"
+    ]
+  },
+  "interpretation": {
+    "method": "Winding of the branch-regularized secular function Ghat(E)=D(E)/[(k_1^2-k_0^2)(k_0*k_1)^ell_a] along a counterclockwise complex-energy rectangle.",
+    "stability": "All four sectors retained the same integer winding at 32, 64, 128, and 256 points per side.",
+    "limitations": "The contour phase remains discretely sampled; no rigorous phase-variation bound is supplied. These are numerical, not certified, zero counts.",
+    "branch_handling": "The Bessel-order product factor removes individual square-root sign changes; the divided difference regularizes coalescing bulk roots."
+  },
+  "reproduction": "python research_code/verify_argument_principle_count.py",
+  "full_detail_output_generated_by_script": "research_data/argument_principle_count_example.json",
+  "secular_function": "Ghat(E)=D(E)/[(k_1^2-k_0^2)(k_0*k_1)^ell_a]",
+  "secular_function_branch_handling": "Divided-difference limit at repeated bulk roots; Bessel-order product factor removes individual principal-square-root sign changes."
+}
