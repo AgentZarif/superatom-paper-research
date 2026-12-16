@@ -721,3 +721,24 @@ Swapping the two unordered characteristic roots changes the signs of both numera
 
 The argument principle counts zeros minus poles for an analytic function, but this implementation approximates the contour phase with finitely many samples and does not rigorously bound phase variation between points. The reported count is a numerical diagnostic, not a certified zero count. The user must choose a rectangle that excludes branch coalescence and \(k_i=0\) singularities; the API explicitly rejects detected singular points inside or on the contour.
 
+
+
+### Checkpoint 036 — argument-principle benchmark and CI record
+
+The q=19 contour-winding benchmark passed in CI run **49731329168** (all four jobs successful).
+
+For \(A=B=1\), \(M=4.75\), \(R=1.5968885466001494\), with rectangle \(\operatorname{Re}E\in[-0.8,0.8]\), \(\operatorname{Im}E\in[-0.2,0.2]\), and points-per-side resolutions \(32,64,128,256\):
+
+- \(j=1/2,P=-1\): winding sequence **[1,1,1,1]**, estimated zero count 1; finest maximum phase step \(0.0313243\) rad; contour secular-magnitude clearance ratio \(0.241743\).
+- \(j=1/2,P=+1\): winding sequence **[1,1,1,1]**, estimated zero count 1; finest maximum phase step \(0.0313244\) rad; clearance ratio \(0.214388\).
+- \(j=3/2,P=-1\): winding sequence **[0,0,0,0]**, estimated zero count 0; finest maximum phase step \(4.87839\times10^{-4}\) rad; clearance ratio \(0.733900\).
+- \(j=3/2,P=+1\): winding sequence **[0,0,0,0]**, estimated zero count 0; finest maximum phase step \(8.26389\times10^{-4}\) rad; clearance ratio \(0.522490\).
+
+The integers agree with the adaptive residual-minimum scan, signed crossing scan, and finite-difference results in the same selected energy window. The contour avoids the q=19 bulk-root coalescence points \(E=\pm\sqrt{4.5}\) and \(k_i=0\) points \(E=\pm4.75\).
+
+All package jobs passed **38/38** tests on Python 3.10, 3.11, and 3.12. The historical-source job passed core **16/16**, upgrades **10/10**, the confluent-limit audit, and the finite-difference operator-equivalence check. CI run **49731329168** completed successfully with all four jobs green.
+
+These winding sequences are stable under the four tested discretizations, but the contour phase is still sampled at finitely many points. There is no rigorous bound on phase variation between samples; the resulting counts are not certified.
+
+Aggregate machine-readable summary: \`research_data/argument_principle_count_summary.json\`. Running \`research_code/verify_argument_principle_count.py\` writes the full per-resolution report.
+
