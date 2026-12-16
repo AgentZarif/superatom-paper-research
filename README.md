@@ -53,6 +53,10 @@ python research_code/verify_zero_mode_crossings.py
 
 The quick workflow reuses shipped scan data where possible. Numerical results depend on the supplied data and software environment.
 
+## Reusable audit tool
+
+A standard-library CLI is provided at [`tools/superatom_audit.py`](tools/superatom_audit.py) to check arithmetic consistency, determinant residuals, and reported finite-difference convergence in the archived zero-mode audit. It is an audit/reporting aid, not a solver or independent scientific validation. See [`tools/README.md`](tools/README.md) for usage and [`tests/test_superatom_audit.py`](tests/test_superatom_audit.py) for its unit tests.
+
 ## Citation and reuse
 
 This is a research archive, not a released software package. The ownership and licensing status of all original source materials has not been independently established. Do not assume that the source archive, third-party assets, manuscript, figures, or datasets are covered by a repository-level software licence. Obtain permission before redistributing material whose rights are unclear.
