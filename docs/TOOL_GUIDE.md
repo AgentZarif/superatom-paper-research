@@ -236,6 +236,7 @@ python research_code/verify_toolkit_adaptive_scan.py
 python research_code/verify_toolkit_resolution_stability.py
 python research_code/verify_toolkit_sign_change_brackets.py
 python research_code/verify_signed_determinant_identity.py
+python research_code/verify_signed_determinant_regimes.py
 python research_code/verify_toolkit_signed_scan.py
 \`\`\`
 

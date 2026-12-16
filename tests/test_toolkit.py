@@ -316,6 +316,36 @@ class ToolkitTests(unittest.TestCase):
                         cases += 1
         self.assertEqual(cases, 150)
 
+    def test_signed_determinant_identity_across_multiple_q_regimes(self):
+        q_values = (1.001, 1.1, 2.0, 4.0, 19.0, 50.0)
+        radii = (0.8, 1.7, 3.0)
+        cases = 0
+        for q in q_values:
+            model = TIModel(A=1.0, B=1.0, M=q / 4.0)
+            energies = (0.0, 0.25 * math.sqrt(q - 1.0), -0.25 * math.sqrt(q - 1.0))
+            for j in (0.5, 1.5, 3.5):
+                for parity in (-1, 1):
+                    for energy in energies:
+                        for radius in radii:
+                            signed = signed_determinant_residual(
+                                model, energy, j, parity, radius
+                            )
+                            residual = determinant_residual(
+                                model, energy, j, parity, radius
+                            )
+                            self.assertAlmostEqual(
+                                abs(signed), residual,
+                                delta=max(1e-12, 1e-9 * residual),
+                                msg=(q, j, parity, energy, radius),
+                            )
+                            cases += 1
+        self.assertEqual(cases, 324)
+
+    def test_signed_determinant_rejects_near_confluent_pair(self):
+        near_critical = TIModel(A=1.0, B=1.0, M=(1.0 + 1e-12) / 4.0)
+        with self.assertRaisesRegex(ValueError, "near-confluent"):
+            signed_determinant_residual(near_critical, 0.0, 0.5, 1, 1.5)
+
     def test_sign_change_bracket_refines_known_radius_root(self):
         result = validate_sign_change_bracket(
             self.model, 0.5, 1, "radius", 1.596, 1.598,

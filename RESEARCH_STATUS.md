@@ -630,3 +630,19 @@ CI run **49583194921** completed with all four jobs successful. Each Python 3.10
 The reported two radius candidates and one energy candidate are sampled sign-changing/exact-grid candidates. They are not a certified total root count; a finite grid can miss multiple crossings inside one cell and even-multiplicity roots.
 
 Full machine-readable output: \`research_data/toolkit_signed_scan_example.json\`.
+
+
+## Checkpoint 034 — signed-determinant multi-q validation (2026-12-16)
+
+Extended the signed/absolute residual identity test beyond the q=19 benchmark.
+
+The new deterministic validation covers:
+- \(q\in\{1.001,1.1,2,4,19,50\}\) with \(A=B=1\), \(M=q/4\);
+- \(j\in\{1/2,3/2,7/2\}\), both parities;
+- three energies \(E=0,\pm0.25\sqrt{q-1}\), which stay strictly inside the complex-conjugate \(k^2\)-root regime for these normalized parameters;
+- radii \(R\in\{0.8,1.7,3.0\}\).
+
+This yields 324 magnitude-identity comparisons. An explicit near-critical case \(q=1+10^{-12}\) also verifies that the signed routine rejects the relative-root-separation region where the existing solver switches to its confluent formula.
+
+The expanded validation checks the mathematical branch condition and numerical boundary of the signed formula; it does not extend support through \(q=1\), real-root branches, or the coincident zero-wave-number corner. It is not a root-completeness proof.
+

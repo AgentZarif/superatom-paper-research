@@ -50,6 +50,12 @@ spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
   --grids 80 160 320 --exact-samples 401
 \`\`\`
 
+Validate the signed determinant identity at several (q>1) values and check near-confluent rejection:
+
+```bash
+python research_code/verify_signed_determinant_regimes.py
+```
+
 Validate the signed determinant identity over a sector/energy/radius test grid:
 
 ```bash

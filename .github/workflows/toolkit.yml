@@ -44,6 +44,8 @@ jobs:
         run: python research_code/verify_toolkit_sign_change_brackets.py
       - name: Run signed determinant conjugacy benchmark
         run: python research_code/verify_signed_determinant_identity.py
+      - name: Run signed determinant multi-q benchmark
+        run: python research_code/verify_signed_determinant_regimes.py
       - name: Run signed-grid scan benchmark
         run: python research_code/verify_toolkit_signed_scan.py
       - name: Smoke-test multi-sector zero-mode CLI
