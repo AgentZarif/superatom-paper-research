@@ -742,3 +742,17 @@ These winding sequences are stable under the four tested discretizations, but th
 
 Aggregate machine-readable summary: \`research_data/argument_principle_count_summary.json\`. Running \`research_code/verify_argument_principle_count.py\` writes the full per-resolution report.
 
+
+
+## Checkpoint 037 — multi-radius argument-principle concordance (2026-12-16)
+
+Added a sweep that checks the complex-contour winding against three independent real-axis or discretized routes:
+- argument-principle winding of \(G(E)=D(E)/(k_2^2-k_1^2)\);
+- adaptive minima of the non-negative exact residual;
+- signed determinant crossing scan;
+- independent radial finite-difference levels at \(n=80,160,320\).
+
+The sweep uses \(q=19\), four radii \(R\in\{1.5,1.5968885466001494,1.8,2.0\}\), four sectors \((j,P)\in\{(1/2,\pm1),(3/2,\pm1)\}\), and the energy window \([-0.9,0.9]\). The contour is \([-0.9,0.9]\times i[-0.2,0.2]\), resolved at 32, 64, 128, and 256 points per side.
+
+The script requires the winding integer, adaptive candidate count, signed crossing count, and all three FD level counts to agree for every selected radius/sector. It matches energy positions only when these counts agree, and applies an absolute \(10^{-3}\) comparison threshold to the finest FD grid. Empty-window sectors remain bounded to the stated energy window; they are not absence proofs.
+

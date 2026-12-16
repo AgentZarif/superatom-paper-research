@@ -72,6 +72,12 @@ spherical-ti contour-count --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
 
 This is a sampled contour-winding diagnostic, not a certified count.
 
+Cross-check the contour count against three real-axis / discretized methods over several sphere radii:
+
+```bash
+python research_code/verify_argument_principle_sweep.py
+```
+
 Cross-check exact residual minima, signed crossings, and the independent finite-difference solver:
 
 ```bash
