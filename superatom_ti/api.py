@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.10.0"
+__version__ = "0.11.0"
 
 
 @dataclass(frozen=True)
@@ -340,9 +340,10 @@ def argument_principle_study(
 
     The function uses G(E)=D(E)/(k_2^2-k_1^2), where D is the raw hard-wall
     determinant. Dividing by the root separation makes G invariant under
-    swapping the two bulk roots. A rectangular contour must exclude bulk-root
-    coalescence points and k_i=0 points. This is a sampled argument-principle
-    diagnostic, not a certified zero count.
+    swapping the two bulk roots. The confluent divided-difference formula
+    analytically continues G through bulk-root coalescence when the common
+    k is nonzero. A rectangular contour must still exclude k_i=0 points.
+    This is a sampled argument-principle diagnostic, not a certified zero count.
     """
     j2, p = _sector(j, parity)
     try:
@@ -372,16 +373,14 @@ def argument_principle_study(
     if any(right <= left for left, right in zip(resolutions, resolutions[1:])):
         raise ValueError("contour_resolutions must be strictly increasing")
 
-    # Bulk-root coalescence occurs where the quadratic discriminant vanishes.
-    # The amplitude ratios also have k_i denominators at E = +/- M.
+    # Bulk-root coalescence is regularized by the analytic divided difference.
+    # The remaining k_i=0 points at E=+/-M are outside the supported contour.
     branch_point_square = (
         4.0 * model.A**2 * model.B * model.M - model.A**4
     ) / (4.0 * model.B**2)
     branch_root = np.sqrt(complex(branch_point_square))
-    singular_points = (
-        complex(branch_root), complex(-branch_root),
-        complex(model.M), complex(-model.M),
-    )
+    coalescence_points = (complex(branch_root), complex(-branch_root))
+    singular_points = (complex(model.M), complex(-model.M))
     boundary_tolerance = 1e-12 * max(abs(elo), abs(ehi), height, 1.0)
 
     def inside_contour(point: complex) -> bool:
@@ -393,8 +392,8 @@ def argument_principle_study(
     enclosed_singularities = [point for point in singular_points if inside_contour(point)]
     if enclosed_singularities:
         raise ValueError(
-            "contour contains or touches a bulk-root coalescence point or k_i=0 point; "
-            "choose an energy rectangle that excludes these singularities"
+            "contour contains or touches a k_i=0 point; "
+            "choose an energy rectangle that excludes these band-edge singularities"
         )
 
     per_resolution = []
@@ -423,14 +422,15 @@ def argument_principle_study(
                 float(min(abs(k_squared[0]), abs(k_squared[1]))),
             )
             root_difference = k_squared[1] - k_squared[0]
-            if abs(root_difference) <= 1e-14 * max(
-                abs(k_squared[0]), abs(k_squared[1]), 1.0
-            ):
-                raise ValueError(
-                    "contour approaches the repeated bulk-root regime; "
-                    "move it farther from the coalescence points"
+            if separation <= 1e-5:
+                # The divided difference is analytic at coalescence. Use its
+                # derivative limit to avoid cancellation in D/(x_2-x_1).
+                value = _exact._confluent_divided_difference(
+                    energy, j2, p, model.M, model.A, model.B, r,
+                    0.5 * (k_squared[0] + k_squared[1]),
                 )
-            value = complex(determinant / root_difference)
+            else:
+                value = complex(determinant / root_difference)
             if not (math.isfinite(value.real) and math.isfinite(value.imag)):
                 raise FloatingPointError("complex secular determinant is non-finite on the contour")
             secular_values.append(value)
@@ -495,6 +495,10 @@ def argument_principle_study(
             {"real": point.real, "imaginary": point.imag}
             for point in singular_points
         ],
+        "regularized_bulk_root_coalescence_points": [
+            {"real": point.real, "imaginary": point.imag}
+            for point in coalescence_points
+        ],
         "resolution_results": per_resolution,
         "summary": {
             "winding_counts": winding_values,
@@ -507,7 +511,7 @@ def argument_principle_study(
         },
         "warnings": [
             "This is a discretized contour-phase estimate of the argument principle, not interval arithmetic or a certified root count.",
-            "The count is meaningful only if the secular function is analytic and has no poles inside the contour; bulk-root coalescence and k_i=0 singular points are screened for this model.",
+            "The divided-difference continuation regularizes bulk-root coalescence points when k is nonzero; k_i=0 band-edge singular points are excluded from the contour.",
             "A stable integer across sampled contour resolutions does not provide a rigorous bound on unresolved phase variation between contour points.",
         ],
     }

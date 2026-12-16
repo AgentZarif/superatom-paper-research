@@ -432,10 +432,10 @@ class ToolkitTests(unittest.TestCase):
             self.assertEqual(result["summary"]["estimated_zero_count"], expected_count)
             self.assertFalse(result["summary"]["is_certified"])
 
-    def test_argument_principle_rejects_contours_through_singularities(self):
-        with self.assertRaisesRegex(ValueError, "coalescence point"):
+    def test_argument_principle_rejects_k_zero_band_edge_points(self):
+        with self.assertRaisesRegex(ValueError, "k_i=0"):
             argument_principle_study(
-                self.model, 0.5, 1, 1.6, -3.0, 3.0,
+                self.model, 0.5, 1, 1.6, -5.0, 5.0,
                 imaginary_height=0.2, contour_resolutions=(32, 64),
             )
         with self.assertRaises(ValueError):
@@ -443,6 +443,39 @@ class ToolkitTests(unittest.TestCase):
                 self.model, 0.5, 1, 1.6, -0.8, 0.8,
                 contour_resolutions=(64, 32),
             )
+
+    def test_argument_principle_regularizes_q1_bulk_root_coalescence(self):
+        critical = TIModel(A=1.0, B=1.0, M=0.25)
+        result = argument_principle_study(
+            critical, 0.5, 1, 1.5, -0.1, 0.1,
+            imaginary_height=0.05, contour_resolutions=(32, 64, 128),
+        )
+        self.assertEqual(
+            result["status"], "stable_argument_principle_winding_count", result
+        )
+        self.assertEqual(result["summary"]["estimated_zero_count"], 0)
+        self.assertEqual(
+            result["regularized_bulk_root_coalescence_points"],
+            [{"real": 0.0, "imaginary": 0.0}, {"real": -0.0, "imaginary": -0.0}],
+        )
+        self.assertFalse(result["summary"]["is_certified"])
+
+    def test_complex_confluent_divided_difference_matches_nearby_roots(self):
+        from superatom_ti import _exact
+
+        critical_value = _exact._confluent_divided_difference(
+            0.0, 1, 1, 0.25, 1.0, 1.0, 1.5, -0.25
+        )
+        self.assertTrue(math.isfinite(critical_value.real))
+        self.assertTrue(math.isfinite(critical_value.imag))
+        self.assertGreater(abs(critical_value), 0.0)
+
+        nearby_model = TIModel(A=1.0, B=1.0, M=(1.0 + 1e-8) / 4.0)
+        determinant, _, k_squared = _exact.det_parts(
+            0.0, 1, 1, nearby_model.M, nearby_model.A, nearby_model.B, 1.5
+        )
+        nearby_value = determinant / (k_squared[1] - k_squared[0])
+        self.assertLess(abs(nearby_value - critical_value), 1e-6)
 
     def test_three_route_energy_scan_agrees_for_benchmark_sectors(self):
         radius = 1.5968885466001494

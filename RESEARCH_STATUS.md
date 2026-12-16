@@ -774,3 +774,16 @@ CI run **49731945510** passed all four jobs. Package test suites passed **38/38*
 
 Aggregate machine-readable summary: \`research_data/argument_principle_sweep_summary.json\`. Running \`research_code/verify_argument_principle_sweep.py\` writes the full per-method detailed report.
 
+
+
+## Checkpoint 038 — analytic confluent continuation for contour winding (2026-12-16)
+
+Toolkit version 0.11.0 separates the complex divided-difference secular function from the normalized non-negative residual.
+
+- \`_exact._confluent_divided_difference\` returns the complex limit of \(D/(x_2-x_1)\) at \(x_1=x_2\), using the same adjacent-order Bessel derivative expression as the established confluent residual.
+- The argument-principle contour now uses this continuation whenever the relative bulk-root separation is \(\le10^{-5}\), avoiding cancellation and making the secular function invariant through root coalescence.
+- Contours no longer reject bulk-root coalescence points. They continue to reject \(E=\pm M\), where one \(k_i^2\) vanishes and the current amplitude-ratio representation requires a separate band-edge treatment.
+- New regression coverage compares the exact confluent divided difference with nearby distinct-root values and exercises an argument-principle rectangle that contains the q=1 coalescence point \(E=0\).
+
+This extends the analytic contour domain through a removable repeated-root basis degeneracy. It does not address the coincident zero-wave-number corner, and the contour winding remains a finite-resolution numerical estimate without a rigorous phase-variation bound.
+

@@ -70,7 +70,7 @@ spherical-ti contour-count --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
   --imaginary-height 0.2 --resolutions 32 64 128 256
 \`\`\`
 
-This is a sampled contour-winding diagnostic, not a certified count.
+The divided-difference continuation includes bulk-root coalescence points; (k_i=0) band-edge points remain excluded. This is a sampled contour-winding diagnostic, not a certified count.
 
 Cross-check the contour count against three real-axis / discretized methods over several sphere radii:
 

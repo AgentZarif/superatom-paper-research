@@ -43,18 +43,16 @@ def det_parts(E, j2, P, M, A, B, R):
     return t1 - t2, abs(t1) + abs(t2), k2
 
 
-def _confluent_F(E, j2, P, M, A, B, R, k2_value):
-    """Confluent limit of the normalized determinant when k_1^2 == k_2^2.
+def _confluent_terms(E, j2, P, M, A, B, R, k2_value):
+    """Return the complex divided-difference limit and its normalization terms.
 
-    Write x=k^2 and let f_a(x)=j_la(sqrt(x) R), f_b(x)=j_lb(sqrt(x) R).
-    The divided-difference limit of the two-root determinant is
+    For x=k^2, f_a(x)=j_la(sqrt(x)R), and f_b(x)=j_lb(sqrt(x)R), the
+    two-root hard-wall determinant obeys
 
-        D/(x_2-x_1) -> f_a rho' f_b + rho (f_a f_b' - f_a' f_b).
+        D/(x_2-x_1) -> f_a rho' f_b + rho(f_a f_b' - f_a' f_b).
 
-    Derivatives are with respect to x. This is the generalized radial basis
-    required when the two characteristic roots coincide. The normalization
-    is the continuous limit of the original two-root residual whenever the
-    common boundary factors are nonzero.
+    This expression is the analytic continuation through a repeated bulk
+    characteristic root, provided the common k is nonzero.
     """
     la, lb, case = sector_case(j2, P)
     x = complex(k2_value)
@@ -77,27 +75,33 @@ def _confluent_F(E, j2, P, M, A, B, R, k2_value):
     dfa = spherical_jn(la, za, derivative=True) * R / (2.0 * k)
     dfb = spherical_jn(lb, zb, derivative=True) * R / (2.0 * k)
 
-    term_rho_prime = fa * rho_prime * fb
-    term_b_derivative = fa * rho * dfb
-    term_a_derivative = dfa * rho * fb
-    divided_difference = term_rho_prime + term_b_derivative - term_a_derivative
-
-    # Match the continuous limit of the pre-existing normalization.  If
-    # x_2-x_1 is the root separation, then
-    #   (|t_1|+|t_2|) * |x_2-x_1|/(|x_1|+|x_2|)
-    # divided by |x_2-x_1| tends to |f_a rho f_b|/|x|.  Retaining this
-    # normalization makes F(E,...,R) continuous as the two bulk roots merge
-    # whenever the common boundary factors are nonzero.
+    divided_difference = (
+        fa * rho_prime * fb + fa * rho * dfb - dfa * rho * fb
+    )
     common_term = fa * rho * fb
+    return complex(divided_difference), common_term, x
+
+
+def _confluent_divided_difference(E, j2, P, M, A, B, R, k2_value):
+    """Complex analytic continuation of D/(x_2-x_1) at x_1=x_2."""
+    return _confluent_terms(E, j2, P, M, A, B, R, k2_value)[0]
+
+
+def _confluent_F(E, j2, P, M, A, B, R, k2_value):
+    """Confluent limit of the normalized non-negative determinant residual."""
+    divided_difference, common_term, x = _confluent_terms(
+        E, j2, P, M, A, B, R, k2_value
+    )
+
+    # Match the continuous limit of the pre-existing normalization. If
+    # x_2-x_1 is the root separation, the scale tends to |f_a rho f_b|/|x|.
     limit_scale = abs(common_term) / abs(x)
     if limit_scale <= 1e-290:
         # At a zero of a common boundary factor, the old normalization
         # vanishes at higher order and the normalized residual diverges.
-        # A large finite sentinel preserves log-scan compatibility while
-        # correctly classifying this point as far from an eigenvalue.
+        # A large finite sentinel preserves log-scan compatibility.
         return float(1e290)
     return float(abs(divided_difference) / limit_scale)
-
 
 def F(E, j2, P, M, A, B, R):
     """Normalized non-negative determinant residual (zero iff a level is present).

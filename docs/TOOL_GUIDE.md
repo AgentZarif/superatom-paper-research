@@ -166,7 +166,7 @@ spherical-ti contour-count --A 1 --B 1 --M 4.75 \
   --resolutions 32 64 128 256
 \`\`\`
 
-The output compares integer winding estimates across several contour resolutions and reports phase-step and singularity-clearance diagnostics. The command rejects rectangles containing a bulk-root coalescence point or \(k_i=0\) point. Its winding is still computed from finitely many contour samples: even a stable integer is a **numerical count, not a proof**.
+The output compares integer winding estimates across several contour resolutions and reports phase-step and singularity-clearance diagnostics. The divided-difference continuation handles bulk-root coalescence points when the common (k) is nonzero; the command still rejects rectangles containing a (k_i=0) band-edge point. Its winding is still computed from finitely many contour samples: even a stable integer is a **numerical count, not a proof**.
 
 ### Compare exact and finite-difference spectra
 
