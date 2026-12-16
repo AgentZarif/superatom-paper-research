@@ -70,7 +70,7 @@ spherical-ti contour-count --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
   --imaginary-height 0.2 --resolutions 32 64 128 256
 \`\`\`
 
-The divided-difference continuation includes bulk-root coalescence points; (k_i=0) band-edge points remain excluded. This is a sampled contour-winding diagnostic, not a certified count.
+The confluent divided-difference continuation includes bulk-root coalescence points, while the \\((k_0k_1)^{\\ell_a}\\) factor removes individual square-root sign jumps; \\(k_i=0\\) band-edge points remain excluded. This is a sampled contour-winding diagnostic, not a certified count.
 
 Cross-check the contour count against three real-axis / discretized methods over several sphere radii:
 
@@ -143,6 +143,7 @@ This is restricted to the complex-conjugate bulk-root branch away from the repea
 - Compares candidate counts and ordered positions across adaptive scout-grid budgets; this is a resolution diagnostic, not a completeness proof.
 - Uses a signed determinant component and Brent refinement to validate selected sign-changing candidate brackets in the complex-conjugate bulk-root regime.
 - Scans a finite grid for sign-changing determinant candidates and refines each sampled crossing; even roots and multiple crossings inside one grid cell may be missed.
+- Estimates selected-window energy-root counts from a branch-regularized complex secular determinant using resolution-refined argument-principle winding; these remain numerical diagnostics, not certified counts.
 - Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
 - Produces machine-readable JSON output for reproducible workflows.
 

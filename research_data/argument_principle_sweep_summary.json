@@ -1,12 +1,12 @@
 {
   "status": "PASS",
   "date": "2026-12-16",
-  "toolkit_version": "0.10.0",
+  "toolkit_version": "0.12.0",
   "ci": {
-    "run_id": 49731945510,
-    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49731945510",
+    "run_id": 49748546724,
+    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49748546724",
     "conclusion": "success",
-    "package_tests_per_python_version": "38/38",
+    "package_tests_per_python_version": "41/41",
     "python_versions": [
       "3.10",
       "3.11",
@@ -377,7 +377,9 @@
     "all_contours_stable": true,
     "is_certified": false
   },
-  "interpretation": "The contour winding, two exact real-axis scans, and three FD grids agreed on counts and nonempty energies for all 16 selected radius/sector combinations. The j=3/2 empty results are limited to the selected energy window. No certified contour phase-error bound is provided.",
+  "interpretation": "The contour winding, two exact real-axis scans, and three FD grids agreed on counts and nonempty energies for all 16 selected radius/sector combinations. The j=3/2 empty results are limited to the selected energy window. No certified contour phase-error bound is provided. The rerun used the branch-independent secular function introduced in toolkit 0.12.0; winding integers and method counts were unchanged.",
   "reproduction": "python research_code/verify_argument_principle_sweep.py",
-  "full_detail_output_generated_by_script": "research_data/argument_principle_sweep_example.json"
+  "full_detail_output_generated_by_script": "research_data/argument_principle_sweep_example.json",
+  "secular_function": "Ghat(E)=D(E)/[(k_1^2-k_0^2)(k_0*k_1)^ell_a]",
+  "secular_function_branch_handling": "Divided difference through bulk-root coalescence, with a Bessel-order product factor to cancel individual square-root sign changes."
 }

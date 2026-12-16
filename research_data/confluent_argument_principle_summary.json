@@ -1,0 +1,133 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "toolkit_version": "0.12.0",
+  "ci": {
+    "run_id": 49748546724,
+    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49748546724",
+    "conclusion": "success",
+    "package_tests_per_python_version": "41/41",
+    "python_versions": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "historical_core_tests": "16/16",
+    "historical_upgrade_tests": "10/10"
+  },
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 0.25,
+    "q": 1
+  },
+  "radius": 1.5,
+  "energy_rectangle": {
+    "real_min": -0.1,
+    "real_max": 0.1,
+    "imaginary_min": -0.05,
+    "imaginary_max": 0.05
+  },
+  "contour_points_per_side": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "secular_function": "Ghat(E)=D(E)/[(k_1^2-k_0^2)(k_0*k_1)^ell_a]",
+  "sectors": [
+    {
+      "sector": {
+        "j": 0.5,
+        "parity": -1
+      },
+      "winding_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "estimated_zero_count": 0,
+      "maximum_phase_steps_radians": [
+        0.021279922716626733,
+        0.01064109130824267,
+        0.00532068693234169,
+        0.002660361127025968
+      ]
+    },
+    {
+      "sector": {
+        "j": 0.5,
+        "parity": 1
+      },
+      "winding_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "estimated_zero_count": 0,
+      "maximum_phase_steps_radians": [
+        0.0004932077691681575,
+        0.0002466039280978446,
+        0.00012330196948806584,
+        0.00006165098542433811
+      ]
+    },
+    {
+      "sector": {
+        "j": 1.5,
+        "parity": -1
+      },
+      "winding_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "estimated_zero_count": 0,
+      "maximum_phase_steps_radians": [
+        0.000206762970233747,
+        0.0001033814894753824,
+        0.00005169074528254837,
+        0.000025845372709372416
+      ]
+    },
+    {
+      "sector": {
+        "j": 1.5,
+        "parity": 1
+      },
+      "winding_counts": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "estimated_zero_count": 0,
+      "maximum_phase_steps_radians": [
+        0.021024666854607046,
+        0.010513463344129082,
+        0.005256872946147073,
+        0.0026284541334116404
+      ]
+    }
+  ],
+  "summary": {
+    "sector_count": 4,
+    "stable_winding_count": "4/4 sectors stable with integer winding zero across all 4 resolutions",
+    "maximum_finest_phase_step_radians": 0.002660361127025968,
+    "phase_step_decreased_with_refinement": true,
+    "includes_repeated_bulk_root_point": {
+      "real": 0,
+      "imaginary": 0
+    },
+    "excluded_band_edge_points": [
+      -0.25,
+      0.25
+    ]
+  },
+  "interpretation": "This checks numerical regularity of the branch-independent secular function through the q=1 repeated-root point E=0. The winding remains zero in the selected small contour. The result is consistent with the existing analytic no-zero result at the critical parameter; it is not a new theorem or certified contour count.",
+  "reproduction": "python research_code/verify_confluent_argument_principle.py",
+  "full_detail_output_generated_by_script": "research_data/confluent_argument_principle_example.json"
+}

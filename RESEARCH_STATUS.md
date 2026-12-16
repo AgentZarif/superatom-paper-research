@@ -809,3 +809,29 @@ Numerical diagnosis at q=1, \(R=1.5\), \(E\)-rectangle \([-0.1,0.1]\times i[-0.0
 
 Added an explicit regression for this phase continuity and bumped the package to 0.12.0. This is a numerical branch-regularity check; the contour winding is still not certified because finite sampling has no rigorous phase-variation bound.
 
+
+
+## Checkpoint 040 — q=1 contour branch regularity and final CI (2026-12-16)
+
+The branch-independent secular-function correction in toolkit **0.12.0** passed CI run **49748546724**.
+
+At q=1 (\(A=B=1,M=0.25\)), \(R=1.5\), and rectangle \([-0.1,0.1]\times i[-0.05,0.05]\), the contour contains the repeated bulk-root point \(E=0\). All four tested sectors have winding sequence \([0,0,0,0]\) over 32, 64, 128, and 256 points per side. The finest maximum phase steps were:
+- \(j=1/2,P=-1\): \(2.66036\times10^{-3}\) rad;
+- \(j=1/2,P=+1\): \(6.16510\times10^{-5}\) rad;
+- \(j=3/2,P=-1\): \(2.58454\times10^{-5}\) rad;
+- \(j=3/2,P=+1\): \(2.62845\times10^{-3}\) rad.
+
+The q=19 argument-principle count and the 16-case four-route radius sweep were rerun with the corrected branch-independent function. Their winding sequences and candidate counts are unchanged. For the q=19 single-window benchmark, the finest phase steps are \(0.0312690\), \(0.0313244\), \(0.000430820\), and \(0.000712351\) rad for the four \((j,P)\) sectors in report order.
+
+CI run **49748546724** completed with all four jobs successful:
+- Package tests: **41/41** on Python 3.10, 3.11, and 3.12.
+- Historical-source tests: core **16/16**, upgrades **10/10**.
+- Confluent determinant, finite-difference operator equivalence, q=1 contour regularity, q=19 argument-principle count, and multi-radius four-route sweep all passed.
+
+Updated summary files:
+- \`research_data/confluent_argument_principle_summary.json\`
+- \`research_data/argument_principle_count_summary.json\`
+- \`research_data/argument_principle_sweep_summary.json\`
+
+The argument-principle outputs remain numerical winding estimates, not certified root counts. The contour phase is sampled at finitely many points and has no rigorous inter-sample phase-variation bound. The q=1 no-zero result in this small rectangle is consistent with the historical analytic result; it is not a new theorem.
+
