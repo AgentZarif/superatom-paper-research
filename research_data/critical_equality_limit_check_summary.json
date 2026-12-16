@@ -1,0 +1,44 @@
+{
+  "status": "analytic confluent-limit proof supported by numerical checks",
+  "critical_condition": "A^2=4BM; A,B,M>0",
+  "p0": "A/(2B)=sqrt(M/B)",
+  "determinant_limit": "R*(i_l'(x)*i_(l+1)(x)-i_l(x)*i_(l+1)'(x)), x=p0*R",
+  "ordered_wronskian_identity": "-R*i_l(x)^2*d/dx(i_(l+1)(x)/i_l(x)) < 0",
+  "reversed_wronskian_identity": "+R*i_l(x)^2*d/dx(i_(l+1)(x)/i_l(x)) > 0",
+  "analytical_input": "I_(nu+1)(x)/I_nu(x) strictly increasing for x>0, nu>=-1/2; nu=l+1/2",
+  "numerical_checks": {
+    "sampled_l_values": "0..12",
+    "x_grid_points": 400,
+    "x_grid": "log-spaced 1e-3 to 80",
+    "minimum_sampled_ratio_derivative": 0.00015624999999996891,
+    "divided_difference_orders": [
+      0,
+      1,
+      2,
+      5,
+      10
+    ],
+    "divided_difference_radii": [
+      0.1,
+      1,
+      2,
+      5,
+      10
+    ],
+    "relative_root_splits": [
+      0.01,
+      0.001,
+      0.0001,
+      0.00001
+    ],
+    "maximum_relative_error_at_split_1e_5": 9.95617688178e-10,
+    "ordered_wronskians_negative": true,
+    "reversed_wronskians_positive": true
+  },
+  "archived_solver_degeneracy": {
+    "sample_count": 24,
+    "all_return_zero": true,
+    "interpretation": "ti_exact.F normalization by root separation is invalid when roots coincide; its q=1 zero is spurious."
+  },
+  "scope": "Ideal continuum spherical hard-wall model only; not non-hard-wall boundaries, lattice regularization, disorder, or materials."
+}

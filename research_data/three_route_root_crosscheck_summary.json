@@ -1,0 +1,147 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "toolkit_version": "0.9.0",
+  "ci": {
+    "run_id": 49730291759,
+    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49730291759",
+    "conclusion": "success",
+    "package_tests_per_python_version": "36/36",
+    "python_versions": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "historical_core": "16/16",
+    "historical_upgrades": "10/10"
+  },
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q": 19
+  },
+  "radius": 1.5968885466001494,
+  "energy_window": [
+    -0.8,
+    0.8
+  ],
+  "finite_difference_grids": [
+    80,
+    160,
+    320
+  ],
+  "sector_results": [
+    {
+      "sector": {
+        "j": 0.5,
+        "parity": -1
+      },
+      "counts": {
+        "adaptive_residual_scan": 1,
+        "signed_crossing_scan": 1,
+        "finite_difference": [
+          1,
+          1,
+          1
+        ]
+      },
+      "adaptive_exact_energy": -1.0142182976056885e-15,
+      "adaptive_exact_residual": 1.1677805896970793e-15,
+      "signed_scan_energy": 0,
+      "finite_difference_energies": [
+        {
+          "n": 80,
+          "energy": -0.00039596376698408664,
+          "residual": 0.0003959522736743085
+        },
+        {
+          "n": 160,
+          "energy": -0.00010024541561487468,
+          "residual": 0.00010024467866477955
+        },
+        {
+          "n": 320,
+          "energy": -0.00002521908464436784,
+          "residual": 0.000025219037997866816
+        }
+      ],
+      "finest_fd_minus_exact": -0.000025219084643353623
+    },
+    {
+      "sector": {
+        "j": 0.5,
+        "parity": 1
+      },
+      "counts": {
+        "adaptive_residual_scan": 1,
+        "signed_crossing_scan": 1,
+        "finite_difference": [
+          1,
+          1,
+          1
+        ]
+      },
+      "adaptive_exact_energy": 9.722043900628157e-16,
+      "adaptive_exact_residual": 1.0009547911689252e-15,
+      "signed_scan_energy": 0,
+      "finite_difference_energies": [
+        {
+          "n": 80,
+          "energy": 0.00039596376763872954,
+          "residual": 0.00039595227432956837
+        },
+        {
+          "n": 160,
+          "energy": 0.00010024542321040994,
+          "residual": 0.00010024468625956351
+        },
+        {
+          "n": 320,
+          "energy": 0.000025219084184957552,
+          "residual": 0.000025219037537831144
+        }
+      ],
+      "finest_fd_minus_exact": 0.000025219084183985348
+    },
+    {
+      "sector": {
+        "j": 1.5,
+        "parity": -1
+      },
+      "counts": {
+        "adaptive_residual_scan": 0,
+        "signed_crossing_scan": 0,
+        "finite_difference": [
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "no_levels_found_in_selected_window"
+    },
+    {
+      "sector": {
+        "j": 1.5,
+        "parity": 1
+      },
+      "counts": {
+        "adaptive_residual_scan": 0,
+        "signed_crossing_scan": 0,
+        "finite_difference": [
+          0,
+          0,
+          0
+        ]
+      },
+      "status": "no_levels_found_in_selected_window"
+    }
+  ],
+  "interpretation": {
+    "exact_routes": "The adaptive residual-minimum scan and signed crossing scan agree on the one zero-energy candidate in both j=1/2 parity sectors.",
+    "independent_route": "The finite-difference solver returns one level in each j=1/2 parity sector at every grid, with energies converging toward zero.",
+    "limitation": "The j=3/2 no-candidate outputs apply only to this selected radius and energy window. The cross-check is not a certified complete root count."
+  },
+  "reproduction": "python research_code/verify_three_route_root_crosscheck.py",
+  "full_detail_output_generated_by_script": "research_data/three_route_root_crosscheck_example.json"
+}

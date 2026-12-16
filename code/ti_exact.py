@@ -1,107 +1,14 @@
+"""Compatibility import for historical scripts importing ti_exact.
+
+The maintained implementation lives in superatom_ti._exact. Add the project
+root explicitly because legacy scripts may execute with code/ as sys.path[0].
+When overlaying this file on the original source ZIP, also copy superatom_ti/.
 """
-ti_exact.py -- exact quantisation condition of the hard-wall sphere for
-        H = (M - B k^2) tau_z + A tau_x (sigma.k)          (C = D = 0)
+from pathlib import Path
+import sys
 
-Derivation (see paper, Sec. 3.3):  at energy E the bulk plane-wave dispersion
-        E^2 = (M - B k^2)^2 + A^2 k^2   <=>   B^2 k^4 - (2MB - A^2) k^2 + (M^2 - E^2) = 0
-has two roots k_1^2, k_2^2.  In sector (j, P) the two components are  F_a = sum_i alpha_i c_a^i j_{l_a}(k_i r),
-F_b = sum_i alpha_i c_b^i j_{l_b}(k_i r)  with spherical Bessel functions and amplitude ratios
-        rho_i = c_b^i / c_a^i = (E - M + B k_i^2)/(A k_i)        (case 1: l_a = l,   l_b = l+1)
-        rho_i = (M - B k_i^2 - E)/(A k_i)                         (case 2: l_a = l+1, l_b = l)
-The hard-wall condition F_a(R) = F_b(R) = 0 has a non-trivial solution iff
-        det(E, R) = j_{l_a}(k_1 R) rho_2 j_{l_b}(k_2 R) - j_{l_a}(k_2 R) rho_1 j_{l_b}(k_1 R) = 0.
-Complex / imaginary k are handled by complex spherical Bessel functions.
-"""
-import numpy as np
-from scipy.special import spherical_jn
-from scipy.optimize import brentq, minimize_scalar
+_PROJECT_ROOT = str(Path(__file__).resolve().parents[1])
+if _PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, _PROJECT_ROOT)
 
-
-def sector_case(j2, P):
-    l = (j2 - 1) // 2
-    return (l, l + 1, 1) if (-1) ** l == P else (l + 1, l, 2)
-
-
-def k_roots(E, M, A, B):
-    a, b, c = B * B, -(2 * M * B - A * A), M * M - E * E
-    disc = np.sqrt(complex(b * b - 4 * a * c))
-    k2 = np.array([(-b + disc) / (2 * a), (-b - disc) / (2 * a)], dtype=complex)
-    return k2, np.sqrt(k2)
-
-
-def det_parts(E, j2, P, M, A, B, R):
-    la, lb, case = sector_case(j2, P)
-    k2, k = k_roots(E, M, A, B)
-    if case == 1:
-        rho = [(E - M + B * k2[i]) / (A * k[i]) for i in range(2)]
-    else:
-        rho = [(M - B * k2[i] - E) / (A * k[i]) for i in range(2)]
-    ja = [spherical_jn(la, k[i] * R) for i in range(2)]
-    jb = [spherical_jn(lb, k[i] * R) for i in range(2)]
-    t1 = ja[0] * rho[1] * jb[1]
-    t2 = ja[1] * rho[0] * jb[0]
-    return t1 - t2, abs(t1) + abs(t2), k2
-
-
-def F(E, j2, P, M, A, B, R):
-    """Normalised, regime-independent non-negative measure of the determinant (zero <=> eigenvalue).
-    The factor |k1^2-k2^2| removes the spurious zero where the two roots coincide."""
-    d, S, k2 = det_parts(E, j2, P, M, A, B, R)
-    sep = abs(k2[0] - k2[1]) / (abs(k2[0]) + abs(k2[1]) + 1e-300)
-    return abs(d) / (S * sep + 1e-300)
-
-
-def refine_level(E0, j2, P, M, A, B, R, width=None):
-    """Polish an approximate eigenvalue E0 (e.g. from the finite-difference solver) to the exact root."""
-    width = width if width is not None else max(0.02 * abs(E0), 1e-3)
-    res = minimize_scalar(lambda E: F(E, j2, P, M, A, B, R), bounds=(E0 - width, E0 + width),
-                          method='bounded', options=dict(xatol=1e-13))
-    return res.x, res.fun
-
-
-def scan_levels(j2, P, M, A, B, R, Elo, Ehi, n=1500):
-    """All exact eigenvalues in (Elo,Ehi): local minima of log F polished by bounded search."""
-    Es = np.linspace(Elo, Ehi, n)
-    f = np.array([np.log10(F(E, j2, P, M, A, B, R) + 1e-300) for E in Es])
-    out = []
-    for i in range(1, n - 1):
-        if f[i] < f[i - 1] and f[i] <= f[i + 1] and f[i] < -3.0:
-            x, fv = refine_level(Es[i], j2, P, M, A, B, R, width=(Es[1] - Es[0]))
-            if fv < 1e-7:
-                out.append(x)
-    return np.array(sorted(set(np.round(out, 10))))
-
-
-def Rc_exact(j2, P, M, A, B, Rlo=0.05, Rhi=40.0, nscan=4000, eps=1e-9):
-    """Smallest R at which the sector's level reaches the bulk band edge E = M (valid for A^2 > 2MB, M>0):
-    at E = M(1-eps) both roots k^2 are negative -> det is real up to a fixed phase."""
-    E = M * (1 - eps)
-    Rs = np.linspace(Rlo, Rhi, nscan)
-
-    def g(R):
-        d, S, k2 = det_parts(E, j2, P, M, A, B, R)
-        return d.real / (S + 1e-300) if abs(d.real) >= abs(d.imag) else d.imag / (S + 1e-300)
-    vals = np.array([g(R) for R in Rs])
-    for i in range(len(Rs) - 1):
-        if vals[i] * vals[i + 1] < 0 and abs(vals[i]) < 0.5 and abs(vals[i + 1]) < 0.5:
-            return brentq(g, Rs[i], Rs[i + 1], xtol=1e-12)
-    return np.nan
-
-
-def surface_depth(A, B, M):
-    """Mean penetration depth <s> of the flat-surface (Jackiw-Rebbi) state, phi(s) = e^{-p1 s} - e^{-p2 s},
-    B p^2 - A p + M = 0.  Closed form from the integrals of phi^2 and s phi^2."""
-    disc = np.sqrt(complex(A * A - 4 * B * M))
-    p1, p2 = (A + disc) / (2 * B), (A - disc) / (2 * B)
-    if abs(p1 - p2) < 1e-9:                      # degenerate: phi = s e^{-p s}
-        p = p1
-        return float(((6 / (2 * p) ** 4) / (2 / (2 * p) ** 3)).real)
-    n0 = 1 / (2 * p1) - 2 / (p1 + p2) + 1 / (2 * p2)
-    n1 = 1 / (4 * p1 ** 2) - 2 / (p1 + p2) ** 2 + 1 / (4 * p2 ** 2)
-    return float((n1 / n0).real)
-
-
-def dirac_sphere_prediction(j2, R, A, B, M):
-    """|E_j| = (A kappa / R) [ 1 + (<s> - B/A)/R ] + O(kappa^2/R^3)   (kappa = j + 1/2)"""
-    kap = (j2 + 1) / 2.0
-    return A * kap / R * (1 + (surface_depth(A, B, M) - B / A) / R)
+from superatom_ti._exact import *  # noqa: E402,F401,F403

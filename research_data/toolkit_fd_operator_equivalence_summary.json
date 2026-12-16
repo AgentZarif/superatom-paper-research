@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "date": "2026-12-12",
+  "validation": "compact package band matrix versus archived dense radial Hamiltonian",
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q_4BM_over_A2": 19
+  },
+  "radius": 1.7,
+  "energy_window": [
+    -0.8,
+    0.8
+  ],
+  "cases": 32,
+  "grid_sizes": [
+    30,
+    60,
+    100,
+    160
+  ],
+  "angular_momenta": [
+    0.5,
+    1.5,
+    2.5,
+    3.5
+  ],
+  "parities": [
+    -1,
+    1
+  ],
+  "maximum_absolute_difference": 0,
+  "interpretation": "The packaged finite-difference operator reproduces the archived radial Hamiltonian exactly for the tested grids, angular sectors, parities, and selected energy interval. This validates implementation equivalence, not continuum convergence or physical novelty.",
+  "reproduction": "Run python research_code/verify_toolkit_fd_operator.py . from the extracted historical source directory."
+}

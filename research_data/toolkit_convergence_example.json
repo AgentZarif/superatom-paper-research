@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "date": "2026-12-12",
+  "benchmark": {
+    "model": {
+      "A": 1,
+      "B": 1,
+      "M": 4.75,
+      "q_4BM_over_A2": 19
+    },
+    "j": 0.5,
+    "parity": 1,
+    "radius": 1.5968885466001494,
+    "exact_energy": 0,
+    "exact_determinant_residual": 0
+  },
+  "finite_difference": {
+    "grid_sizes": [
+      80,
+      160,
+      320
+    ],
+    "level_counts": [
+      1,
+      1,
+      1
+    ],
+    "eigenvalues": [
+      0.00039596376763872954,
+      0.00010024542321040997,
+      0.00002521908418495755
+    ],
+    "adjacent_absolute_differences": [
+      0.00029571834442831957,
+      0.00007502633902545242
+    ],
+    "observed_order_estimate": 1.9921223286081498,
+    "richardson_limit_estimate_assuming_second_order": 1.7899178575533957e-9
+  },
+  "interpretation": "The selected finite-difference level converges toward the exact zero-energy benchmark with an observed order near two. The Richardson estimate is diagnostic, not a rigorous error bound.",
+  "reproduction": "python research_code/verify_toolkit_convergence.py"
+}

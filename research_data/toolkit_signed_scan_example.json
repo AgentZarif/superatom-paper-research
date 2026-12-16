@@ -1,0 +1,137 @@
+{
+  "status": "PASS",
+  "date": "2026-12-15",
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q_4BM_over_A2": 19
+  },
+  "radius_scan": {
+    "tool": "spherical-ti-toolkit",
+    "tool_version": "0.9.0",
+    "status": "sampled_sign_changing_candidates_found",
+    "scan_variable": "radius",
+    "sector": {
+      "j": 0.5,
+      "parity": 1
+    },
+    "scan": {
+      "lower": 1.45,
+      "upper": 2.1,
+      "radius": null,
+      "samples": 801,
+      "grid_spacing": 0.0008125000000000002,
+      "xtol": 1e-12,
+      "strategy": "uniform_signed_residual_sign_change_scan"
+    },
+    "summary": {
+      "candidate_count": 2,
+      "sign_change_bracket_count": 2,
+      "exact_grid_zero_count": 0,
+      "function_evaluations": 813,
+      "is_certified": false
+    },
+    "candidates": [
+      {
+        "position": 1.5968885466001494,
+        "residual": 0,
+        "bracket": [
+          1.59625,
+          1.5970625
+        ],
+        "kind": "sign_change_bracket",
+        "endpoint_signed_values": [
+          -0.0017863614711005325,
+          0.00048535457697206183
+        ]
+      },
+      {
+        "position": 1.9496794386207774,
+        "residual": 2.1675579144910642e-13,
+        "bracket": [
+          1.9488750000000001,
+          1.9496875
+        ],
+        "kind": "sign_change_bracket",
+        "endpoint_signed_values": [
+          0.0016334403416378427,
+          -0.000016387981205405616
+        ]
+      }
+    ],
+    "warning": "Only sign changes or exact zeros sampled on this finite grid are reported. Two crossings inside one grid cell, even-multiplicity roots, and roots missed by every grid may be absent. This is not a complete root count or a proof of absence."
+  },
+  "energy_scan": {
+    "tool": "spherical-ti-toolkit",
+    "tool_version": "0.9.0",
+    "status": "sampled_sign_changing_candidates_found",
+    "scan_variable": "energy",
+    "sector": {
+      "j": 0.5,
+      "parity": 1
+    },
+    "scan": {
+      "lower": -0.1,
+      "upper": 0.1,
+      "radius": 1.5968885466001494,
+      "samples": 401,
+      "grid_spacing": 0.0005,
+      "xtol": 1e-12,
+      "strategy": "uniform_signed_residual_sign_change_scan"
+    },
+    "summary": {
+      "candidate_count": 1,
+      "sign_change_bracket_count": 0,
+      "exact_grid_zero_count": 1,
+      "function_evaluations": 401,
+      "is_certified": false
+    },
+    "candidates": [
+      {
+        "position": 0,
+        "residual": 0,
+        "bracket": [
+          0,
+          0
+        ],
+        "kind": "exact_grid_zero",
+        "endpoint_signed_values": [
+          0,
+          0
+        ]
+      }
+    ],
+    "warning": "Only sign changes or exact zeros sampled on this finite grid are reported. Two crossings inside one grid cell, even-multiplicity roots, and roots missed by every grid may be absent. This is not a complete root count or a proof of absence."
+  },
+  "no_crossing_control": {
+    "tool": "spherical-ti-toolkit",
+    "tool_version": "0.9.0",
+    "status": "no_sampled_sign_changes_or_grid_zeros",
+    "scan_variable": "radius",
+    "sector": {
+      "j": 0.5,
+      "parity": 1
+    },
+    "scan": {
+      "lower": 1.7,
+      "upper": 1.8,
+      "radius": null,
+      "samples": 101,
+      "grid_spacing": 0.0010000000000000009,
+      "xtol": 1e-12,
+      "strategy": "uniform_signed_residual_sign_change_scan"
+    },
+    "summary": {
+      "candidate_count": 0,
+      "sign_change_bracket_count": 0,
+      "exact_grid_zero_count": 0,
+      "function_evaluations": 101,
+      "is_certified": false
+    },
+    "candidates": [],
+    "warning": "Only sign changes or exact zeros sampled on this finite grid are reported. Two crossings inside one grid cell, even-multiplicity roots, and roots missed by every grid may be absent. This is not a complete root count or a proof of absence."
+  },
+  "scope": "The benchmark checks recovery of two selected radius crossings and one energy crossing, plus an empty control interval. The finite-grid sign-change scan does not establish a complete root count.",
+  "reproduction": "python research_code/verify_toolkit_signed_scan.py"
+}

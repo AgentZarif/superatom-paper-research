@@ -1,0 +1,106 @@
+{
+  "status": "extended bounded-domain numerical count; not interval-certified",
+  "rectangle": {
+    "real_min": 0.001,
+    "real_max": 100,
+    "imag_min": 0.001,
+    "imag_max": 10
+  },
+  "mpmath_decimal_precision": 70,
+  "subdivisions_per_edge": [
+    750,
+    1500,
+    3000
+  ],
+  "sectors": [
+    {
+      "j": "1/2",
+      "newton_root_count": 31,
+      "winding_counts": [
+        31,
+        31,
+        31
+      ],
+      "minimum_boundary_abs_F": 0.001362291518478753,
+      "maximum_phase_increment_finest": 0.04214252908650564,
+      "first_q_fold": 13.75966977117611,
+      "last_q_fold_inside_rectangle": 1383.3249803881188
+    },
+    {
+      "j": "3/2",
+      "newton_root_count": 31,
+      "winding_counts": [
+        31,
+        31,
+        31
+      ],
+      "minimum_boundary_abs_F": 0.00047131024931146396,
+      "maximum_phase_increment_finest": 0.7496185097053478,
+      "first_q_fold": 35.434935274900454,
+      "last_q_fold_inside_rectangle": 1877.925386873219
+    },
+    {
+      "j": "5/2",
+      "newton_root_count": 30,
+      "winding_counts": [
+        30,
+        30,
+        30
+      ],
+      "minimum_boundary_abs_F": 1.3331428707441985e-7,
+      "maximum_phase_increment_finest": 1.507801970892487,
+      "first_q_fold": 66.18678943915184,
+      "last_q_fold_inside_rectangle": 2202.3393777484825
+    },
+    {
+      "j": "7/2",
+      "newton_root_count": 30,
+      "winding_counts": [
+        30,
+        30,
+        30
+      ],
+      "minimum_boundary_abs_F": 2.6934408309720793e-11,
+      "maximum_phase_increment_finest": 2.265139296709169,
+      "first_q_fold": 105.81355939367847,
+      "last_q_fold_inside_rectangle": 2597.586902366889
+    }
+  ],
+  "first_five_q_fold": {
+    "1/2": [
+      13.75966977117611,
+      28.14120954233203,
+      45.65848077229044,
+      66.02390380495265,
+      89.03072670239634
+    ],
+    "3/2": [
+      35.434935274900454,
+      60.066428993919,
+      88.019047810193,
+      119.215761003629,
+      153.4974622385082
+    ],
+    "5/2": [
+      66.18678943915184,
+      101.320246665081,
+      139.509944321444,
+      181.029377461175,
+      225.82703334194633
+    ],
+    "7/2": [
+      105.81355939367847,
+      151.815192437636,
+      200.333955039817,
+      252.088139088306,
+      307.1732795117535
+    ]
+  },
+  "conclusion": "Newton root enumeration matched all three contour winding counts in all four sectors. First q_fold values are unchanged from smaller rectangle.",
+  "caveats": [
+    "Counts apply only to this finite rectangle.",
+    "Contour phase is sampled numerical winding, not interval-certified.",
+    "The j=7/2 contour has a small boundary minimum.",
+    "No global first-fold theorem over the entire first quadrant follows."
+  ]
+}
