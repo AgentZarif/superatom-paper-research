@@ -30,7 +30,7 @@ The current zero-mode fold analysis is a candidate mathematical refinement. Its 
 
 ## Repository contents and reproducibility status
 
-The GitHub snapshot currently contains the documentation bootstrap. It does **not** yet contain the complete computational source tree and datasets described in the research archive. The complete local snapshot was preserved separately as a Git bundle; the import instructions and integrity caveats are documented in:
+The GitHub repository currently contains a partial bootstrap: selected TI source files, a zero-mode verification script, documentation, and an audit utility. It does **not** yet contain the complete computational source tree and datasets described in the research archive. The complete local snapshot was preserved separately as a Git bundle; the import instructions and integrity caveats are documented in:
 
 - [GitHub import instructions](docs/GITHUB_IMPORT.md)
 - [Repository import audit](docs/REPOSITORY_IMPORT_AUDIT.md)
