@@ -1,0 +1,383 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "toolkit_version": "0.10.0",
+  "ci": {
+    "run_id": 49731945510,
+    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49731945510",
+    "conclusion": "success",
+    "package_tests_per_python_version": "38/38",
+    "python_versions": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "historical_core": "16/16",
+    "historical_upgrades": "10/10"
+  },
+  "model": {
+    "A": 1,
+    "B": 1,
+    "M": 4.75,
+    "q": 19
+  },
+  "radii": [
+    1.5,
+    1.5968885466001494,
+    1.8,
+    2
+  ],
+  "energy_window": [
+    -0.9,
+    0.9
+  ],
+  "contour_points_per_side": [
+    32,
+    64,
+    128,
+    256
+  ],
+  "finite_difference_grids": [
+    80,
+    160,
+    320
+  ],
+  "report_count": 16,
+  "four_route_count_agreement": "16/16",
+  "method_order": [
+    "argument_principle",
+    "adaptive_residual_scan",
+    "signed_crossing_scan",
+    "finite_difference_n80",
+    "finite_difference_n160",
+    "finite_difference_n320"
+  ],
+  "reports": [
+    {
+      "radius": 1.5,
+      "j": 0.5,
+      "parity": -1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": 0.3501993089006834,
+      "signed": 0.35019930839261687,
+      "fd320": 0.3501642360369512,
+      "fd320_minus_exact": -0.00003507286373222174
+    },
+    {
+      "radius": 1.5,
+      "j": 0.5,
+      "parity": 1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": -0.3501993089006838,
+      "signed": -0.35019930839261715,
+      "fd320": -0.35016423602936314,
+      "fd320_minus_exact": 0.00003507287132065162
+    },
+    {
+      "radius": 1.5,
+      "j": 1.5,
+      "parity": -1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 1.5,
+      "j": 1.5,
+      "parity": 1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 1.5968885466001494,
+      "j": 0.5,
+      "parity": -1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": -2.4476434171557413e-17,
+      "signed": 1.1102230246251565e-16,
+      "fd320": -0.000025219084644367843,
+      "fd320_minus_exact": -0.000025219084644343367
+    },
+    {
+      "radius": 1.5968885466001494,
+      "j": 0.5,
+      "parity": 1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": 9.420815883091045e-19,
+      "signed": 1.1102230246251565e-16,
+      "fd320": 0.00002521908418495755,
+      "fd320_minus_exact": 0.000025219084184956607
+    },
+    {
+      "radius": 1.5968885466001494,
+      "j": 1.5,
+      "parity": -1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 1.5968885466001494,
+      "j": 1.5,
+      "parity": 1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 1.8,
+      "j": 0.5,
+      "parity": -1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": -0.2147047919530988,
+      "signed": -0.21470479258028763,
+      "fd320": -0.21470023429321058,
+      "fd320_minus_exact": 0.00000455765988821577
+    },
+    {
+      "radius": 1.8,
+      "j": 0.5,
+      "parity": 1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": 0.2147047919530987,
+      "signed": 0.21470479258028738,
+      "fd320": 0.21470023429180385,
+      "fd320_minus_exact": -0.000004557661294840587
+    },
+    {
+      "radius": 1.8,
+      "j": 1.5,
+      "parity": -1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 1.8,
+      "j": 1.5,
+      "parity": 1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 2,
+      "j": 0.5,
+      "parity": -1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": 0.10715180988091288,
+      "signed": 0.10715181028586926,
+      "fd320": 0.10717969695280337,
+      "fd320_minus_exact": 0.000027887071890483894
+    },
+    {
+      "radius": 2,
+      "j": 0.5,
+      "parity": 1,
+      "winding": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "adaptive_exact": -0.10715180988091251,
+      "signed": -0.10715181028586919,
+      "fd320": -0.10717969694588735,
+      "fd320_minus_exact": -0.000027887064974835285
+    },
+    {
+      "radius": 2,
+      "j": 1.5,
+      "parity": -1,
+      "winding": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radius": 2,
+      "j": 1.5,
+      "parity": 1,
+      "winding": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "summary": {
+    "winding_pattern_by_sector": "j=1/2: [1,1,1,1]; j=3/2: [0,0,0,0] at every tested radius",
+    "nonempty_cases": 8,
+    "empty_selected_window_cases": 8,
+    "maximum_exact_signed_energy_difference": 6.2718882016e-10,
+    "maximum_absolute_finest_fd_difference": 0.00003507287132065162,
+    "all_contours_stable": true,
+    "is_certified": false
+  },
+  "interpretation": "The contour winding, two exact real-axis scans, and three FD grids agreed on counts and nonempty energies for all 16 selected radius/sector combinations. The j=3/2 empty results are limited to the selected energy window. No certified contour phase-error bound is provided.",
+  "reproduction": "python research_code/verify_argument_principle_sweep.py",
+  "full_detail_output_generated_by_script": "research_data/argument_principle_sweep_example.json"
+}

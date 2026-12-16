@@ -756,3 +756,21 @@ The sweep uses \(q=19\), four radii \(R\in\{1.5,1.5968885466001494,1.8,2.0\}\), 
 
 The script requires the winding integer, adaptive candidate count, signed crossing count, and all three FD level counts to agree for every selected radius/sector. It matches energy positions only when these counts agree, and applies an absolute \(10^{-3}\) comparison threshold to the finest FD grid. Empty-window sectors remain bounded to the stated energy window; they are not absence proofs.
 
+
+
+### Checkpoint 037 — multi-radius four-route benchmark and CI record
+
+The multi-radius sweep passed in CI run **49731945510** (all four jobs successful).
+
+- **16/16** radius/sector combinations passed: four radii, two \(j=1/2\) parities, and two \(j=3/2\) parities.
+- At each radius, both \(j=1/2\) parity sectors returned one selected-window level by all four methods: argument-principle winding, adaptive non-negative residual minima, signed determinant crossing scan, and finite differences at \(n=80,160,320\).
+- At each radius, both \(j=3/2\) parities returned zero levels in the selected window by all four methods.
+- Every contour winding remained stable across points-per-side resolutions \(32,64,128,256\). The winding vectors were \([1,1,1,1]\) for the \(j=1/2\) cases and \([0,0,0,0]\) for the \(j=3/2\) cases.
+- Exact adaptive and signed-scan energies agreed to better than \(10^{-9}\) across the eight non-empty cases. The maximum absolute difference between the finest \(n=320\) FD energies and adaptive exact roots was **\(3.51\times10^{-5}\)**.
+
+The tested radii were \(1.5\), \(1.5968885466001494\), \(1.8\), and \(2.0\); the energy window was \([-0.9,0.9]\). The two empty j=3/2 sectors are selected-window results, not absence proofs.
+
+CI run **49731945510** passed all four jobs. Package test suites passed **38/38** on Python 3.10, 3.11, and 3.12. Historical-source regression passed core **16/16** and upgrades **10/10**, along with the confluent determinant and finite-difference operator equivalence checks.
+
+Aggregate machine-readable summary: \`research_data/argument_principle_sweep_summary.json\`. Running \`research_code/verify_argument_principle_sweep.py\` writes the full per-method detailed report.
+
