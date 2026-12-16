@@ -662,3 +662,16 @@ All three package matrices passed **35/35** tests on Python 3.10, 3.11, and 3.12
 
 Aggregate machine-readable summary: \`research_data/signed_determinant_regimes_summary.json\`. Running \`research_code/verify_signed_determinant_regimes.py\` writes the full 324-case detail file locally.
 
+
+
+## Checkpoint 035 — three-route energy-root cross-check (2026-12-16)
+
+Added a reproducible cross-method audit combining:
+1. the adaptive non-negative determinant-minimum scan;
+2. the signed determinant sign-change scan;
+3. the independent radial finite-difference eigensolver.
+
+The selected q=19 point is \(A=B=1\), \(M=4.75\), \(R=1.5968885466001494\), over \(E\in[-0.8,0.8]\). The audit covers \((j,P)=(1/2,-1),(1/2,+1),(3/2,-1),(3/2,+1)\), with finite-difference grids \(n=80,160,320\). The two j=1/2 sectors are the known zero-mode crossings; the two j=3/2 sectors are selected-window controls.
+
+The audit reports method counts separately and compares energies only where candidates are returned by all three routes. The all-empty selected-window result for j=3/2 is not an absence proof outside that window. Finite-difference values remain discretized estimates, not exact roots.
+

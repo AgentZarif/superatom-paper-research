@@ -416,6 +416,32 @@ class ToolkitTests(unittest.TestCase):
                 radius=1.6, samples=101,
             )
 
+    def test_three_route_energy_scan_agrees_for_benchmark_sectors(self):
+        radius = 1.5968885466001494
+        for j, parity, expected_count in (
+            (0.5, -1, 1), (0.5, 1, 1), (1.5, -1, 0), (1.5, 1, 0),
+        ):
+            exact = scan_energy_levels(
+                self.model, j, parity, radius, -0.8, 0.8,
+                samples=201, tolerance=1e-7,
+            )
+            signed = scan_sign_change_candidates(
+                self.model, j, parity, "energy", -0.8, 0.8,
+                radius=radius, samples=201,
+            )
+            fd = finite_difference_levels(
+                self.model, j, parity, radius, -0.8, 0.8, n=80,
+            )
+            self.assertEqual(len(exact["candidates"]), expected_count)
+            self.assertEqual(signed["summary"]["candidate_count"], expected_count)
+            self.assertEqual(len(fd["energies"]), expected_count)
+            if expected_count:
+                self.assertLess(
+                    abs(exact["candidates"][0]["energy"] - signed["candidates"][0]["position"]),
+                    1e-8,
+                )
+                self.assertLess(abs(fd["energies"][0] - exact["candidates"][0]["energy"]), 1e-3)
+
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):
             scan_zero_modes(self.model, 0.5, 1, -0.1, 2.0, samples=50)

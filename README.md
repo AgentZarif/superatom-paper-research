@@ -62,6 +62,12 @@ Validate the signed determinant identity over a sector/energy/radius test grid:
 python research_code/verify_signed_determinant_identity.py
 ```
 
+Cross-check exact residual minima, signed crossings, and the independent finite-difference solver:
+
+```bash
+python research_code/verify_three_route_root_crosscheck.py
+```
+
 Run the same comparison across several angular-momentum/parity sectors:
 
 \`\`\`bash

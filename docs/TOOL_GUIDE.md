@@ -214,7 +214,7 @@ Public functions are \`TIModel\`, \`determinant_residual\`, \`scan_zero_modes\`,
 - The zero-mode and energy scans evaluate a finite grid, identify local minima of a non-negative residual, and refine each minimum. This can miss narrow roots, merge close roots, or return no candidates even when a root exists.
 - A result with no candidates is **not** evidence that no eigenvalue or zero mode exists.
 - The determinant scans do not calculate a certified root count, interval enclosure, error bar, or uncertainty estimate.
-- The finite-difference solver is a separate discretization of the radial Hamiltonian, not a second exact formula. Its levels have grid error; compare several resolutions. The convergence-order and Richardson diagnostics are not rigorous bounds.
+- The finite-difference solver is a separate discretization of the radial Hamiltonian, not a second exact formula. Its levels have grid error; compare several resolutions. The three-route benchmark checks whether the residual-minimum scan, signed crossing scan, and independent radial discretization agree on selected q=19 energy windows. The convergence-order and Richardson diagnostics are not rigorous bounds.
 - Validate candidate roots by evaluating the residual directly, increasing grid density, changing scan windows, and comparing with an independent radial discretization where possible.
 - The confluent repeated-root residual at \(A^2=4BM, E=0\) is handled by a divided-difference limit. The separate coincident zero-wave-number corner remains outside the supported implementation.
 - The ideal continuum hard-wall boundary condition is not a general material model. No lattice/boundary robustness or material-specific prediction is implied by a successful run.
@@ -238,6 +238,7 @@ python research_code/verify_toolkit_sign_change_brackets.py
 python research_code/verify_signed_determinant_identity.py
 python research_code/verify_signed_determinant_regimes.py
 python research_code/verify_toolkit_signed_scan.py
+python research_code/verify_three_route_root_crosscheck.py
 \`\`\`
 
 The convergence example writes \`research_data/toolkit_convergence_example.json\` and checks a known zero-energy level as the radial grid is refined. The spectral-comparison example writes \`research_data/toolkit_spectral_comparison_example.json\` and tests both a successful match and a deliberate level-count mismatch. The multi-sector spectrum example writes \`research_data/toolkit_sector_family_example.json\`; the multi-sector zero-mode example writes \`research_data/toolkit_zero_mode_family_example.json\`. For the compact banded-operator equivalence check, extract the historical source ZIP, then run from that extracted project directory:
