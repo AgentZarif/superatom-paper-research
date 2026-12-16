@@ -3,6 +3,7 @@ name: toolkit-tests
 on:
   push:
     branches:
+      - main
       - research/checkpoint-016-higher-j-thresholds
   pull_request:
   workflow_dispatch:
