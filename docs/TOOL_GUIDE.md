@@ -154,10 +154,10 @@ This can automate discovery of sampled simple crossings. It can miss two crossin
 The toolkit also offers an argument-principle diagnostic based on the complex secular function
 
 \[
-G(E)=\frac{D(E)}{k_2^2-k_1^2},
+G(E)=\frac{D(E)}{(k_2^2-k_1^2)(k_0 k_1)^{\ell_a}},
 \]
 
-where \(D(E)\) is the raw two-root hard-wall determinant. This divided determinant is invariant under exchanging the two bulk roots. A counterclockwise contour winding estimates the number of zeros inside the complex-energy rectangle, provided the secular function is analytic there and the contour avoids its singular points.
+where \(D(E)\) is the raw two-root hard-wall determinant and \(\ell_a\) is the first spherical-Bessel order in the sector. The root difference removes root-label ambiguity; the additional \((k_0k_1)^{\ell_a}\) factor cancels sign changes when either principal square root \(k_i=\sqrt{k_i^2}\) crosses its branch cut. The confluent divided-difference limit handles coincident bulk roots. A counterclockwise contour winding estimates the number of zeros inside the complex-energy rectangle, provided the secular function is analytic there and the contour avoids its singular points.
 
 \`\`\`bash
 spherical-ti contour-count --A 1 --B 1 --M 4.75 \

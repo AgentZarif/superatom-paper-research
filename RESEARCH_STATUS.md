@@ -787,3 +787,25 @@ Toolkit version 0.11.0 separates the complex divided-difference secular function
 
 This extends the analytic contour domain through a removable repeated-root basis degeneracy. It does not address the coincident zero-wave-number corner, and the contour winding remains a finite-resolution numerical estimate without a rigorous phase-variation bound.
 
+
+
+## Checkpoint 039 — remove individual square-root branch jumps (2026-12-16)
+
+The first q=1 contour attempt correctly returned a stable integer winding of zero but failed the phase-resolution check: adjacent phase steps approached \(\pi\) along the real-negative part of the contour. This exposed a distinct branch issue not cured by dividing by the bulk-root difference alone.
+
+For a sign flip \(k_i\mapsto-k_i\), the raw two-root determinant transforms as \(D\mapsto(-1)^{\ell_a}D\), where \(\ell_a\) is the first spherical-Bessel order in the sector. The product \((k_0k_1)^{\ell_a}\) transforms by the same factor. Therefore the contour secular function is now
+
+\[
+\widehat G(E)=\frac{D(E)}
+{(k_1^2-k_0^2)(k_0k_1)^{\ell_a}}.
+\]
+
+This removes the individual principal-square-root sign changes while retaining symmetry under exchange of the two unordered bulk roots. At a repeated root, the analytic confluent divided difference is divided by \(x^{\ell_a}\), \(x=k^2\). The \(E=\pm M\) band-edge points are still excluded.
+
+Numerical diagnosis at q=1, \(R=1.5\), \(E\)-rectangle \([-0.1,0.1]\times i[-0.05,0.05]\), sector \((j,P)=(1/2,-1)\):
+- Before the Bessel-order factor, the maximum adjacent phase step was \(3.13968\) rad at 256 points per side.
+- After the factor, the maximum phase steps at 32, 64, 128, and 256 points per side are approximately \(0.02128\), \(0.01064\), \(0.00532\), and \(0.00266\) rad.
+- The winding stays zero at each resolution, consistent with the selected q=1 small-window no-zero result.
+
+Added an explicit regression for this phase continuity and bumped the package to 0.12.0. This is a numerical branch-regularity check; the contour winding is still not certified because finite sampling has no rigorous phase-variation bound.
+

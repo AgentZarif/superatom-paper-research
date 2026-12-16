@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 
 @dataclass(frozen=True)
@@ -338,12 +338,14 @@ def argument_principle_study(
 ) -> dict:
     """Estimate an energy-root count from the winding of a complex secular function.
 
-    The function uses G(E)=D(E)/(k_2^2-k_1^2), where D is the raw hard-wall
-    determinant. Dividing by the root separation makes G invariant under
-    swapping the two bulk roots. The confluent divided-difference formula
-    analytically continues G through bulk-root coalescence when the common
-    k is nonzero. A rectangular contour must still exclude k_i=0 points.
-    This is a sampled argument-principle diagnostic, not a certified zero count.
+    The function uses the branch-regularized secular function
+    G(E)=D(E)/[(x_2-x_1)(k_0 k_1)^la], where x_i=k_i^2 and la is the first
+    spherical-Bessel order. The root-separation factor removes root-swap
+    ambiguity; the k-product factor removes individual square-root sign
+    changes. The confluent divided-difference formula analytically continues
+    this function through bulk-root coalescence when k is nonzero. A
+    rectangular contour must still exclude k_i=0 points. This is a sampled
+    argument-principle diagnostic, not a certified zero count.
     """
     j2, p = _sector(j, parity)
     try:
@@ -422,15 +424,28 @@ def argument_principle_study(
                 float(min(abs(k_squared[0]), abs(k_squared[1]))),
             )
             root_difference = k_squared[1] - k_squared[0]
+            la = _exact.sector_case(j2, p)[0]
             if separation <= 1e-5:
-                # The divided difference is analytic at coalescence. Use its
-                # derivative limit to avoid cancellation in D/(x_2-x_1).
-                value = _exact._confluent_divided_difference(
+                # The divided difference is analytic at coalescence. Its
+                # coincident-root branch factor is (k^2)^la.
+                common_k_squared = 0.5 * (k_squared[0] + k_squared[1])
+                divided_difference = _exact._confluent_divided_difference(
                     energy, j2, p, model.M, model.A, model.B, r,
-                    0.5 * (k_squared[0] + k_squared[1]),
+                    common_k_squared,
                 )
+                branch_factor = common_k_squared**la
             else:
-                value = complex(determinant / root_difference)
+                # The raw determinant also changes by (-1)^la if an
+                # individual principal sqrt(k_i^2) changes sign. Divide by
+                # (k_0 k_1)^la to obtain a branch-independent analytic factor.
+                wave_numbers = np.sqrt(k_squared)
+                branch_factor = (wave_numbers[0] * wave_numbers[1])**la
+                divided_difference = determinant / root_difference
+            if abs(branch_factor) <= 1e-280:
+                raise FloatingPointError(
+                    "branch-regularization factor is zero or numerically singular"
+                )
+            value = complex(divided_difference / branch_factor)
             if not (math.isfinite(value.real) and math.isfinite(value.imag)):
                 raise FloatingPointError("complex secular determinant is non-finite on the contour")
             secular_values.append(value)
@@ -490,11 +505,13 @@ def argument_principle_study(
             "imaginary_min": -height, "imaginary_max": height,
             "orientation": "counterclockwise",
         },
-        "secular_function": "G(E)=D(E)/(k_2^2-k_1^2), symmetric under exchange of the two bulk roots",
+        "secular_function": "G(E)=D(E)/[(x_2-x_1)(k_0*k_1)^la], with la the first spherical-Bessel order; invariant under root exchange and individual k_i sign changes",
         "excluded_singular_points": [
             {"real": point.real, "imaginary": point.imag}
             for point in singular_points
         ],
+        "radial_bessel_order": _exact.sector_case(j2, p)[0],
+        "regularized_individual_sqrt_branch_changes": True,
         "regularized_bulk_root_coalescence_points": [
             {"real": point.real, "imaginary": point.imag}
             for point in coalescence_points
@@ -511,7 +528,7 @@ def argument_principle_study(
         },
         "warnings": [
             "This is a discretized contour-phase estimate of the argument principle, not interval arithmetic or a certified root count.",
-            "The divided-difference continuation regularizes bulk-root coalescence points when k is nonzero; k_i=0 band-edge singular points are excluded from the contour.",
+            "The divided-difference continuation regularizes bulk-root coalescence points; division by (k_0*k_1)^la removes individual square-root sign changes. k_i=0 band-edge singular points remain excluded.",
             "A stable integer across sampled contour resolutions does not provide a rigorous bound on unresolved phase variation between contour points.",
         ],
     }

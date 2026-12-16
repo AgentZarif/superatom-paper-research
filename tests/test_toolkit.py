@@ -459,6 +459,24 @@ class ToolkitTests(unittest.TestCase):
             [{"real": 0.0, "imaginary": 0.0}, {"real": -0.0, "imaginary": -0.0}],
         )
         self.assertFalse(result["summary"]["is_certified"])
+        self.assertLess(
+            max(row["maximum_absolute_phase_step_radians"] for row in result["resolution_results"]),
+            0.1,
+        )
+
+    def test_argument_principle_removes_individual_square_root_sign_jump(self):
+        critical = TIModel(A=1.0, B=1.0, M=0.25)
+        result = argument_principle_study(
+            critical, 0.5, -1, 1.5, -0.1, 0.1,
+            imaginary_height=0.05, contour_resolutions=(32, 64, 128, 256),
+        )
+        phase_steps = [
+            row["maximum_absolute_phase_step_radians"]
+            for row in result["resolution_results"]
+        ]
+        self.assertTrue(all(step < 0.1 for step in phase_steps), phase_steps)
+        self.assertEqual(result["summary"]["winding_counts"], [0, 0, 0, 0])
+        self.assertTrue(result["regularized_individual_sqrt_branch_changes"])
 
     def test_complex_confluent_divided_difference_matches_nearby_roots(self):
         from superatom_ti import _exact
