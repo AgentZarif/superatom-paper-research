@@ -1,4 +1,4 @@
-# Research status — 2026-12-08
+# Research status — updated 2026-12-16
 
 ## Project and current gate
 
@@ -31,10 +31,10 @@ The lattice audit at q=19 gives xi/R0 = q/2 = 9.5; the crossing radii are not la
 
 Spherical hard-wall quantisation, finite-size gap closures, and lattice/penetration-depth limitations already have direct prior literature. The current zero-mode fold analysis is a candidate mathematical refinement, not an established novel PRB contribution. No novelty or acceptance claim is made.
 
-## Milestone 016 — reusable audit utility (2026-12-16)
+## Additional audit utility (2026-12-16; unnumbered)
 
-A standard-library CLI now checks the archived zero-mode JSON for parameter identities, normalized-radius arithmetic, determinant residuals, finite-difference error arithmetic, and grid-refinement trends. Usage and scope are documented in `tools/README.md`; unit tests are in `tests/test_superatom_audit.py`. The implementation is an audit/reporting aid, not a solver or independent scientific validation. The tests have been authored but were not executed during this milestone; see `docs/MILESTONE_016.md` for the exact next gate.
+A standard-library CLI was added to check internal arithmetic consistency in the archived single-parameter zero-mode JSON. It is a convenience validator only. It does not search for roots, establish completeness of the root list, rerun the eigensolvers, or validate the full research archive. Its unit tests were authored but have not been executed in this environment.
 
 ## Repository completeness
 
-This GitHub bootstrap currently contains documentation only. The complete source tree, including binary NPZ, PKL, and PNG files, is preserved in the downloadable `superatom-paper-research-full.bundle`. See `docs/GITHUB_IMPORT.md` for the one-time complete import steps. Files mentioned in Checkpoints 007–014 but absent from the mounted snapshot are explicitly listed in `docs/REPOSITORY_IMPORT_AUDIT.md`; they must be recreated before being treated as reproducible artifacts.
+This GitHub repository contains a partial bootstrap: documentation, selected TI solver files, a zero-mode verification script, and the added audit utility. It is not the complete 59-file source tree. The complete source tree, including binary NPZ, PKL, and PNG files, is preserved in the `superatom-paper-research-full.bundle`. See `docs/GITHUB_IMPORT.md` for the one-time complete import steps. Files mentioned in Checkpoints 007–014 but absent from the mounted snapshot are explicitly listed in `docs/REPOSITORY_IMPORT_AUDIT.md`; they must be recreated before being treated as reproducible artifacts.
