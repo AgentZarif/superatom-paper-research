@@ -646,3 +646,19 @@ This yields 324 magnitude-identity comparisons. An explicit near-critical case \
 
 The expanded validation checks the mathematical branch condition and numerical boundary of the signed formula; it does not extend support through \(q=1\), real-root branches, or the coincident zero-wave-number corner. It is not a root-completeness proof.
 
+
+
+### Checkpoint 034 — multi-q benchmark and CI record
+
+The multi-q signed-determinant benchmark passed in CI run **49729446365** (all four jobs successful).
+
+- **324/324** signed/absolute residual comparisons passed.
+- Tested \(q=\{1.001,1.1,2,4,19,50\}\), \(j=\{1/2,3/2,7/2\}\), both parities, radii \(\{0.8,1.7,3.0\}\), and energies \(E=0,\pm0.25\sqrt{q-1}\) with \(A=B=1\), \(M=q/4\).
+- Maximum absolute magnitude difference: **0.0**; maximum relative magnitude difference: **0.0** in the recorded double-precision comparisons.
+- Minimum relative bulk-root separation over the accepted test set: **0.054744862800052384**, comfortably above the signed evaluator's \(10^{-5}\) near-confluence cutoff.
+- At \(q=1.000000000001\), the evaluator rejected the near-confluent point with the intended \`relative bulk-root separation <= 1e-5\` message.
+
+All three package matrices passed **35/35** tests on Python 3.10, 3.11, and 3.12. The historical-source job passed core **16/16** and upgrades **10/10**, as well as the confluent determinant and finite-difference operator-equivalence checks.
+
+Aggregate machine-readable summary: \`research_data/signed_determinant_regimes_summary.json\`. Running \`research_code/verify_signed_determinant_regimes.py\` writes the full 324-case detail file locally.
+

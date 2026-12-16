@@ -1,0 +1,63 @@
+{
+  "status": "PASS",
+  "date": "2026-12-16",
+  "toolkit_version": "0.9.0",
+  "ci_run": {
+    "id": 49729446365,
+    "url": "https://github.com/AgentZarif/superatom-paper-research/actions/runs/49729446365",
+    "conclusion": "success",
+    "package_tests_per_python_version": "35/35",
+    "python_versions": [
+      "3.10",
+      "3.11",
+      "3.12"
+    ],
+    "historical_core_tests": "16/16",
+    "historical_upgrade_tests": "10/10"
+  },
+  "test_design": {
+    "model_parameters": "A=B=1, M=q/4",
+    "q_values": [
+      1.001,
+      1.1,
+      2,
+      4,
+      19,
+      50
+    ],
+    "j_values": [
+      0.5,
+      1.5,
+      3.5
+    ],
+    "parities": [
+      -1,
+      1
+    ],
+    "energies": "0 and +/- 0.25*sqrt(q-1)",
+    "radii": [
+      0.8,
+      1.7,
+      3
+    ],
+    "case_count": 324
+  },
+  "identity_result": {
+    "passed_cases": 324,
+    "failed_cases": 0,
+    "max_absolute_magnitude_difference": 0,
+    "max_relative_magnitude_difference": 0,
+    "minimum_relative_bulk_root_separation": 0.054744862800052384
+  },
+  "near_critical_rejection": {
+    "q": 1.000000000001,
+    "status": "expected_rejection",
+    "reason": "signed residual is unavailable in the near-confluent regime (relative bulk-root separation <= 1e-5)"
+  },
+  "interpretation": {
+    "claim": "The signed residual magnitude matched the existing non-negative residual at all 324 selected points across the tested q>1 complex-conjugate-root regimes.",
+    "limitation": "This does not validate real-root, confluent, or coincident zero-wave-number branches, and does not establish complete root counts."
+  },
+  "reproduction": "python research_code/verify_signed_determinant_regimes.py",
+  "full_case_output_generated_by_reproduction_script": "research_data/signed_determinant_regimes_example.json"
+}
