@@ -48,10 +48,10 @@ def _fd_args(parser: argparse.ArgumentParser) -> None:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="spherical-ti",
+        prog="superatom-ti",
         description="Numerical hard-wall spherical topological-insulator toolkit",
     )
-    parser.add_argument("--version", action="version", version=f"spherical-ti {__version__}")
+    parser.add_argument("--version", action="version", version=f"superatom-ti {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
 
     info = commands.add_parser("info", help="show model scope and numerical limitations")
