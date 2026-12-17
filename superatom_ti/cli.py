@@ -1,4 +1,4 @@
-"""Command-line interface for the Spherical TI Toolkit."""
+"""Command-line interface for the Superatom TI Toolkit."""
 from __future__ import annotations
 
 import argparse
@@ -49,7 +49,7 @@ def _fd_args(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="superatom-ti",
-        description="Numerical hard-wall spherical topological-insulator toolkit",
+        description="Superatom TI Toolkit for the continuum spherical hard-wall topological-insulator model",
     )
     parser.add_argument("--version", action="version", version=f"superatom-ti {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -220,13 +220,13 @@ def _emit(result: dict) -> None:
 
 def _info(args: argparse.Namespace) -> None:
     _emit({
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
         "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
         "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; bracket-check is a local sign-change check, not a complete root count",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
-        "prior_art_warning": "The arbitrary-j spherical hard-wall spectrum is known in the literature; reproducing it is not by itself a novelty claim.",
+        "model_scope_warning": "This package implements the ideal continuum spherical hard-wall TI model only; it is not a general material or boundary-condition simulator.",
     })
 
 
@@ -234,7 +234,7 @@ def _residual(args: argparse.Namespace) -> None:
     model = TIModel(args.A, args.B, args.M)
     value = determinant_residual(model, args.energy, args.j, args.parity, args.radius)
     _emit({
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "model": model.to_dict(),
         "point": {"energy": args.energy, "j": args.j, "parity": args.parity, "radius": args.radius},
         "normalized_determinant_residual": value,
