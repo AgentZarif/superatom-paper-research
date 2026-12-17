@@ -296,6 +296,8 @@ def execute_config(config: Mapping[str, Any]) -> dict:
     except (TypeError, ValueError) as exc:
         raise WorkflowConfigError(f"configuration must contain only finite JSON values: {exc}") from exc
 
+    energy_unit = units["energy"]
+    length_unit = units["length"]
     calculation_results = []
     for item in normalized["calculations"]:
         try:
@@ -340,8 +342,6 @@ def execute_config(config: Mapping[str, Any]) -> dict:
                 f"calculation {item['id']!r} ({item['operation']}) failed: {exc}"
             ) from exc
 
-    energy_unit = units["energy"]
-    length_unit = units["length"]
     report = {
         "schema": RESULT_SCHEMA,
         "schema_version": RESULT_SCHEMA_VERSION,
