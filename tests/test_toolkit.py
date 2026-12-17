@@ -542,6 +542,10 @@ class ToolkitTests(unittest.TestCase):
             result["basis"]["ordering"],
             "(a(r_1), b(r_1), a(r_2), b(r_2), ...)",
         )
+        self.assertIn("degenerate", result["basis"]["degeneracy_note"])
+        self.assertEqual(
+            result["grid"]["radius_unit"], "same unit as the radius input"
+        )
         h = result["grid"]["spacing"]
         state = result["states"][0]
         self.assertEqual(len(state["component_a"]), 80)
