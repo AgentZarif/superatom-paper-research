@@ -183,6 +183,77 @@
               "object",
               "number"
             ]
+          },
+          "model": {
+            "type": "object",
+            "required": [
+              "parameters",
+              "dimensionless",
+              "units"
+            ],
+            "properties": {
+              "parameters": {
+                "type": "object",
+                "required": [
+                  "A",
+                  "B",
+                  "M"
+                ],
+                "properties": {
+                  "A": {
+                    "type": "number"
+                  },
+                  "B": {
+                    "type": "number"
+                  },
+                  "M": {
+                    "type": "number"
+                  }
+                }
+              },
+              "dimensionless": {
+                "type": "object",
+                "required": [
+                  "q_4BM_over_A2"
+                ],
+                "properties": {
+                  "q_4BM_over_A2": {
+                    "type": "number"
+                  }
+                }
+              },
+              "units": {
+                "type": "object",
+                "required": [
+                  "energy",
+                  "length",
+                  "A",
+                  "B",
+                  "M",
+                  "radius"
+                ],
+                "properties": {
+                  "energy": {
+                    "type": "string"
+                  },
+                  "length": {
+                    "type": "string"
+                  },
+                  "A": {
+                    "type": "string"
+                  },
+                  "B": {
+                    "type": "string"
+                  },
+                  "M": {
+                    "type": "string"
+                  },
+                  "radius": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }
