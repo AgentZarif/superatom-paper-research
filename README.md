@@ -97,7 +97,7 @@ print(report["status"])
 print(report["candidates"])
 ```
 
-A complete runnable script is provided at [examples/quickstart.py](examples/quickstart.py). The full user guide and API details are in [docs/TOOL_GUIDE.md](docs/TOOL_GUIDE.md).
+A complete runnable script is provided at [examples/quickstart.py](examples/quickstart.py). The full user guide and API details are in [docs/TOOL_GUIDE.md](docs/TOOL_GUIDE.md). The software-only development direction is recorded in [docs/SOFTWARE_ROADMAP.md](docs/SOFTWARE_ROADMAP.md).
 
 ## Available calculations
 
