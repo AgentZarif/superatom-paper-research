@@ -99,6 +99,16 @@ print(report["candidates"])
 
 A complete runnable script is provided at [examples/quickstart.py](examples/quickstart.py). The full user guide and API details are in [docs/TOOL_GUIDE.md](docs/TOOL_GUIDE.md). The software-only development direction is recorded in [docs/SOFTWARE_ROADMAP.md](docs/SOFTWARE_ROADMAP.md).
 
+## Reproducible researcher workflows
+
+For a multi-step study, describe several calculations in one JSON configuration and run them together:
+
+```bash
+superatom-ti run-config examples/research_study.json --output results/study.json
+```
+
+The report records the normalized input, a SHA-256 configuration fingerprint, software/runtime versions, model parameters, researcher-supplied energy and length units, and every calculation result. See [Researcher workflows](docs/RESEARCHER_WORKFLOWS.md) for the configuration contract, result structure, and unit conventions. Unit strings are metadata only; the software does not convert parameter values.
+
 ## Available calculations
 
 - Exact normalized Bessel-determinant residual evaluation.
@@ -143,6 +153,7 @@ Read the warnings included in each JSON result and the detailed limitations in t
 - `tests/` — package regression tests.
 - `examples/` — runnable examples.
 - `docs/TOOL_GUIDE.md` — installation, commands, API, and numerical limitations.
+- `docs/RESEARCHER_WORKFLOWS.md` and `docs/schemas/` — reproducible study configuration and result schemas.
 - `research_code/`, `research_data/`, and `docs/AUDIT_*.md` — preserved historical verification and research records; these are not required to use the package.
 - `code/` — compatibility files for historical source scripts.
 
