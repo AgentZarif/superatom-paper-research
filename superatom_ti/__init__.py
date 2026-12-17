@@ -36,3 +36,17 @@ __all__ = [
     "scan_sign_change_candidates",
     "validate_installation",
 ]
+
+from .workflow import (
+    RESULT_SCHEMA,
+    RESULT_SCHEMA_VERSION,
+    WorkflowConfigError,
+    execute_config,
+)
+
+__all__ += [
+    "RESULT_SCHEMA",
+    "RESULT_SCHEMA_VERSION",
+    "WorkflowConfigError",
+    "execute_config",
+]
