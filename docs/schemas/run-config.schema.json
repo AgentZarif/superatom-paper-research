@@ -114,11 +114,31 @@
               "convergence",
               "compare",
               "stability",
-              "contour_count"
+              "contour_count",
+              "fd_eigensystem"
             ]
           },
           "parameters": {
             "type": "object"
+          },
+          "model_overrides": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "A": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "B": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "M": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
           }
         },
         "allOf": [
@@ -633,6 +653,66 @@
                         "maximum": 100000
                       },
                       "minItems": 2
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "fd_eigensystem"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 5000
+                    },
+                    "max_states": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 512
                     }
                   },
                   "required": [
