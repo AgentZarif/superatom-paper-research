@@ -36,8 +36,11 @@ For real order, complex conjugation relates the reflected zero set of this equat
 
 The NIST Digital Library of Mathematical Functions (DLMF), §10.21(ix), has a dedicated subsection titled “Zeros of \(J_0(z)-iJ_1(z)\) and \(J_n(z)-iJ_{n+1}(z)\).” It directs readers to Synolakis (1988), MacDonald (1989, 1997), and Ikebe et al. (1993). DLMF §10.75(iii) also records MacDonald's numerical tabulation of zeros of \(J_0-iJ_1\).
 
+An especially direct earlier study is S. Tadepalli and C. E. Synolakis (1994), “Roots of \(f(z)=J_\gamma(z)\pm iJ_{\gamma+1}(z)\) and the evaluation of integrals with cylindrical function kernels,” *Quarterly of Applied Mathematics* **52**(1), 103–112, [DOI: 10.1090/qam/1262322](https://doi.org/10.1090/qam/1262322). Its available abstract explicitly takes \(\gamma\) to be a natural number, proves the corresponding upper/lower half-plane exclusion for the two sign choices, and reports roots and plots for selected orders. Therefore integer-order half-plane localization and selected root calculations are already in the literature. The abstract does not claim the same result for half-integer order.
+
 Relevant references include:
 
+- S. Tadepalli and C. E. Synolakis, “Roots of \\(f(z)=J_\\gamma(z)\\pm iJ_{\\gamma+1}(z)\\) and the evaluation of integrals with cylindrical function kernels,” *Quarterly of Applied Mathematics* **52**(1) (1994), 103–112, [DOI: 10.1090/qam/1262322](https://doi.org/10.1090/qam/1262322).
 - C. E. Synolakis, “On the roots of \(f(z)=J_0(z)-iJ_1(z)\),” *Quarterly of Applied Mathematics* **46** (1988), 105–107.
 - D. A. MacDonald, “The roots of \(J_0(z)-iJ_1(z)=0\),” *Quarterly of Applied Mathematics* **47** (1989), 375–378.
 - D. A. MacDonald, “On the computation of zeroes of \(J_n(z)-iJ_{n+1}(z)=0\),” *Quarterly of Applied Mathematics* **55** (1997), 623–633.
