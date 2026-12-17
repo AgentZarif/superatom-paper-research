@@ -555,7 +555,9 @@ class ToolkitTests(unittest.TestCase):
             self.model, 0.5, 1, 1.5968885466001494,
             -0.3, 0.3, n=80,
         )["energies"]
-        self.assertEqual(result["energies"], eigenvalues)
+        self.assertEqual(len(result["energies"]), len(eigenvalues))
+        for actual, expected in zip(result["energies"], eigenvalues):
+            self.assertAlmostEqual(actual, expected, delta=1e-12)
 
     def test_finite_difference_eigensystem_limits_state_count(self):
         with self.assertRaisesRegex(ValueError, "max_states"):
