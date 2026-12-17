@@ -1,4 +1,4 @@
-"""Spherical hard-wall topological-insulator toolkit."""
+"""Python interface to the Superatom spherical hard-wall TI toolkit."""
 from .api import (
     TIModel,
     argument_principle_study,

@@ -3,17 +3,47 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "spherical-ti-toolkit"
-version = "0.12.0"
-description = "Numerical tools for the continuum spherical hard-wall topological-insulator model"
+name = "superatom-ti-toolkit"
+version = "0.13.0"
+description = "Python and command-line tools for the continuum spherical hard-wall topological-insulator model"
 readme = "README.md"
 requires-python = ">=3.10"
+license = {file = "LICENSE"}
+authors = [
+  {name = "Hasanul H. Zarif"},
+]
+keywords = [
+  "computational-physics",
+  "topological-insulators",
+  "spherical-geometry",
+  "eigenvalue-problems",
+  "numerical-analysis",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Mathematics",
+]
 dependencies = [
   "numpy>=1.26",
   "scipy>=1.11",
 ]
 
+[project.urls]
+Repository = "https://github.com/AgentZarif/superatom-paper-research"
+Documentation = "https://github.com/AgentZarif/superatom-paper-research/blob/main/docs/TOOL_GUIDE.md"
+Issues = "https://github.com/AgentZarif/superatom-paper-research/issues"
+
 [project.scripts]
+superatom-ti = "superatom_ti.cli:main"
+# Backwards-compatible command name retained for existing users.
 spherical-ti = "superatom_ti.cli:main"
 
 [tool.setuptools]

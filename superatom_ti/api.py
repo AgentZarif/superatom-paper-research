@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 
 @dataclass(frozen=True)
@@ -178,7 +178,7 @@ def validate_sign_change_bracket(
         status = "no_sign_change_detected"
 
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "status": status,
         "scan_variable": scan_variable,
@@ -300,7 +300,7 @@ def scan_sign_change_candidates(
             deduplicated[-1] = item
 
     return {
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "status": (
             "sampled_sign_changing_candidates_found" if deduplicated
             else "no_sampled_sign_changes_or_grid_zeros"
@@ -494,7 +494,7 @@ def argument_principle_study(
         else "contour_resolution_or_clearance_requires_review"
     )
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "status": status,
         "model": model.to_dict(),
@@ -733,7 +733,7 @@ def scan_zero_modes(model: TIModel, j: float, parity: int, radius_min: float,
             "deduplicated_candidates": len(candidates), "is_certified": False,
         }
     return {
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "status": "candidates_found" if candidates else "no_candidate_within_tolerance",
         "search_type": "adaptive_multiresolution_local_minimum_non_certified" if strategy == "adaptive" else "finite_grid_local_minimum_non_certified",
         "model": model.to_dict(), "sector": {"j": j2 / 2, "parity": p},
@@ -814,7 +814,7 @@ def scan_zero_mode_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         for report in reports
     ]
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "status": overall_status,
         "model": model.to_dict(),
@@ -882,7 +882,7 @@ def scan_energy_levels(model: TIModel, j: float, parity: int, radius: float,
             "deduplicated_candidates": len(candidates), "is_certified": False,
         }
     return {
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "status": "candidates_found" if candidates else "no_candidate_within_tolerance",
         "search_type": "adaptive_multiresolution_local_minimum_non_certified" if strategy == "adaptive" else "finite_grid_local_minimum_non_certified",
         "model": model.to_dict(), "sector": {"j": j2 / 2, "parity": p},
@@ -1031,7 +1031,7 @@ def resolution_stability_study(
     max_abs_shift = max(shifts_all, default=0.0) if counts_stable and not all_empty else None
 
     return {
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "status": status, "model": model.to_dict(),
         "sector": {"j": j2 / 2.0, "parity": p},
         "scan": {
@@ -1115,7 +1115,7 @@ def finite_difference_levels(model: TIModel, j: float, parity: int, radius: floa
     )
     energies = [float(x) for x in np.asarray(values, dtype=float)]
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "method": "independent_radial_finite_difference",
         "status": "levels_found" if energies else "no_levels_in_window",
@@ -1193,7 +1193,7 @@ def convergence_study(model: TIModel, j: float, parity: int, radius: float,
         status = "converged_grid_comparison"
 
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "status": status,
         "method": "independent_radial_finite_difference",
@@ -1334,7 +1334,7 @@ def compare_spectra(model: TIModel, j: float, parity: int, radius: float,
         agreement = "level_counts_do_not_match"
 
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "status": status,
         "agreement": agreement,
@@ -1464,7 +1464,7 @@ def compare_sector_family(model: TIModel, sectors: Sequence[tuple[float, int]],
         "status_counts": status_counts,
     }
     return {
-        "tool": "spherical-ti-toolkit",
+        "tool": "superatom-ti-toolkit",
         "tool_version": __version__,
         "status": overall_status,
         "counts_agree_in_all_sectors": mismatch_count == 0,
@@ -1540,7 +1540,7 @@ def validate_installation() -> dict:
         "passed": scan_ok, "recovered_radii": recovered, "expected_radii": list(known),
     })
     return {
-        "tool": "spherical-ti-toolkit", "tool_version": __version__,
+        "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "status": "PASS" if all(x["passed"] for x in checks) else "FAIL",
         "checks": checks,
         "scope": "Smoke tests validate selected software benchmarks, not global spectral completeness.",

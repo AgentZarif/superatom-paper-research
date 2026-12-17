@@ -1,0 +1,6 @@
+include README.md
+include LICENSE
+include CITATION.cff
+include docs/TOOL_GUIDE.md
+include docs/SOFTWARE_ROADMAP.md
+recursive-include examples *.py

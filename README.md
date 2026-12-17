@@ -1,193 +1,164 @@
-# Spherical TI Toolkit
+# Superatom TI Toolkit
 
-A Python tool for exploring the **continuum spherical hard-wall topological-insulator (TI) model**, with an exact radial quantization residual and numerical candidate searches.
+**Superatom TI Toolkit** is an installable Python package and command-line application for numerical calculations in the continuum spherical hard-wall topological-insulator (TI) model.
 
-This repository also preserves a broader research archive. The historical spherical-jellium/SOC calculations and the spherical-TI calculations are distinct physical models; the toolkit currently implements only the spherical-TI model.
+It is designed to be used as a tool: run calculations from the terminal, call the same numerical routines from Python, and exchange machine-readable JSON results with other software.
 
-## Install and run
+> **Model scope:** the maintained package implements the continuum spherical hard-wall TI model. The historical spherical-jellium/SOC research archive in this repository is a different physical model and is not implemented by this toolkit.
 
-Requires Python 3.10+.
+## Install
 
-\`\`\`bash
+Python 3.10 or newer is required. From a clone of this repository:
+
+```bash
+git clone https://github.com/AgentZarif/superatom-paper-research.git
+cd superatom-paper-research
+python -m pip install .
+```
+
+Check the installation:
+
+```bash
+superatom-ti --version
+superatom-ti info
+superatom-ti validate
+```
+
+The previous `spherical-ti` command remains available as a backwards-compatible alias.
+
+For development, install an editable copy instead:
+
+```bash
 python -m pip install -e .
-spherical-ti --version
-spherical-ti validate
-\`\`\`
+python -m unittest discover -s tests -v
+```
 
-Evaluate the exact normalized determinant residual at a known \(j=1/2\), zero-energy radius:
+## First calculation
 
-\`\`\`bash
-spherical-ti residual --A 1 --B 1 --M 4.75 --energy 0 \\
-  --j 0.5 --parity 1 --radius 1.5968885466001494
-\`\`\`
+Evaluate the normalized determinant residual at a specified energy, angular-momentum sector, and radius:
+
+```bash
+superatom-ti residual --A 1 --B 1 --M 4.75 \
+  --energy 0 --j 0.5 --parity 1 --radius 1.5968885466001494
+```
 
 Search a radius interval for candidate zero modes:
 
-\`\`\`bash
-spherical-ti zero-modes --A 1 --B 1 --M 4.75 \\
-  --j 0.5 --parity 1 --radius-min 1.3 --radius-max 2.2 \\
+```bash
+superatom-ti zero-modes --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --radius-min 1.3 --radius-max 2.2 \
   --samples 801 --tolerance 1e-7
-\`\`\`
-
-The CLI emits JSON. The equivalent Python API is available from \`superatom_ti\`. Scans default to \`--strategy adaptive\`, which uses up to eight times the requested base samples and locally contracts detected candidate brackets. Set \`--max-samples\` to control the scout-grid budget or \`--strategy grid\` to reproduce the former fixed-grid scan.
-
-An independent radial finite-difference spectrum and convergence check are also available:
-
-\`\`\`bash
-spherical-ti fd-spectrum --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
-  --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 --n 240
-
-spherical-ti converge --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
-  --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 --grids 80 160 320
-
-\`\`\`
-
-Cross-check the exact determinant against the independent radial solver:
-
-\`\`\`bash
-spherical-ti compare --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \\
-  --radius 1.5968885466001494 --energy-min -0.3 --energy-max 0.3 \\
-  --grids 80 160 320 --exact-samples 401
-\`\`\`
-
-Validate the signed determinant identity at several (q>1) values and check near-confluent rejection:
-
-```bash
-python research_code/verify_signed_determinant_regimes.py
 ```
 
-Validate the signed determinant identity over a sector/energy/radius test grid:
+Compute a radial finite-difference spectrum:
 
 ```bash
-python research_code/verify_signed_determinant_identity.py
+superatom-ti fd-spectrum --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --radius 1.5968885466001494 \
+  --energy-min -0.3 --energy-max 0.3 --n 240
 ```
 
-Estimate selected-window energy-root counts by the complex argument principle:
-
-\`\`\`bash
-spherical-ti contour-count --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
-  --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8 \
-  --imaginary-height 0.2 --resolutions 32 64 128 256
-\`\`\`
-
-The confluent divided-difference continuation includes bulk-root coalescence points, while the \\((k_0k_1)^{\\ell_a}\\) factor removes individual square-root sign jumps; \\(k_i=0\\) band-edge points remain excluded. This is a sampled contour-winding diagnostic, not a certified count.
-
-Cross-check the contour count against three real-axis / discretized methods over several sphere radii:
+All commands emit JSON to standard output. Save a result with ordinary shell redirection, for example:
 
 ```bash
-python research_code/verify_argument_principle_sweep.py
+superatom-ti zero-modes ... > zero-modes.json
 ```
 
-Cross-check exact residual minima, signed crossings, and the independent finite-difference solver:
+Run `superatom-ti --help` or `superatom-ti COMMAND --help` for the full command reference.
 
-```bash
-python research_code/verify_three_route_root_crosscheck.py
+## Python quick start
+
+The command-line application and Python package use the same maintained API:
+
+```python
+from superatom_ti import TIModel, determinant_residual, scan_zero_modes
+
+model = TIModel(A=1.0, B=1.0, M=4.75)
+
+residual = determinant_residual(
+    model,
+    energy=0.0,
+    j=0.5,
+    parity=+1,
+    radius=1.5968885466001494,
+)
+print("Normalized residual:", residual)
+
+report = scan_zero_modes(
+    model,
+    j=0.5,
+    parity=+1,
+    radius_min=1.3,
+    radius_max=2.2,
+    samples=801,
+    tolerance=1e-7,
+)
+print(report["status"])
+print(report["candidates"])
 ```
 
-Run the same comparison across several angular-momentum/parity sectors:
+A complete runnable script is provided at [examples/quickstart.py](examples/quickstart.py). The full user guide and API details are in [docs/TOOL_GUIDE.md](docs/TOOL_GUIDE.md). The software-only development direction is recorded in [docs/SOFTWARE_ROADMAP.md](docs/SOFTWARE_ROADMAP.md).
 
-\`\`\`bash
-spherical-ti compare-family --A 1 --B 1 --M 4.75 \
-  --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
-  --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8 \
-  --grids 80 160 320 --exact-samples 401
-\`\`\`
+## Available calculations
 
-Scan zero-mode radii across several sectors in one report:
+- Exact normalized Bessel-determinant residual evaluation.
+- Candidate zero-mode searches over a radius interval.
+- Candidate energy-level searches at a fixed radius.
+- An independent radial finite-difference eigensolver.
+- Grid-convergence and exact-versus-finite-difference comparisons.
+- Multi-sector scans and comparisons.
+- Resolution-stability diagnostics.
+- Signed determinant scans and local sign-change refinement on their supported branch.
+- Sampled complex-contour winding diagnostics.
 
-\`\`\`bash
-spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
-  --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
-  --radius-min 1.45 --radius-max 2.10 --samples 401 --tolerance 1e-7
-\`\`\`
+The API exposes these calculations as Python functions, and the CLI returns JSON reports that can be consumed by scripts and other computational packages.
 
-Check whether candidate counts and positions persist as the scout grid is refined:
+## Model definition
 
-\`\`\`bash
-spherical-ti stability-study --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
-  --scan-variable radius --lower 1.45 --upper 2.10 \
-  --samples 401 --sample-budgets 401 1601 3201
-\`\`\`
+The implemented continuum Hamiltonian is
 
-Scan the q=19 radius interval for sampled sign-changing candidates:
-
-\`\`\`bash
-spherical-ti signed-scan --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
-  --scan-variable radius --lower 1.45 --upper 2.10 --samples 801
-\`\`\`
-
-The count includes only crossings detected by the finite grid; it is not a complete root count.
-
-Independently check and refine a candidate bracket where the signed determinant changes sign:
-
-\`\`\`bash
-spherical-ti bracket-check --A 1 --B 1 --M 4.75 --j 0.5 --parity 1 \
-  --scan-variable radius --lower 1.596 --upper 1.598
-\`\`\`
-
-This is restricted to the complex-conjugate bulk-root branch away from the repeated-root limit. It validates a local crossing; it is not a complete root count.
-
-**Start with the [user guide](docs/TOOL_GUIDE.md)** for installation, commands, API usage, and numerical limitations.
-
-## What the tool does
-
-- Evaluates the normalized exact hard-wall determinant residual \(F(E,j,P;A,B,M,R)\).
-- Scans a radius interval for candidate \(E=0\) modes.
-- Scans an energy interval for candidate levels at fixed radius.
-- Refines candidate minima and returns their residuals and grid brackets. Adaptive multiresolution scanning is the default; the original grid-only strategy remains available. Adaptive multiresolution scanning is the default, with the original grid-only strategy retained as an explicit option.
-- Computes an independent radial finite-difference spectrum with a compact banded solver.
-- Compares grid resolutions and reports convergence-order and Richardson diagnostics.
-- Cross-checks exact determinant roots against finite-difference levels, including explicit count-mismatch reporting.
-- Runs the same comparison over a requested family of angular-momentum/parity sectors and separately tallies count mismatches and energy-tolerance disagreements.
-- Scans zero-mode radii across several sectors in one call, retaining each sector's candidates and explicit no-candidate status.
-- Compares candidate counts and ordered positions across adaptive scout-grid budgets; this is a resolution diagnostic, not a completeness proof.
-- Uses a signed determinant component and Brent refinement to validate selected sign-changing candidate brackets in the complex-conjugate bulk-root regime.
-- Scans a finite grid for sign-changing determinant candidates and refines each sampled crossing; even roots and multiple crossings inside one grid cell may be missed.
-- Estimates selected-window energy-root counts from a branch-regularized complex secular determinant using resolution-refined argument-principle winding; these remain numerical diagnostics, not certified counts.
-- Runs smoke checks for known benchmark roots and the confluent repeated-root limit.
-- Produces machine-readable JSON output for reproducible workflows.
-
-## Scientific scope
-
-The implemented Hamiltonian is
-
-\[
+[
 H(\mathbf{k})=(M-B|\mathbf{k}|^2)\tau_z+
 A\tau_x(\boldsymbol{\sigma}\cdot\mathbf{k}),\qquad \hbar=1.
-\]
+]
 
-The arbitrary-\(j\) spherical hard-wall spectrum is prior art; reproducing it is not by itself a novelty claim. Gioia et al., *Physical Review B* **100**, 205417 (2019), DOI: [10.1103/PhysRevB.100.205417](https://doi.org/10.1103/PhysRevB.100.205417), is an important reference point. The current research audits concern parameter-resolved fold thresholds and their mathematical structure, with substantial scope limits.
+The model parameters (A), (B), and (M) must be finite and positive. All parameters and radii must use one consistent unit convention. The dimensionless control parameter is (q=4BM/A^2). A calculation is specified by a positive half-integer total angular momentum (j), parity (P=\pm1), and hard-wall radius (R).
 
-**Do not interpret a finite-grid scan as a completeness proof.** A no-candidate result does not prove the absence of roots. The determinant scans do not certify root counts or uncertainties. The finite-difference solver is a separate discretization whose errors must be assessed through grid refinement; Richardson estimates are not rigorous bounds. The tool does not establish lattice/boundary robustness or material-specific predictions. The global first-fold analysis is certified only for \(j=1/2,3/2,5/2,7/2,9/2\) in the ideal continuum hard-wall model—not for all \(j\). Read the research status and audit documents before using scientific claims.
+## Numerical interpretation and limitations
 
-## Repository map
+This is a numerical calculation package, not a proof engine.
 
-- \`superatom_ti/\` — installable Python package and CLI.
-- \`tests/\` — package tests and regression checks.
-- \`code/ti_exact.py\` — compatibility import for historical source scripts; the maintained backend is \`superatom_ti/_exact.py\`.
-- \`research_code/\`, \`research_data/\`, \`docs/AUDIT_*.md\` — reproducibility scripts, audit evidence, and research history.
-- \`superatom-paper-research-full.zip\` and \`.bundle\` — preserved full historical source archive and Git bundle.
+- Finite-grid scans report numerical candidates; they do not certify complete root counts.
+- A scan with no candidates does not prove that no root exists.
+- Adaptive scans and resolution-stability checks reduce or expose some grid sensitivity but cannot establish completeness.
+- Finite-difference eigenvalues have discretization error. Grid convergence and Richardson estimates are diagnostics, not rigorous error bounds.
+- Sampled contour winding is a numerical diagnostic, not a certified argument-principle count.
+- The ideal continuum hard-wall boundary is not a general material model. The package does not establish lattice/boundary robustness or material-specific predictions.
 
-## Validation
+Read the warnings included in each JSON result and the detailed limitations in the user guide before interpreting numerical output.
 
-\`\`\`bash
+## Repository layout
+
+- `superatom_ti/` — maintained installable package, Python API, and CLI.
+- `tests/` — package regression tests.
+- `examples/` — runnable examples.
+- `docs/TOOL_GUIDE.md` — installation, commands, API, and numerical limitations.
+- `research_code/`, `research_data/`, and `docs/AUDIT_*.md` — preserved historical verification and research records; these are not required to use the package.
+- `code/` — compatibility files for historical source scripts.
+
+## Validate and build
+
+```bash
 python -m unittest discover -s tests -v
-spherical-ti validate
-\`\`\`
+superatom-ti validate
+python -m pip install build
+python -m build --wheel
+```
 
-The regression suite checks selected known roots, method-to-method spectral matching, deliberate count-mismatch handling, and software edge cases. It is not a proof of physical novelty or global spectral completeness.
+The CI workflow runs the test suite, numerical regression checks, command-line smoke tests, and a separate wheel-installation smoke test.
 
-## Licensing and reuse
+## License and citation
 
-The repository is public. The MIT license in `LICENSE` applies only to project source code and documentation authored for this repository by the named copyright holder(s). It does not grant rights to third-party software, historical archive materials, datasets, raw research outputs, manuscripts, figures, images, CAD/STL assets, or other independently licensed content. Those materials remain subject to their own terms or are not licensed by `LICENSE`; check provenance and obtain permission where needed before redistribution.
+The repository's MIT license covers only original source code and documentation authored for this project. It does not automatically license third-party software, historical archive materials, datasets, manuscripts, figures, or other independently licensed assets. Check the relevant provenance and terms before redistribution.
 
-
-## Additional archive-audit utility
-
-The repository also includes `tools/superatom_audit.py`, a standard-library utility for checking arithmetic consistency in the archived zero-mode audit JSON. It is separate from the spherical-TI research toolkit: it does not solve the model, establish root completeness, or independently validate the physics. See [the audit tool guide](tools/README.md) and [its tests](tests/test_superatom_audit.py).
-
-## Repository history and scope
-
-The current branch integrates the research-toolkit checkpoint with the later repository-history corrections from `main`. The toolkit and its research scripts/data are retained; the audit utility is retained as a distinct, limited-scope helper. Historical checkpoint entries describe the state at their recorded dates and should not be read as claims about the current tree. Numerical argument-principle outputs remain sampled diagnostics, not certified root counts. No claim of a novel physical mechanism or submission readiness is made.
-
-The repository-level MIT licence applies only to original source code and documentation authored for this repository. It does not automatically license third-party software, datasets, manuscripts, figures, images, or other independently licensed materials.
+When citing the maintained software, use the repository citation metadata in [CITATION.cff](CITATION.cff). The historical research archive remains available for provenance and reproducibility, but its prior physics investigations are not the software's current development objective.

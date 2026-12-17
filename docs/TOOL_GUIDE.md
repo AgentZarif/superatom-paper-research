@@ -1,4 +1,4 @@
-# Spherical TI Toolkit — user guide
+# Superatom TI Toolkit — user guide
 
 The repository now includes an installable Python package and a command-line program for numerical work with the continuum spherical hard-wall topological-insulator (TI) model. It makes the exact determinant and numerical searches reusable; it is not a proof engine.
 
@@ -14,14 +14,14 @@ source .venv/bin/activate
 # .venv\Scripts\Activate.ps1
 
 python -m pip install --upgrade pip
-python -m pip install -e .
+python -m pip install .
 \`\`\`
 
-The editable install exposes the \`spherical-ti\` command. The package requires NumPy and SciPy. Check the installation with:
+The standard install exposes the `superatom-ti` command. The earlier `spherical-ti` command remains as a backwards-compatible alias. The package requires NumPy and SciPy. Check the installation with:
 
 \`\`\`bash
-spherical-ti --version
-spherical-ti validate
+superatom-ti --version
+superatom-ti validate
 \`\`\`
 
 You can also use \`python -m superatom_ti\`.
@@ -50,7 +50,7 @@ This tool currently covers the continuum TI model only. The spherical-jellium/SO
 ### Evaluate one determinant residual
 
 \`\`\`bash
-spherical-ti residual --A 1 --B 1 --M 4.75 --energy 0 \\
+superatom-ti residual --A 1 --B 1 --M 4.75 --energy 0 \\
   --j 0.5 --parity 1 --radius 1.5968885466001494
 \`\`\`
 
@@ -59,7 +59,7 @@ The JSON output includes the normalized determinant residual. A value close to z
 ### Scan for zero-energy radii
 
 \`\`\`bash
-spherical-ti zero-modes --A 1 --B 1 --M 4.75 \\
+superatom-ti zero-modes --A 1 --B 1 --M 4.75 \\
   --j 0.5 --parity 1 --radius-min 1.3 --radius-max 2.2 \\
   --samples 801 --tolerance 1e-7
 \`\`\`
@@ -69,7 +69,7 @@ The result lists candidate radii, residuals, and the local grid brackets used in
 ### Scan an energy interval at fixed radius
 
 \`\`\`bash
-spherical-ti spectrum --A 1 --B 1 --M 4.75 \\
+superatom-ti spectrum --A 1 --B 1 --M 4.75 \\
   --j 0.5 --parity 1 --radius 1.7 \\
   --energy-min -5 --energy-max 5 --samples 2400 --tolerance 1e-7
 \`\`\`
@@ -79,7 +79,7 @@ This returns local minima whose residual is below the requested tolerance. Narro
 ### Compute an independent finite-difference spectrum
 
 \`\`\`bash
-spherical-ti fd-spectrum --A 1 --B 1 --M 4.75 \\
+superatom-ti fd-spectrum --A 1 --B 1 --M 4.75 \\
   --j 0.5 --parity 1 --radius 1.5968885466001494 \\
   --energy-min -0.3 --energy-max 0.3 --n 240
 \`\`\`
@@ -89,7 +89,7 @@ This constructs the radial Hamiltonian directly on a finite grid and solves its 
 ### Check grid convergence
 
 \`\`\`bash
-spherical-ti converge --A 1 --B 1 --M 4.75 \\
+superatom-ti converge --A 1 --B 1 --M 4.75 \\
   --j 0.5 --parity 1 --radius 1.5968885466001494 \\
   --energy-min -0.3 --energy-max 0.3 --grids 80 160 320
 \`\`\`
@@ -99,7 +99,7 @@ The command compares sorted levels between grids, reports adjacent differences, 
 ### Scan zero modes across a family of sectors
 
 \`\`\`bash
-spherical-ti zero-mode-family --A 1 --B 1 --M 4.75 \
+superatom-ti zero-mode-family --A 1 --B 1 --M 4.75 \
   --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
   --radius-min 1.45 --radius-max 2.10 --samples 401 --tolerance 1e-7
 \`\`\`
@@ -111,7 +111,7 @@ Each requested (j, parity) sector is passed independently to the existing zero-m
 Use the stability study to check whether candidate counts and positions persist as the adaptive determinant scanner receives larger scout grids:
 
 \`\`\`bash
-spherical-ti stability-study --A 1 --B 1 --M 4.75 \
+superatom-ti stability-study --A 1 --B 1 --M 4.75 \
   --j 0.5 --parity 1 --scan-variable radius \
   --lower 1.45 --upper 2.10 --samples 401 \
   --sample-budgets 401 1601 3201 --position-tolerance 1e-5
@@ -128,7 +128,7 @@ On the branch where the two bulk \(k^2\) roots are a complex-conjugate pair and 
 Use opposite-signed endpoint values to independently refine a local bracket with Brent's method:
 
 \`\`\`bash
-spherical-ti bracket-check --A 1 --B 1 --M 4.75 \
+superatom-ti bracket-check --A 1 --B 1 --M 4.75 \
   --j 0.5 --parity 1 --scan-variable radius \
   --lower 1.596 --upper 1.598
 \`\`\`
@@ -140,7 +140,7 @@ For an energy bracket, use \`--scan-variable energy\`, set \`--lower\` and \`--u
 The signed scan samples the signed determinant on a uniform grid and refines adjacent intervals with opposite endpoint signs using Brent's method:
 
 \`\`\`bash
-spherical-ti signed-scan --A 1 --B 1 --M 4.75 \
+superatom-ti signed-scan --A 1 --B 1 --M 4.75 \
   --j 0.5 --parity 1 --scan-variable radius \
   --lower 1.45 --upper 2.10 --samples 801
 \`\`\`
@@ -160,7 +160,7 @@ G(E)=\frac{D(E)}{(k_2^2-k_1^2)(k_0 k_1)^{\ell_a}},
 where \(D(E)\) is the raw two-root hard-wall determinant and \(\ell_a\) is the first spherical-Bessel order in the sector. The root difference removes root-label ambiguity; the additional \((k_0k_1)^{\ell_a}\) factor cancels sign changes when either principal square root \(k_i=\sqrt{k_i^2}\) crosses its branch cut. The confluent divided-difference limit handles coincident bulk roots. A counterclockwise contour winding estimates the number of zeros inside the complex-energy rectangle, provided the secular function is analytic there and the contour avoids its singular points.
 
 \`\`\`bash
-spherical-ti contour-count --A 1 --B 1 --M 4.75 \
+superatom-ti contour-count --A 1 --B 1 --M 4.75 \
   --j 0.5 --parity 1 --radius 1.5968885466001494 \
   --energy-min -0.8 --energy-max 0.8 --imaginary-height 0.2 \
   --resolutions 32 64 128 256
@@ -171,7 +171,7 @@ The output compares integer winding estimates across several contour resolutions
 ### Compare exact and finite-difference spectra
 
 \`\`\`bash
-spherical-ti compare --A 1 --B 1 --M 4.75 \\
+superatom-ti compare --A 1 --B 1 --M 4.75 \\
   --j 0.5 --parity 1 --radius 1.5968885466001494 \\
   --energy-min -0.3 --energy-max 0.3 --grids 80 160 320 \\
   --exact-samples 401 --comparison-tolerance 1e-3
@@ -189,7 +189,7 @@ The tool does not invent a complete match when the counts differ. Such cases are
 ### Compare a family of sectors
 
 \`\`\`bash
-spherical-ti compare-family --A 1 --B 1 --M 4.75 \
+superatom-ti compare-family --A 1 --B 1 --M 4.75 \
   --sectors 0.5:-1 0.5:+1 1.5:-1 1.5:+1 \
   --radius 1.5968885466001494 --energy-min -0.8 --energy-max 0.8 \
   --grids 80 160 320 --exact-samples 401
@@ -202,7 +202,7 @@ An overall \`all_sector_counts_matched\` status means the two numerical searches
 ### Inspect the supported functionality
 
 \`\`\`bash
-spherical-ti info
+superatom-ti info
 \`\`\`
 
 All commands emit JSON so results can be saved and consumed by scripts.
@@ -246,7 +246,7 @@ Run:
 
 \`\`\`bash
 python -m unittest discover -s tests -v
-spherical-ti validate
+superatom-ti validate
 python research_code/verify_toolkit_convergence.py
 python research_code/verify_toolkit_spectral_comparison.py
 python research_code/verify_toolkit_sector_family.py

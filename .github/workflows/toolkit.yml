@@ -21,10 +21,34 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-      - name: Install package
+      - name: Build and install wheel
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e .
+          python -m pip install --upgrade pip build
+          python -m build
+          python - <<'PY'
+          from pathlib import Path
+          import tarfile
+
+          sdist = next(Path("dist").glob("*.tar.gz"))
+          with tarfile.open(sdist, "r:gz") as archive:
+              names = [member.name for member in archive.getmembers() if member.isfile()]
+          for required in ("README.md", "LICENSE", "docs/TOOL_GUIDE.md",
+                           "docs/SOFTWARE_ROADMAP.md", "examples/quickstart.py"):
+              assert any(name.endswith(required) for name in names), required
+          assert not any("/research_code/" in name or "/research_data/" in name
+                         for name in names), "historical research archive leaked into sdist"
+          print(f"Source distribution contents verified: {sdist.name}")
+          PY
+          python -m pip install dist/*.whl
+      - name: Smoke-test installed wheel outside the checkout
+        run: |
+          cd /tmp
+          superatom-ti --version
+          spherical-ti --version
+          superatom-ti info | grep -q '"tool": "superatom-ti-toolkit"'
+          superatom-ti validate
+          python -c "from superatom_ti import TIModel, determinant_residual; print(determinant_residual(TIModel(1, 1, 4.75), 0, 0.5, 1, 1.5968885466001494))"
+          python "$GITHUB_WORKSPACE/examples/quickstart.py" > /tmp/superatom-quickstart-output.txt
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
       - name: Run command-line validation
