@@ -6,3 +6,6 @@ include docs/SOFTWARE_ROADMAP.md
 recursive-include examples *.py
 recursive-include docs/schemas *.json
 recursive-include examples *.json
+include docs/RESEARCHER_WORKFLOWS.md
+include docs/API_REFERENCE.md
+include CHANGELOG.md
