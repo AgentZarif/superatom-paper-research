@@ -24,7 +24,7 @@ _CONFIG_KEYS = {"schema_version", "study", "model", "calculations"}
 _STUDY_KEYS = {"title", "description", "author", "reference", "tags"}
 _MODEL_KEYS = {"A", "B", "M", "units"}
 _UNIT_KEYS = {"energy", "length", "convention"}
-_CALCULATION_KEYS = {"id", "operation", "parameters"}
+_CALCULATION_KEYS = {"id", "operation", "parameters", "model_overrides"}
 
 # Operation names are deliberately stable and map directly to public API calls.
 _OPERATION_PARAMETERS = {
@@ -170,10 +170,37 @@ def _validate_config(config: Mapping[str, Any]) -> tuple[dict, api.TIModel, dict
         _check_keys(
             params, f"calculations[{index}].parameters", required, allowed
         )
+        overrides = dict(_mapping(item.get("model_overrides", {}), f"calculations[{index}].model_overrides"))
+        allowed_overrides = {"A", "B", "M"}
+        unknown_overrides = sorted(set(overrides) - allowed_overrides)
+        if unknown_overrides:
+            raise WorkflowConfigError(
+                f"calculations[{index}].model_overrides contains unsupported field(s): "
+                f"{', '.join(unknown_overrides)}"
+            )
+        for parameter_name, value in overrides.items():
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise WorkflowConfigError(
+                    f"calculations[{index}].model_overrides.{parameter_name} must be a JSON number"
+                )
+        try:
+            effective_model = api.TIModel(
+                A=overrides.get("A", model.A),
+                B=overrides.get("B", model.B),
+                M=overrides.get("M", model.M),
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise WorkflowConfigError(
+                f"invalid model override in calculation {calc_id!r}: {exc}"
+            ) from exc
+
         normalized_calculations.append({
             "id": calc_id,
             "operation": operation,
             "parameters": params,
+            "model_overrides": {
+                key: getattr(effective_model, key) for key in sorted(overrides)
+            },
         })
 
     normalized = {
@@ -272,7 +299,13 @@ def execute_config(config: Mapping[str, Any]) -> dict:
     calculation_results = []
     for item in normalized["calculations"]:
         try:
-            result = _execute(model, item["operation"], item["parameters"])
+            overrides = item["model_overrides"]
+            calculation_model = api.TIModel(
+                A=overrides.get("A", model.A),
+                B=overrides.get("B", model.B),
+                M=overrides.get("M", model.M),
+            )
+            result = _execute(calculation_model, item["operation"], item["parameters"])
             # Reject non-standard NaN/Infinity values before a report is returned.
             json.dumps(result, allow_nan=False)
             if isinstance(result, dict):
@@ -284,6 +317,22 @@ def execute_config(config: Mapping[str, Any]) -> dict:
                 "operation": item["operation"],
                 "execution_status": "completed",
                 "scientific_status": scientific_status,
+                "model": {
+                    "parameters": {
+                        "A": calculation_model.A,
+                        "B": calculation_model.B,
+                        "M": calculation_model.M,
+                    },
+                    "dimensionless": {"q_4BM_over_A2": calculation_model.q},
+                    "units": {
+                        "energy": energy_unit,
+                        "length": length_unit,
+                        "A": f"{energy_unit}*{length_unit}",
+                        "B": f"{energy_unit}*{length_unit}^2",
+                        "M": energy_unit,
+                        "radius": length_unit,
+                    },
+                },
                 "result": result,
             })
         except (TypeError, ValueError, FloatingPointError, OverflowError) as exc:
