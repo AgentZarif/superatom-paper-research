@@ -29,7 +29,10 @@
         "version",
         "python_version",
         "numpy_version",
-        "scipy_version"
+        "scipy_version",
+        "python_implementation",
+        "platform",
+        "machine_architecture"
       ],
       "properties": {
         "name": {
@@ -48,6 +51,15 @@
           "type": "string"
         },
         "scipy_version": {
+          "type": "string"
+        },
+        "python_implementation": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "machine_architecture": {
           "type": "string"
         }
       }
