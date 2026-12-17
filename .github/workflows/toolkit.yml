@@ -122,8 +122,12 @@ jobs:
           report = json.loads(Path("/tmp/superatom-study-report.json").read_text())
           assert report["schema"] == "superatom.run-results"
           assert report["schema_version"] == 1
-          assert len(report["calculations"]) == 4
+          assert len(report["calculations"]) == 8
           assert len(report["provenance"]["config_sha256"]) == 64
+          eigensystem = next(row["result"] for row in report["calculations"]
+                             if row["operation"] == "fd_eigensystem")
+          assert len(eigensystem["radial_grid"]) == 80
+          assert len(eigensystem["states"]) > 0
           print("Researcher workflow report verified.")
           PY
 
