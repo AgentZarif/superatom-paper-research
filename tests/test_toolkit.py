@@ -3,7 +3,7 @@ import math
 import unittest
 
 from superatom_ti import (
-    __version__, TIModel, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
+    __version__, TIModel, argument_principle_study, finite_difference_eigensystem, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
     scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates, validate_installation,
 )
@@ -528,6 +528,41 @@ class ToolkitTests(unittest.TestCase):
                     1e-8,
                 )
                 self.assertLess(abs(fd["energies"][0] - exact["candidates"][0]["energy"]), 1e-3)
+
+
+    def test_finite_difference_eigensystem_returns_normalized_states(self):
+        result = finite_difference_eigensystem(
+            self.model, 0.5, 1, 1.5968885466001494,
+            -0.3, 0.3, n=80,
+        )
+        self.assertEqual(result["method"], "independent_radial_finite_difference_eigensystem")
+        self.assertEqual(len(result["states"]), len(result["energies"]))
+        self.assertEqual(len(result["radial_grid"]), 80)
+        self.assertEqual(
+            result["basis"]["ordering"],
+            "(a(r_1), b(r_1), a(r_2), b(r_2), ...)",
+        )
+        h = result["grid"]["spacing"]
+        state = result["states"][0]
+        self.assertEqual(len(state["component_a"]), 80)
+        self.assertEqual(len(state["component_b"]), 80)
+        calculated_norm = h * sum(
+            a * a + b * b
+            for a, b in zip(state["component_a"], state["component_b"])
+        )
+        self.assertAlmostEqual(calculated_norm, 1.0, delta=1e-10)
+        eigenvalues = finite_difference_levels(
+            self.model, 0.5, 1, 1.5968885466001494,
+            -0.3, 0.3, n=80,
+        )["energies"]
+        self.assertEqual(result["energies"], eigenvalues)
+
+    def test_finite_difference_eigensystem_limits_state_count(self):
+        with self.assertRaisesRegex(ValueError, "max_states"):
+            finite_difference_eigensystem(
+                self.model, 0.5, 1, 1.5968885466001494,
+                -1e6, 1e6, n=20, max_states=1,
+            )
 
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):
