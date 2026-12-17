@@ -657,6 +657,51 @@ class ResearchWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(WorkflowConfigError, "model.units"):
             execute_config(bad)
 
+    def test_research_workflow_supports_model_overrides_and_eigensystems(self):
+        from superatom_ti import execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"].append({
+            "id": "radial-state-data",
+            "operation": "fd_eigensystem",
+            "parameters": {
+                "j": 0.5, "parity": 1, "radius": 1.5968885466001494,
+                "energy_min": -0.3, "energy_max": 0.3, "n": 40,
+                "max_states": 4,
+            },
+        })
+        config["calculations"].append({
+            "id": "q20-variant",
+            "operation": "residual",
+            "model_overrides": {"M": 5.0},
+            "parameters": {
+                "energy": 0.0, "j": 0.5, "parity": 1,
+                "radius": 1.5968885466001494,
+            },
+        })
+        report = execute_config(config)
+        state_result = report["calculations"][2]["result"]
+        self.assertEqual(
+            state_result["method"],
+            "independent_radial_finite_difference_eigensystem",
+        )
+        self.assertGreater(len(state_result["states"]), 0)
+        self.assertAlmostEqual(
+            report["calculations"][3]["model"]["dimensionless"]["q_4BM_over_A2"],
+            20.0,
+        )
+        self.assertEqual(
+            report["calculations"][3]["model"]["parameters"]["M"], 5.0
+        )
+
+    def test_research_workflow_rejects_unknown_model_override(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["model_overrides"] = {"mass": 5.0}
+        with self.assertRaisesRegex(WorkflowConfigError, "model_overrides"):
+            execute_config(config)
+
     def test_research_workflow_reports_numerical_configuration_errors(self):
         from superatom_ti import WorkflowConfigError, execute_config
 
