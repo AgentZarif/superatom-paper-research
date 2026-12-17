@@ -31,6 +31,7 @@ jobs:
           cd /tmp
           superatom-ti --version
           spherical-ti --version
+          superatom-ti info | grep -q '"tool": "superatom-ti-toolkit"'
           superatom-ti validate
           python -c "from superatom_ti import TIModel, determinant_residual; print(determinant_residual(TIModel(1, 1, 4.75), 0, 0.5, 1, 1.5968885466001494))"
       - name: Run unit tests
