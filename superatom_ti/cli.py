@@ -388,6 +388,8 @@ def _run_config(args: argparse.Namespace) -> None:
     if args.output is None:
         print(serialized, end="")
         return
+    if args.output.resolve() == args.config.resolve():
+        raise ValueError("output path must differ from the input configuration path")
     if args.output.exists() and not args.overwrite:
         raise ValueError(
             f"output file {str(args.output)!r} already exists; pass --overwrite to replace it"
