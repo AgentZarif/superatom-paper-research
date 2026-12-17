@@ -1,4 +1,4 @@
-# Spherical TI Toolkit — user guide
+# Superatom TI Toolkit — user guide
 
 The repository now includes an installable Python package and a command-line program for numerical work with the continuum spherical hard-wall topological-insulator (TI) model. It makes the exact determinant and numerical searches reusable; it is not a proof engine.
 
@@ -14,14 +14,14 @@ source .venv/bin/activate
 # .venv\Scripts\Activate.ps1
 
 python -m pip install --upgrade pip
-python -m pip install -e .
+python -m pip install .
 \`\`\`
 
 The editable install exposes the \`spherical-ti\` command. The package requires NumPy and SciPy. Check the installation with:
 
 \`\`\`bash
-spherical-ti --version
-spherical-ti validate
+superatom-ti --version
+superatom-ti validate
 \`\`\`
 
 You can also use \`python -m superatom_ti\`.
