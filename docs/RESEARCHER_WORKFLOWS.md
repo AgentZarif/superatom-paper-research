@@ -102,7 +102,7 @@ For example, with energy in eV and length in nm, the unit labels are (M) in eV, 
 
 ## Finite-difference eigenstates
 
-Use the `fd_eigensystem` operation or the direct `finite_difference_eigensystem` Python API when you need the eigenvectors, not only the energy list. The result includes the interior radial grid and two real component arrays for each state. The documented interleaved basis is `(a(r_1), b(r_1), a(r_2), b(r_2), ...)`; the components are normalized using (h\sum_i(|a_i|^2+|b_i|^2)=1). The largest-magnitude component is made non-negative to provide a repeatable global sign convention. That sign has no physical significance.
+Use the `fd_eigensystem` operation or the direct `finite_difference_eigensystem` Python API when you need the eigenvectors, not only the energy list. The result includes the interior radial grid and two real component arrays for each state. The documented interleaved basis is `(a(r_1), b(r_1), a(r_2), b(r_2), ...)`; the components are normalized using (h\sum_i(|a_i|^2+|b_i|^2)=1). The largest-magnitude component is made non-negative to provide a repeatable global sign convention. That sign has no physical significance. Within degenerate or nearly degenerate subspaces, individual eigenvectors are not canonical and can rotate between solver/library versions; compare invariant subspaces or projectors rather than raw vectors.
 
 These are eigenvectors of the finite-difference radial Hamiltonian, not exact continuum eigenfunctions. Compare grids before interpreting localization or derived observables. To bound output size, `max_states` defaults to 64 and may be set up to 512; if the selected energy window contains more states, the calculation asks you to narrow the window or raise the limit.
 
