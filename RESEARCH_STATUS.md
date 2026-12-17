@@ -848,3 +848,28 @@ The separate `tools/superatom_audit.py` utility and its tests are also retained.
 The research branch recorded a successful CI run for toolkit 0.12.0 (41 package tests per Python version across Python 3.10–3.12, plus historical core and upgrade checks). That is the branch's recorded CI evidence; integration itself must trigger a fresh workflow run on the merged commit. Do not describe the merged commit as newly tested until that run completes successfully.
 
 The mathematical and physical limitations recorded above remain in force. In particular, global first-fold certification is limited to the documented sectors; sampled argument-principle winding values are not certified counts; the ideal hard-wall model does not establish robustness in a realistic material; and novelty beyond the published spherical hard-wall spectrum remains unresolved.
+
+
+---
+
+## CI and prior-art update — 2026-12-17
+
+### Fresh main-branch validation
+
+The main branch push workflow was extended to execute the interval-certified global first-fold verifier preserved in research_code/verify_global_first_fold_l0_to_l4.py.gz. The verifier is decompressed in the workflow and run after the historical regression and confluent repeated-root checks. The historical test job explicitly installs mpmath>=1.3.0, which the interval verifier requires.
+
+- CI run **49985903126** (run 74), tested workflow/code commit 12b4eb92059ec62cb24165f5ea71f7020e0e60fb, completed successfully.
+- All four jobs passed: package tests on Python 3.10, 3.11 and 3.12, plus historical-source-tests.
+- The new interval-certified first-fold audit step passed for the five documented sectors \(j=1/2,3/2,5/2,7/2,9/2\).
+- The subsequent packaged finite-difference operator comparison against the archived implementation also passed.
+- The preceding attempt, run **49985716776**, failed before executing the interval mathematics because mpmath was missing from the historical job environment. The dependency was added explicitly; run 74 is the successful rerun.
+
+This is reproducibility evidence for the archived verifier on the tested environment. CI success does not independently establish the correctness of its mathematical assumptions, prove the physical model realistic, or establish novelty.
+
+### Adjacent-order Bessel prior-art correction
+
+Audit 020 records a more direct prior-art comparison. NIST DLMF §10.21(ix) explicitly lists zeros of \(J_0-iJ_1\) and \(J_n-iJ_{n+1}\), with references to Synolakis, MacDonald and Ikebe. Kravanja–Verlinden (2001) also directly study \(J_n\pm iJ_{n+1}\) for integer order. These sources establish that the adjacent-order combination is not itself a new equation.
+
+The checked sources do not, on their titles/abstracts and DLMF summary alone, establish the full half-integer-order global minimization used in this project. The possible contribution is therefore restricted to the parameter map \(q_{\rm fold}=1+(x/y)^2\), its fold interpretation, and the interval-certified first-fold classification for the first five half-integer sectors, pending full-text comparison against the cited literature. Audit 016's special-function prior-art and claim-boundary sections have been corrected accordingly; Audit 020 contains the detailed scope distinctions and references.
+
+The global certification currently documented is limited to the ideal continuum spherical hard-wall model and \(j\le9/2\). It is not a theorem for all \(j\), does not establish lattice/boundary robustness or a material-specific prediction, and does not by itself demonstrate publication-level novelty or submission readiness.
