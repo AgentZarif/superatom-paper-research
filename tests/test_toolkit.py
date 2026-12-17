@@ -50,6 +50,7 @@ class ToolkitTests(unittest.TestCase):
         result = scan_zero_modes(
             self.model, 0.5, 1, 1.45, 2.10, samples=401, tolerance=1e-7
         )
+        self.assertEqual(result["tool"], "superatom-ti-toolkit")
         actual = [item["radius"] for item in result["candidates"]]
         expected = (1.5968885466001494, 1.9496794386208842)
         self.assertEqual(len(actual), 2)
