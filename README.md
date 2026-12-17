@@ -114,8 +114,9 @@ The report records the normalized input, a SHA-256 configuration fingerprint, so
 - Exact normalized Bessel-determinant residual evaluation.
 - Candidate zero-mode searches over a radius interval.
 - Candidate energy-level searches at a fixed radius.
-- An independent radial finite-difference eigensolver.
+- An independent radial finite-difference eigensolver with an optional normalized radial eigensystem (eigenvectors).
 - Grid-convergence and exact-versus-finite-difference comparisons.
+- Configuration-driven multi-calculation studies with versioned JSON inputs, units metadata, provenance hashes, and per-calculation model overrides for parameter sweeps.
 - Multi-sector scans and comparisons.
 - Resolution-stability diagnostics.
 - Signed determinant scans and local sign-change refinement on their supported branch.
