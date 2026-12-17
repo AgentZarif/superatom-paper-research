@@ -1220,6 +1220,7 @@ def finite_difference_eigensystem(
         "grid": {
             "interior_points": n,
             "spacing": float(h),
+            "radius_unit": "same unit as the radius input",
             "boundary_condition": "Dirichlet hard wall",
         },
         "basis": {
@@ -1228,6 +1229,11 @@ def finite_difference_eigensystem(
             "normalization": "h*sum_i(|a_i|^2+|b_i|^2)=1",
             "component_units": "length^(-1/2) when radius is expressed in a length unit",
             "global_sign": "largest-magnitude component is non-negative; sign has no physical significance",
+            "degeneracy_note": (
+                "Within exact or near-degenerate subspaces, individual eigenvectors "
+                "are not canonical and may rotate between solver/library versions; "
+                "compare the subspace or projector rather than raw vectors."
+            ),
         },
         "radial_grid": [float(value) for value in radial_grid],
         "energies": [float(value) for value in values],
