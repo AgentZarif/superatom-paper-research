@@ -1165,17 +1165,26 @@ def finite_difference_eigensystem(
         raise ValueError("max_states must be an integer between 1 and 512")
 
     band, h = _finite_difference_banded(model, j2, p, r, n)
-    values, vectors = eig_banded(
-        band, lower=True, eigvals_only=False, select="v",
+    # Count levels first so an overly broad window is rejected before the
+    # potentially much larger eigenvector matrix is allocated.
+    values = np.asarray(eig_banded(
+        band, lower=True, eigvals_only=True, select="v",
         select_range=(elo, ehi), check_finite=True,
-    )
-    values = np.asarray(values, dtype=float)
-    vectors = np.asarray(vectors, dtype=float)
+    ), dtype=float)
     if values.size > max_states:
         raise ValueError(
             f"energy window contains {values.size} states, exceeding max_states={max_states}; "
             "narrow the energy window or increase max_states (maximum 512)"
         )
+    if values.size:
+        values, vectors = eig_banded(
+            band, lower=True, eigvals_only=False, select="v",
+            select_range=(elo, ehi), check_finite=True,
+        )
+        values = np.asarray(values, dtype=float)
+        vectors = np.asarray(vectors, dtype=float)
+    else:
+        vectors = np.empty((2 * n, 0), dtype=float)
 
     radial_grid = h * np.arange(1, n + 1, dtype=float)
     states = []
