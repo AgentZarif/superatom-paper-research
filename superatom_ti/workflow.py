@@ -131,6 +131,10 @@ def _validate_config(config: Mapping[str, Any]) -> tuple[dict, api.TIModel, dict
     if "convention" in units:
         units["convention"] = _nonempty_string(units["convention"], "model.units.convention")
 
+    for parameter_name in ("A", "B", "M"):
+        value = model_data.get(parameter_name)
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise WorkflowConfigError(f"model.{parameter_name} must be a JSON number")
     try:
         model = api.TIModel(A=model_data["A"], B=model_data["B"], M=model_data["M"])
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
