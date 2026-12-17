@@ -17,7 +17,7 @@ python -m pip install --upgrade pip
 python -m pip install .
 \`\`\`
 
-The editable install exposes the \`spherical-ti\` command. The package requires NumPy and SciPy. Check the installation with:
+The standard install exposes the `superatom-ti` command. The earlier `spherical-ti` command remains as a backwards-compatible alias. The package requires NumPy and SciPy. Check the installation with:
 
 \`\`\`bash
 superatom-ti --version
