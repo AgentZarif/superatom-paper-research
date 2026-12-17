@@ -694,6 +694,19 @@ class ResearchWorkflowTests(unittest.TestCase):
             report["calculations"][3]["model"]["parameters"]["M"], 5.0
         )
 
+    def test_research_workflow_checks_json_parameter_types(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["parameters"]["j"] = "0.5"
+        with self.assertRaisesRegex(WorkflowConfigError, "j must be a JSON number"):
+            execute_config(config)
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["parameters"]["parity"] = True
+        with self.assertRaisesRegex(WorkflowConfigError, "parity must be the integer"):
+            execute_config(config)
+
     def test_research_workflow_rejects_unknown_model_override(self):
         from superatom_ti import WorkflowConfigError, execute_config
 
@@ -701,6 +714,35 @@ class ResearchWorkflowTests(unittest.TestCase):
         config["calculations"][0]["model_overrides"] = {"mass": 5.0}
         with self.assertRaisesRegex(WorkflowConfigError, "model_overrides"):
             execute_config(config)
+
+    def test_research_workflow_runs_stability_and_contour_operations(self):
+        from superatom_ti import execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"] = [
+            {
+                "id": "resolution-check",
+                "operation": "stability",
+                "parameters": {
+                    "j": 0.5, "parity": 1, "scan_variable": "radius",
+                    "lower": 1.45, "upper": 2.10, "samples": 51,
+                    "sample_budgets": [51, 101],
+                },
+            },
+            {
+                "id": "contour-check",
+                "operation": "contour_count",
+                "parameters": {
+                    "j": 0.5, "parity": 1, "radius": 1.5968885466001494,
+                    "energy_min": -0.8, "energy_max": 0.8,
+                    "imaginary_height": 0.2, "contour_resolutions": [8, 16],
+                },
+            },
+        ]
+        report = execute_config(config)
+        self.assertEqual(len(report["calculations"]), 2)
+        self.assertIn("resolution_runs", report["calculations"][0]["result"])
+        self.assertIn("resolution_results", report["calculations"][1]["result"])
 
     def test_research_workflow_reports_numerical_configuration_errors(self):
         from superatom_ti import WorkflowConfigError, execute_config
