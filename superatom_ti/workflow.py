@@ -26,6 +26,52 @@ _MODEL_KEYS = {"A", "B", "M", "units"}
 _UNIT_KEYS = {"energy", "length", "convention"}
 _CALCULATION_KEYS = {"id", "operation", "parameters", "model_overrides"}
 
+_NUMBER_PARAMETERS = {
+    "energy", "j", "radius", "radius_min", "radius_max", "energy_min",
+    "energy_max", "tolerance", "lower", "upper", "residual_tolerance",
+    "position_tolerance", "exact_residual_tolerance",
+    "comparison_tolerance", "imaginary_height",
+}
+_INTEGER_PARAMETERS = {
+    "samples", "max_samples", "n", "exact_samples", "max_states",
+}
+_INTEGER_ARRAY_PARAMETERS = {
+    "grid_sizes", "sample_budgets", "contour_resolutions",
+}
+_STRING_ENUM_PARAMETERS = {
+    "strategy": {"adaptive", "grid"},
+    "exact_strategy": {"adaptive", "grid"},
+    "scan_variable": {"radius", "energy"},
+}
+
+
+def _validate_parameter_types(parameters: Mapping[str, Any], label: str) -> None:
+    for key, value in parameters.items():
+        if value is None:
+            continue
+        if key == "parity":
+            if isinstance(value, bool) or not isinstance(value, int) or value not in (-1, 1):
+                raise WorkflowConfigError(f"{label}.parity must be the integer -1 or +1")
+        elif key in _NUMBER_PARAMETERS:
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise WorkflowConfigError(f"{label}.{key} must be a JSON number")
+            if not math.isfinite(float(value)):
+                raise WorkflowConfigError(f"{label}.{key} must be finite")
+        elif key in _INTEGER_PARAMETERS:
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise WorkflowConfigError(f"{label}.{key} must be a JSON integer")
+        elif key in _INTEGER_ARRAY_PARAMETERS:
+            if not isinstance(value, list) or any(
+                isinstance(item, bool) or not isinstance(item, int) for item in value
+            ):
+                raise WorkflowConfigError(f"{label}.{key} must be an array of JSON integers")
+        elif key in _STRING_ENUM_PARAMETERS:
+            choices = _STRING_ENUM_PARAMETERS[key]
+            if not isinstance(value, str) or value not in choices:
+                raise WorkflowConfigError(
+                    f"{label}.{key} must be one of: {', '.join(sorted(choices))}"
+                )
+
 # Operation names are deliberately stable and map directly to public API calls.
 _OPERATION_PARAMETERS = {
     "residual": (
