@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .api import (
     TIModel, __version__, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
@@ -11,6 +12,7 @@ from .api import (
     validate_sign_change_bracket, scan_sign_change_candidates,
     validate_installation,
 )
+from .workflow import execute_config
 
 
 def _model_args(parser: argparse.ArgumentParser) -> None:
@@ -209,6 +211,17 @@ def build_parser() -> argparse.ArgumentParser:
     contour.add_argument("--resolutions", type=int, nargs="+", default=[32, 64, 128, 256])
     contour.set_defaults(handler=_contour_count)
 
+    run_config = commands.add_parser(
+        "run-config",
+        help="execute a reproducible multi-calculation study from a JSON configuration",
+    )
+    run_config.add_argument("config", type=Path, help="path to a version-1 study configuration JSON file")
+    run_config.add_argument("--output", "-o", type=Path, default=None,
+                            help="write the full JSON report to this path")
+    run_config.add_argument("--overwrite", action="store_true",
+                            help="allow replacing an existing output file")
+    run_config.set_defaults(handler=_run_config)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -343,6 +356,37 @@ def _contour_count(args: argparse.Namespace) -> None:
     ))
 
 
+def _run_config(args: argparse.Namespace) -> None:
+    try:
+        with args.config.open("r", encoding="utf-8") as stream:
+            configuration = json.load(stream)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"configuration file {str(args.config)!r} is not valid JSON "
+            f"(line {exc.lineno}, column {exc.colno}): {exc.msg}"
+        ) from exc
+
+    report = execute_config(configuration)
+    serialized = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\\n"
+    if args.output is None:
+        print(serialized, end="")
+        return
+    if args.output.exists() and not args.overwrite:
+        raise ValueError(
+            f"output file {str(args.output)!r} already exists; pass --overwrite to replace it"
+        )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = args.output.with_name(args.output.name + ".tmp")
+    temporary.write_text(serialized, encoding="utf-8")
+    temporary.replace(args.output)
+    _emit({
+        "status": "report_written",
+        "output": str(args.output),
+        "config_sha256": report["provenance"]["config_sha256"],
+        "calculation_count": len(report["calculations"]),
+    })
+
+
 def _validate(args: argparse.Namespace) -> None:
     result = validate_installation()
     _emit(result)
@@ -356,7 +400,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         args.handler(args)
         return 0
-    except (ValueError, FloatingPointError, OverflowError) as exc:
+    except (ValueError, FloatingPointError, OverflowError, OSError) as exc:
         print(json.dumps({"status": "ERROR", "message": str(exc)}), file=sys.stderr)
         return 2
 
