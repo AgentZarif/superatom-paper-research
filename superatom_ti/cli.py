@@ -245,9 +245,9 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "fd-eigensystem", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "fd-eigensystem", "run-config", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
         "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; bracket-check is a local sign-change check, not a complete root count",
-        "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
+        "finite_difference_warning": "fd-spectrum, fd-eigensystem, and converge use an independent radial discretization; check grid convergence",
         "model_scope_warning": "This package implements the ideal continuum spherical hard-wall TI model only; it is not a general material or boundary-condition simulator.",
     })
 
@@ -384,7 +384,7 @@ def _run_config(args: argparse.Namespace) -> None:
         ) from exc
 
     report = execute_config(configuration)
-    serialized = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\\n"
+    serialized = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
     if args.output is None:
         print(serialized, end="")
         return
