@@ -16,5 +16,7 @@ abstract: >-
   Python and command-line software for numerical calculations in the
   continuum spherical hard-wall topological-insulator model. The package
   provides determinant residual evaluation, candidate spectral searches,
-  finite-difference calculations, convergence diagnostics, and machine-
-  readable reports. Numerical scans are not certified root counts.
+  finite-difference spectra and radial eigensystems, convergence diagnostics,
+  reproducible multi-calculation workflows, and machine-readable reports.
+  Numerical scans are not certified root counts and unit labels are not
+  converted automatically.

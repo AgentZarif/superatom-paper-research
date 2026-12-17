@@ -34,6 +34,13 @@ The old research log and research scripts remain available as archived provenanc
 - CI builds and installs a wheel, then checks the installed CLI and API.
 - Historical research status explicitly marked as archived.
 
+### 0.14.0 — researcher workflow foundation
+- Configuration-driven multi-calculation studies with versioned JSON input and output.
+- SHA-256 fingerprints, runtime version metadata, and explicit unit labels.
+- Per-calculation model overrides for parameter sweeps.
+- Finite-difference eigensystem output with documented basis order and discrete normalization.
+- JSON Schemas, runnable study and plotting examples, and CI coverage.
+
 ### 0.14.x — interface hardening
 - Document every public API function and its return schema.
 - Define stable, versioned JSON result conventions.

@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 
 
 @dataclass(frozen=True)
@@ -1126,6 +1126,123 @@ def finite_difference_levels(model: TIModel, j: float, parity: int, radius: floa
         "energy_window": [elo, ehi],
         "energies": energies,
         "warning": "These are discretized eigenvalues. Check grid convergence before interpreting them as continuum values.",
+    }
+
+
+def finite_difference_eigensystem(
+    model: TIModel, j: float, parity: int, radius: float,
+    energy_min: float, energy_max: float, n: int = 240,
+    max_states: int = 64,
+) -> dict:
+    """Return finite-difference eigenvalues and their radial spinor components.
+
+    Components are returned in the solver's interleaved basis
+    (a(r_1), b(r_1), a(r_2), b(r_2), ...). They are scaled so that the
+    interior-grid norm h*sum(|a|^2 + |b|^2) is one. The overall real sign of
+    each eigenvector is fixed by making its largest-magnitude component
+    non-negative. This sign convention is deterministic but has no physical
+    significance.
+
+    This returns eigenvectors of the discretized radial Hamiltonian, not
+    exact continuum eigenfunctions. Check convergence with increasing n.
+    """
+    j2, p = _sector(j, parity)
+    try:
+        r = float(radius)
+        elo, ehi = float(energy_min), float(energy_max)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("radius and energy bounds must be finite numbers") from exc
+    if not math.isfinite(r) or r <= 0:
+        raise ValueError("radius must be finite and positive")
+    if not (math.isfinite(elo) and math.isfinite(ehi) and elo < ehi):
+        raise ValueError("energy bounds must be finite and satisfy energy_min < energy_max")
+    if isinstance(n, bool) or not isinstance(n, int) or not 10 <= n <= 5000:
+        raise ValueError("n must be an integer between 10 and 5000")
+    if (
+        isinstance(max_states, bool) or not isinstance(max_states, int)
+        or not 1 <= max_states <= 512
+    ):
+        raise ValueError("max_states must be an integer between 1 and 512")
+
+    band, h = _finite_difference_banded(model, j2, p, r, n)
+    # Count levels first so an overly broad window is rejected before the
+    # potentially much larger eigenvector matrix is allocated.
+    values = np.asarray(eig_banded(
+        band, lower=True, eigvals_only=True, select="v",
+        select_range=(elo, ehi), check_finite=True,
+    ), dtype=float)
+    if values.size > max_states:
+        raise ValueError(
+            f"energy window contains {values.size} states, exceeding max_states={max_states}; "
+            "narrow the energy window or increase max_states (maximum 512)"
+        )
+    if values.size:
+        values, vectors = eig_banded(
+            band, lower=True, eigvals_only=False, select="v",
+            select_range=(elo, ehi), check_finite=True,
+        )
+        values = np.asarray(values, dtype=float)
+        vectors = np.asarray(vectors, dtype=float)
+    else:
+        vectors = np.empty((2 * n, 0), dtype=float)
+
+    radial_grid = h * np.arange(1, n + 1, dtype=float)
+    states = []
+    for index, energy in enumerate(values):
+        vector = vectors[:, index].copy()
+        pivot = int(np.argmax(np.abs(vector)))
+        if vector[pivot] < 0.0:
+            vector *= -1.0
+        component_a = vector[0::2] / math.sqrt(h)
+        component_b = vector[1::2] / math.sqrt(h)
+        discrete_norm = float(h * np.sum(component_a**2 + component_b**2))
+        if not math.isfinite(discrete_norm) or abs(discrete_norm - 1.0) > 1e-10:
+            raise FloatingPointError(
+                f"eigenstate {index} failed discrete normalization check: {discrete_norm}"
+            )
+        states.append({
+            "spectral_index": index,
+            "energy": float(energy),
+            "component_a": [float(value) for value in component_a],
+            "component_b": [float(value) for value in component_b],
+            "discrete_radial_norm": discrete_norm,
+        })
+
+    return {
+        "tool": "superatom-ti-toolkit",
+        "tool_version": __version__,
+        "method": "independent_radial_finite_difference_eigensystem",
+        "status": "states_found" if states else "no_states_in_window",
+        "model": model.to_dict(),
+        "sector": {"j": j2 / 2.0, "parity": p},
+        "radius": r,
+        "energy_window": [elo, ehi],
+        "grid": {
+            "interior_points": n,
+            "spacing": float(h),
+            "radius_unit": "same unit as the radius input",
+            "boundary_condition": "Dirichlet hard wall",
+        },
+        "basis": {
+            "ordering": "(a(r_1), b(r_1), a(r_2), b(r_2), ...)",
+            "radial_grid": "interior points r_i=i*h, i=1,...,n",
+            "normalization": "h*sum_i(|a_i|^2+|b_i|^2)=1",
+            "component_units": "length^(-1/2) when radius is expressed in a length unit",
+            "global_sign": "largest-magnitude component is non-negative; sign has no physical significance",
+            "degeneracy_note": (
+                "Within exact or near-degenerate subspaces, individual eigenvectors "
+                "are not canonical and may rotate between solver/library versions; "
+                "compare the subspace or projector rather than raw vectors."
+            ),
+        },
+        "radial_grid": [float(value) for value in radial_grid],
+        "energies": [float(value) for value in values],
+        "states": states,
+        "warning": (
+            "These are eigenvectors of the finite-difference radial Hamiltonian, "
+            "not exact continuum eigenfunctions. Check grid convergence before "
+            "interpreting their shapes or derived observables."
+        ),
     }
 
 

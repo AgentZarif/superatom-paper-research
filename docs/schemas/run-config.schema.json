@@ -1,0 +1,734 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/superatom-paper-research/blob/main/docs/schemas/run-config.schema.json",
+  "title": "Superatom researcher workflow configuration",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "study",
+    "model",
+    "calculations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "study": {
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "reference": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "A",
+        "B",
+        "M",
+        "units"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "A": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "B": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "M": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "units": {
+          "type": "object",
+          "required": [
+            "energy",
+            "length"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "energy": {
+              "type": "string",
+              "minLength": 1
+            },
+            "length": {
+              "type": "string",
+              "minLength": 1
+            },
+            "convention": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "calculations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "operation",
+          "parameters"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "operation": {
+            "enum": [
+              "residual",
+              "zero_modes",
+              "spectrum",
+              "fd_spectrum",
+              "convergence",
+              "compare",
+              "stability",
+              "contour_count",
+              "fd_eigensystem"
+            ]
+          },
+          "parameters": {
+            "type": "object"
+          },
+          "model_overrides": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": false,
+            "properties": {
+              "A": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "B": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "M": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "residual"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "energy": {
+                      "type": "number"
+                    },
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "energy",
+                    "j",
+                    "parity",
+                    "radius"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "zero_modes"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius_min": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "radius_max": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    },
+                    "tolerance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "strategy": {
+                      "type": "string",
+                      "enum": [
+                        "adaptive",
+                        "grid"
+                      ]
+                    },
+                    "max_samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius_min",
+                    "radius_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "spectrum"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    },
+                    "tolerance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "strategy": {
+                      "type": "string",
+                      "enum": [
+                        "adaptive",
+                        "grid"
+                      ]
+                    },
+                    "max_samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "fd_spectrum"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 5000
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "convergence"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "grid_sizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 10,
+                        "maximum": 5000
+                      },
+                      "minItems": 2
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "compare"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "grid_sizes": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 10,
+                        "maximum": 5000
+                      },
+                      "minItems": 2
+                    },
+                    "exact_samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    },
+                    "exact_residual_tolerance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "comparison_tolerance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "exact_strategy": {
+                      "type": "string",
+                      "enum": [
+                        "adaptive",
+                        "grid"
+                      ]
+                    },
+                    "exact_max_samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "stability"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "scan_variable": {
+                      "type": "string",
+                      "enum": [
+                        "radius",
+                        "energy"
+                      ]
+                    },
+                    "lower": {
+                      "type": "number"
+                    },
+                    "upper": {
+                      "type": "number"
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "samples": {
+                      "type": "integer",
+                      "minimum": 5,
+                      "maximum": 200000
+                    },
+                    "sample_budgets": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 5,
+                        "maximum": 200000
+                      },
+                      "minItems": 2
+                    },
+                    "residual_tolerance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "position_tolerance": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "scan_variable",
+                    "lower",
+                    "upper"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "contour_count"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "imaginary_height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "contour_resolutions": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 8,
+                        "maximum": 100000
+                      },
+                      "minItems": 2
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "operation": {
+                  "const": "fd_eigensystem"
+                }
+              },
+              "required": [
+                "operation"
+              ]
+            },
+            "then": {
+              "properties": {
+                "parameters": {
+                  "type": "object",
+                  "properties": {
+                    "j": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "parity": {
+                      "type": "integer",
+                      "enum": [
+                        -1,
+                        1
+                      ]
+                    },
+                    "radius": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "energy_min": {
+                      "type": "number"
+                    },
+                    "energy_max": {
+                      "type": "number"
+                    },
+                    "n": {
+                      "type": "integer",
+                      "minimum": 10,
+                      "maximum": 5000
+                    },
+                    "max_states": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 512
+                    }
+                  },
+                  "required": [
+                    "j",
+                    "parity",
+                    "radius",
+                    "energy_min",
+                    "energy_max"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

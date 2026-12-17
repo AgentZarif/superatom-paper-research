@@ -8,6 +8,7 @@ from .api import (
     convergence_study,
     determinant_residual,
     finite_difference_levels,
+    finite_difference_eigensystem,
     scan_energy_levels,
     scan_zero_mode_family,
     scan_zero_modes,
@@ -27,6 +28,7 @@ __all__ = [
     "convergence_study",
     "determinant_residual",
     "finite_difference_levels",
+    "finite_difference_eigensystem",
     "scan_energy_levels",
     "scan_zero_mode_family",
     "scan_zero_modes",
@@ -35,4 +37,18 @@ __all__ = [
     "validate_sign_change_bracket",
     "scan_sign_change_candidates",
     "validate_installation",
+]
+
+from .workflow import (
+    RESULT_SCHEMA,
+    RESULT_SCHEMA_VERSION,
+    WorkflowConfigError,
+    execute_config,
+)
+
+__all__ += [
+    "RESULT_SCHEMA",
+    "RESULT_SCHEMA_VERSION",
+    "WorkflowConfigError",
+    "execute_config",
 ]

@@ -4,13 +4,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from pathlib import Path
 
 from .api import (
     TIModel, __version__, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
-    finite_difference_levels, scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
+    finite_difference_levels, finite_difference_eigensystem, scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates,
     validate_installation,
 )
+from .workflow import execute_config
 
 
 def _model_args(parser: argparse.ArgumentParser) -> None:
@@ -89,9 +91,18 @@ def build_parser() -> argparse.ArgumentParser:
                         help="adaptive scout-grid size; defaults to up to 8x the base samples")
     levels.set_defaults(handler=_levels)
 
-    fd = commands.add_parser("fd-spectrum", help="compute an independent finite-difference spectrum")
+    fd = commands.add_parser("fd-spectrum", help="compute independent finite-difference eigenvalues")
     _fd_args(fd)
     fd.set_defaults(handler=_fd_spectrum)
+
+    fd_states = commands.add_parser(
+        "fd-eigensystem",
+        help="compute finite-difference eigenvalues and normalized radial spinor components",
+    )
+    _fd_args(fd_states)
+    fd_states.add_argument("--max-states", type=int, default=64,
+                           help="maximum number of eigenstates to return (1-512)")
+    fd_states.set_defaults(handler=_fd_eigensystem)
 
     converge = commands.add_parser("converge", help="compare finite-difference spectra across grid sizes")
     _fd_args(converge)
@@ -209,6 +220,17 @@ def build_parser() -> argparse.ArgumentParser:
     contour.add_argument("--resolutions", type=int, nargs="+", default=[32, 64, 128, 256])
     contour.set_defaults(handler=_contour_count)
 
+    run_config = commands.add_parser(
+        "run-config",
+        help="execute a reproducible multi-calculation study from a JSON configuration",
+    )
+    run_config.add_argument("config", type=Path, help="path to a version-1 study configuration JSON file")
+    run_config.add_argument("--output", "-o", type=Path, default=None,
+                            help="write the full JSON report to this path")
+    run_config.add_argument("--overwrite", action="store_true",
+                            help="allow replacing an existing output file")
+    run_config.set_defaults(handler=_run_config)
+
     validate = commands.add_parser("validate", help="run benchmark and repeated-root smoke tests")
     validate.set_defaults(handler=_validate)
     return parser
@@ -223,9 +245,9 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "fd-eigensystem", "run-config", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
         "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; bracket-check is a local sign-change check, not a complete root count",
-        "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
+        "finite_difference_warning": "fd-spectrum, fd-eigensystem, and converge use an independent radial discretization; check grid convergence",
         "model_scope_warning": "This package implements the ideal continuum spherical hard-wall TI model only; it is not a general material or boundary-condition simulator.",
     })
 
@@ -262,6 +284,14 @@ def _fd_spectrum(args: argparse.Namespace) -> None:
     model = TIModel(args.A, args.B, args.M)
     _emit(finite_difference_levels(
         model, args.j, args.parity, args.radius, args.energy_min, args.energy_max, args.n,
+    ))
+
+
+def _fd_eigensystem(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(finite_difference_eigensystem(
+        model, args.j, args.parity, args.radius,
+        args.energy_min, args.energy_max, n=args.n, max_states=args.max_states,
     ))
 
 
@@ -343,6 +373,39 @@ def _contour_count(args: argparse.Namespace) -> None:
     ))
 
 
+def _run_config(args: argparse.Namespace) -> None:
+    try:
+        with args.config.open("r", encoding="utf-8") as stream:
+            configuration = json.load(stream)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"configuration file {str(args.config)!r} is not valid JSON "
+            f"(line {exc.lineno}, column {exc.colno}): {exc.msg}"
+        ) from exc
+
+    report = execute_config(configuration)
+    serialized = json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    if args.output is None:
+        print(serialized, end="")
+        return
+    if args.output.resolve() == args.config.resolve():
+        raise ValueError("output path must differ from the input configuration path")
+    if args.output.exists() and not args.overwrite:
+        raise ValueError(
+            f"output file {str(args.output)!r} already exists; pass --overwrite to replace it"
+        )
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    temporary = args.output.with_name(args.output.name + ".tmp")
+    temporary.write_text(serialized, encoding="utf-8")
+    temporary.replace(args.output)
+    _emit({
+        "status": "report_written",
+        "output": str(args.output),
+        "config_sha256": report["provenance"]["config_sha256"],
+        "calculation_count": len(report["calculations"]),
+    })
+
+
 def _validate(args: argparse.Namespace) -> None:
     result = validate_installation()
     _emit(result)
@@ -356,7 +419,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         args.handler(args)
         return 0
-    except (ValueError, FloatingPointError, OverflowError) as exc:
+    except (ValueError, FloatingPointError, OverflowError, OSError) as exc:
         print(json.dumps({"status": "ERROR", "message": str(exc)}), file=sys.stderr)
         return 2
 

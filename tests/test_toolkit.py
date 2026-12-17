@@ -1,8 +1,9 @@
+import json
 import math
 import unittest
 
 from superatom_ti import (
-    __version__, TIModel, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
+    __version__, TIModel, argument_principle_study, finite_difference_eigensystem, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
     scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates, validate_installation,
 )
@@ -13,7 +14,7 @@ class ToolkitTests(unittest.TestCase):
         self.model = TIModel(A=1.0, B=1.0, M=4.75)
 
     def test_package_version_and_public_api(self):
-        self.assertEqual(__version__, "0.13.0")
+        self.assertEqual(__version__, "0.14.0")
         self.assertTrue(callable(determinant_residual))
         self.assertTrue(callable(scan_zero_modes))
         self.assertEqual(TIModel(1, 1, 4.75).q, 19.0)
@@ -528,6 +529,47 @@ class ToolkitTests(unittest.TestCase):
                 )
                 self.assertLess(abs(fd["energies"][0] - exact["candidates"][0]["energy"]), 1e-3)
 
+
+    def test_finite_difference_eigensystem_returns_normalized_states(self):
+        result = finite_difference_eigensystem(
+            self.model, 0.5, 1, 1.5968885466001494,
+            -0.3, 0.3, n=80,
+        )
+        self.assertEqual(result["method"], "independent_radial_finite_difference_eigensystem")
+        self.assertEqual(len(result["states"]), len(result["energies"]))
+        self.assertEqual(len(result["radial_grid"]), 80)
+        self.assertEqual(
+            result["basis"]["ordering"],
+            "(a(r_1), b(r_1), a(r_2), b(r_2), ...)",
+        )
+        self.assertIn("degenerate", result["basis"]["degeneracy_note"])
+        self.assertEqual(
+            result["grid"]["radius_unit"], "same unit as the radius input"
+        )
+        h = result["grid"]["spacing"]
+        state = result["states"][0]
+        self.assertEqual(len(state["component_a"]), 80)
+        self.assertEqual(len(state["component_b"]), 80)
+        calculated_norm = h * sum(
+            a * a + b * b
+            for a, b in zip(state["component_a"], state["component_b"])
+        )
+        self.assertAlmostEqual(calculated_norm, 1.0, delta=1e-10)
+        eigenvalues = finite_difference_levels(
+            self.model, 0.5, 1, 1.5968885466001494,
+            -0.3, 0.3, n=80,
+        )["energies"]
+        self.assertEqual(len(result["energies"]), len(eigenvalues))
+        for actual, expected in zip(result["energies"], eigenvalues):
+            self.assertAlmostEqual(actual, expected, delta=1e-12)
+
+    def test_finite_difference_eigensystem_limits_state_count(self):
+        with self.assertRaisesRegex(ValueError, "max_states"):
+            finite_difference_eigensystem(
+                self.model, 0.5, 1, 1.5968885466001494,
+                -1e6, 1e6, n=20, max_states=1,
+            )
+
     def test_zero_mode_scan_rejects_nonpositive_radius(self):
         with self.assertRaises(ValueError):
             scan_zero_modes(self.model, 0.5, 1, -0.1, 2.0, samples=50)
@@ -535,6 +577,191 @@ class ToolkitTests(unittest.TestCase):
     def test_self_validation(self):
         result = validate_installation()
         self.assertEqual(result["status"], "PASS", result)
+
+
+
+class ResearchWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.config = {
+            "schema_version": 1,
+            "study": {
+                "title": "q=19 spherical TI benchmark",
+                "author": "Test run",
+                "description": "A compact reproducibility smoke test",
+                "tags": ["benchmark", "zero-mode"],
+            },
+            "model": {
+                "A": 1.0,
+                "B": 1.0,
+                "M": 4.75,
+                "units": {"energy": "eV", "length": "nm", "convention": "hbar=1"},
+            },
+            "calculations": [
+                {
+                    "id": "residual-at-benchmark",
+                    "operation": "residual",
+                    "parameters": {
+                        "energy": 0.0, "j": 0.5, "parity": 1,
+                        "radius": 1.5968885466001494,
+                    },
+                },
+                {
+                    "id": "zero-mode-radius-scan",
+                    "operation": "zero_modes",
+                    "parameters": {
+                        "j": 0.5, "parity": 1,
+                        "radius_min": 1.45, "radius_max": 2.10,
+                        "samples": 201,
+                    },
+                },
+            ],
+        }
+
+    def test_research_workflow_returns_reproducible_machine_readable_report(self):
+        from superatom_ti import execute_config
+
+        report = execute_config(self.config)
+        self.assertEqual(report["schema"], "superatom.run-results")
+        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["software"]["version"], __version__)
+        self.assertEqual(report["model"]["dimensionless"]["q_4BM_over_A2"], 19.0)
+        self.assertEqual(report["model"]["units"]["A"], "eV*nm")
+        self.assertEqual(report["model"]["units"]["B"], "eV*nm^2")
+        self.assertFalse(report["model"]["units"]["conversion_performed"])
+        self.assertEqual(len(report["calculations"]), 2)
+        self.assertEqual(report["calculations"][0]["id"], "residual-at-benchmark")
+        self.assertLess(report["calculations"][0]["result"], 1e-10)
+        self.assertEqual(
+            report["calculations"][1]["scientific_status"], "candidates_found"
+        )
+        self.assertEqual(len(report["provenance"]["config_sha256"]), 64)
+        self.assertEqual(report["provenance"]["input_configuration"]["schema_version"], 1)
+
+    def test_research_workflow_rejects_unknown_keys_and_operations(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        bad = dict(self.config)
+        bad["unexpected"] = True
+        with self.assertRaisesRegex(WorkflowConfigError, "unsupported field"):
+            execute_config(bad)
+
+        bad = json.loads(json.dumps(self.config))
+        bad["calculations"][0]["operation"] = "make_a_phase_diagram"
+        with self.assertRaisesRegex(WorkflowConfigError, "unsupported operation"):
+            execute_config(bad)
+
+    def test_research_workflow_rejects_duplicate_ids_and_incomplete_units(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        bad = json.loads(json.dumps(self.config))
+        bad["calculations"][1]["id"] = bad["calculations"][0]["id"]
+        with self.assertRaisesRegex(WorkflowConfigError, "duplicate calculation id"):
+            execute_config(bad)
+
+        bad = json.loads(json.dumps(self.config))
+        del bad["model"]["units"]["length"]
+        with self.assertRaisesRegex(WorkflowConfigError, "model.units"):
+            execute_config(bad)
+
+    def test_research_workflow_supports_model_overrides_and_eigensystems(self):
+        from superatom_ti import execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"].append({
+            "id": "radial-state-data",
+            "operation": "fd_eigensystem",
+            "parameters": {
+                "j": 0.5, "parity": 1, "radius": 1.5968885466001494,
+                "energy_min": -0.3, "energy_max": 0.3, "n": 40,
+                "max_states": 4,
+            },
+        })
+        config["calculations"].append({
+            "id": "q20-variant",
+            "operation": "residual",
+            "model_overrides": {"M": 5.0},
+            "parameters": {
+                "energy": 0.0, "j": 0.5, "parity": 1,
+                "radius": 1.5968885466001494,
+            },
+        })
+        report = execute_config(config)
+        state_result = report["calculations"][2]["result"]
+        self.assertEqual(
+            state_result["method"],
+            "independent_radial_finite_difference_eigensystem",
+        )
+        self.assertGreater(len(state_result["states"]), 0)
+        self.assertAlmostEqual(
+            report["calculations"][3]["model"]["dimensionless"]["q_4BM_over_A2"],
+            20.0,
+        )
+        self.assertEqual(
+            report["calculations"][3]["model"]["parameters"]["M"], 5.0
+        )
+
+    def test_research_workflow_checks_json_parameter_types(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["parameters"]["j"] = "0.5"
+        with self.assertRaisesRegex(WorkflowConfigError, "j must be a JSON number"):
+            execute_config(config)
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["parameters"]["parity"] = True
+        with self.assertRaisesRegex(WorkflowConfigError, "parity must be the integer"):
+            execute_config(config)
+
+    def test_research_workflow_rejects_unknown_or_empty_model_override(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["model_overrides"] = {"mass": 5.0}
+        with self.assertRaisesRegex(WorkflowConfigError, "model_overrides"):
+            execute_config(config)
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["model_overrides"] = {}
+        with self.assertRaisesRegex(WorkflowConfigError, "must contain at least one"):
+            execute_config(config)
+
+    def test_research_workflow_runs_stability_and_contour_operations(self):
+        from superatom_ti import execute_config
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"] = [
+            {
+                "id": "resolution-check",
+                "operation": "stability",
+                "parameters": {
+                    "j": 0.5, "parity": 1, "scan_variable": "radius",
+                    "lower": 1.45, "upper": 2.10, "samples": 51,
+                    "sample_budgets": [51, 101],
+                },
+            },
+            {
+                "id": "contour-check",
+                "operation": "contour_count",
+                "parameters": {
+                    "j": 0.5, "parity": 1, "radius": 1.5968885466001494,
+                    "energy_min": -0.8, "energy_max": 0.8,
+                    "imaginary_height": 0.2, "contour_resolutions": [8, 16],
+                },
+            },
+        ]
+        report = execute_config(config)
+        self.assertEqual(len(report["calculations"]), 2)
+        self.assertIn("resolution_runs", report["calculations"][0]["result"])
+        self.assertIn("resolution_results", report["calculations"][1]["result"])
+
+    def test_research_workflow_reports_numerical_configuration_errors(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        bad = json.loads(json.dumps(self.config))
+        bad["calculations"][0]["parameters"]["parity"] = 0
+        with self.assertRaisesRegex(WorkflowConfigError, "calculation"):
+            execute_config(bad)
 
 
 if __name__ == "__main__":
