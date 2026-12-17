@@ -55,7 +55,11 @@ def _validate_parameter_types(parameters: Mapping[str, Any], label: str) -> None
         elif key in _NUMBER_PARAMETERS:
             if isinstance(value, bool) or not isinstance(value, (int, float)):
                 raise WorkflowConfigError(f"{label}.{key} must be a JSON number")
-            if not math.isfinite(float(value)):
+            try:
+                finite = math.isfinite(float(value))
+            except (OverflowError, ValueError):
+                finite = False
+            if not finite:
                 raise WorkflowConfigError(f"{label}.{key} must be finite")
         elif key in _INTEGER_PARAMETERS:
             if isinstance(value, bool) or not isinstance(value, int):
