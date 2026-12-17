@@ -2,7 +2,7 @@ import math
 import unittest
 
 from superatom_ti import (
-    TIModel, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
+    __version__, TIModel, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, finite_difference_levels, scan_zero_mode_family,
     scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates, validate_installation,
 )
@@ -11,6 +11,12 @@ from superatom_ti import (
 class ToolkitTests(unittest.TestCase):
     def setUp(self):
         self.model = TIModel(A=1.0, B=1.0, M=4.75)
+
+    def test_package_version_and_public_api(self):
+        self.assertEqual(__version__, "0.13.0")
+        self.assertTrue(callable(determinant_residual))
+        self.assertTrue(callable(scan_zero_modes))
+        self.assertEqual(TIModel(1, 1, 4.75).q, 19.0)
 
     def test_model_parameter_validation(self):
         for values in ((0, 1, 1), (1, -1, 1), (1, 1, float("nan"))):
