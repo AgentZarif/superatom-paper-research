@@ -130,6 +130,8 @@ jobs:
           assert len(eigensystem["states"]) > 0
           q20 = report["calculations"][-1]["model"]["dimensionless"]["q_4BM_over_A2"]
           assert abs(q20 - 20.0) < 1e-12
+          print("Researcher workflow report verified.")
+          PY
       - name: Validate researcher JSON schemas and direct eigensystem CLI
         run: |
           python -m pip install jsonschema
@@ -154,8 +156,6 @@ jobs:
           assert direct["method"] == "independent_radial_finite_difference_eigensystem"
           assert direct["states"]
           print("Researcher input/output schemas and eigensystem CLI verified.")
-          PY
-          print("Researcher workflow report verified.")
           PY
 
   historical-source-tests:
