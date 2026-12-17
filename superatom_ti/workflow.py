@@ -46,6 +46,10 @@ _OPERATION_PARAMETERS = {
         {"j", "parity", "radius", "energy_min", "energy_max"},
         {"j", "parity", "radius", "energy_min", "energy_max", "n"},
     ),
+    "fd_eigensystem": (
+        {"j", "parity", "radius", "energy_min", "energy_max"},
+        {"j", "parity", "radius", "energy_min", "energy_max", "n", "max_states"},
+    ),
     "convergence": (
         {"j", "parity", "radius", "energy_min", "energy_max"},
         {"j", "parity", "radius", "energy_min", "energy_max", "grid_sizes"},
@@ -242,6 +246,12 @@ def _execute(model: api.TIModel, operation: str, p: Mapping[str, Any]) -> Any:
         return api.finite_difference_levels(
             model, p["j"], p["parity"], p["radius"],
             p["energy_min"], p["energy_max"], n=p.get("n", 240),
+        )
+    if operation == "fd_eigensystem":
+        return api.finite_difference_eigensystem(
+            model, p["j"], p["parity"], p["radius"],
+            p["energy_min"], p["energy_max"],
+            n=p.get("n", 240), max_states=p.get("max_states", 64),
         )
     if operation == "convergence":
         return api.convergence_study(
