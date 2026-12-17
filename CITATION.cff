@@ -1,7 +1,7 @@
 cff-version: 1.2.0
-message: "If you use or reference this research archive, cite the repository snapshot and date accessed."
+message: "If you use this software, cite the Superatom TI Toolkit repository and the version or commit used."
 type: software
-title: "Superatom and Spherical Topological-Insulator Research Archive"
+title: "Superatom TI Toolkit"
 authors:
   - family-names: Zarif
     given-names: Hasanul H.
@@ -9,10 +9,12 @@ repository-code: "https://github.com/AgentZarif/superatom-paper-research"
 license: MIT
 keywords:
   - computational physics
-  - superatoms
-  - spherical topological insulators
+  - topological insulators
+  - spherical geometry
   - numerical analysis
 abstract: >-
-  An independent computational research archive containing distinct
-  spherical-jellium and continuum spherical topological-insulator studies.
-  Their conclusions are not assumed to be physically connected.
+  Python and command-line software for numerical calculations in the
+  continuum spherical hard-wall topological-insulator model. The package
+  provides determinant residual evaluation, candidate spectral searches,
+  finite-difference calculations, convergence diagnostics, and machine-
+  readable reports. Numerical scans are not certified root counts.
