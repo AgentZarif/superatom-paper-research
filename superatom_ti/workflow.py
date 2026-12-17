@@ -8,6 +8,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import hashlib
 import json
+import math
 import platform
 import re
 from typing import Any, Mapping
@@ -224,7 +225,18 @@ def _validate_config(config: Mapping[str, Any]) -> tuple[dict, api.TIModel, dict
         _check_keys(
             params, f"calculations[{index}].parameters", required, allowed
         )
+        _validate_parameter_types(params, f"calculations[{index}].parameters")
+        if any(value is None for value in params.values()):
+            raise WorkflowConfigError(
+                f"calculations[{index}].parameters cannot contain null values; "
+                "omit optional fields to use their defaults"
+            )
+
         overrides = dict(_mapping(item.get("model_overrides", {}), f"calculations[{index}].model_overrides"))
+        if "model_overrides" in item and not overrides:
+            raise WorkflowConfigError(
+                f"calculations[{index}].model_overrides must contain at least one of A, B, or M"
+            )
         allowed_overrides = {"A", "B", "M"}
         unknown_overrides = sorted(set(overrides) - allowed_overrides)
         if unknown_overrides:
