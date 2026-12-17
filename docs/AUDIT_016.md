@@ -83,26 +83,26 @@ The reduced equation is
 F_\nu(z)=J_{\nu+1}(z)-iJ_\nu(z)=0,
 \qquad \nu=l+\frac12.
 \]
-The Riccati reduction and fold conditions in Audits 010 and 013 are exact. However, complex zeros of Bessel-related functions and large-order asymptotics are a mature subject. NIST DLMF §10.21(ix) points to Olver (1954) for complex-zero distributions and asymptotic extensions, including half-integer orders. Davies (1973), “Complex Zeros of Linear Combinations of Spherical Bessel Functions and Their Derivatives,” *SIAM J. Math. Anal.* 4, 128–133, analyzes complex zeros of other spherical-Bessel combinations for arbitrary integer \(\ell\). That paper is related prior art, but its abstract does not identify the exact adjacent-order first-kind combination \(j_{\ell+1}-i j_\ell\) studied here.
+Equivalently, multiplying by \(i\) gives \(J_\nu(z)+iJ_{\nu+1}(z)=0\). For real order, conjugation relates the reflected zero set to the convention \(J_\nu(z)-iJ_{\nu+1}(z)=0\).
 
-The targeted search did not establish whether this precise half-integer adjacent-order family, its first-quadrant root ordering, or its fold threshold sequence has already been analyzed. Failure to find an exact match is not evidence of novelty. A full bibliography-level comparison of Olver, Davies, and the contiguous-order complex-zero literature remains required.
+**Prior-art correction (2026-12-17):** NIST DLMF §10.21(ix) contains a dedicated subsection titled “Zeros of \(J_0(z)-iJ_1(z)\) and \(J_n(z)-iJ_{n+1}(z)\)” and points to Synolakis (1988), MacDonald (1989, 1997), and Ikebe et al. (1993). Kravanja and Verlinden (2001) also directly study \(J_n(z)\pm iJ_{n+1}(z)\) and a related Turán-type combination, for integer \(n\). This is direct prior art for the adjacent-order combination family; the equation itself must not be described as new.
+
+The order distinction matters. The cited integer-order adjacent-combination literature does not, from the bibliographic and abstract material checked, establish the complete half-integer-order classification needed here. Ikebe et al. (1993) treat \(J_0-iJ_1\) as one example and zeros of \(J_m\) for arbitrary real \(m\) as a separate example; the latter is not a general-real-order theorem for \(J_m-iJ_{m+1}\). Davies (1973) analyzes other spherical-Bessel combinations involving first- and second-kind functions and their derivatives, so it is related background rather than the same equation. DLMF's nearby discussion of Olver (1954) concerns complex Bessel/Hankel zeros and half-integer extensions in that context; it should not be treated as a proof of the exact adjacent-order first-kind result at half-integer order.
+
+The remaining question is therefore not whether the adjacent-order family is known—it is—but whether the parameter map \(q_{\rm fold}=1+(x/y)^2\), its global minimum, and the interval-certified first-fold classification for \(\nu=l+1/2\) are new relative to the complete proofs and references in this literature. Audit 020 records the targeted comparison and the precise claim boundary. Failure to find an exact match is not evidence of novelty.
 
 ## 6. Revised research claim boundary
 
-The only defensible candidate contribution at this stage is a **parameter-resolved analysis of zero-energy fold thresholds and pair creation within an already-known arbitrary-\(j\) spherical hard-wall spectrum**. The new work has derived:
-- the special zero-energy reduction to an adjacent-order Bessel ratio;
-- an exact fold condition \(J_{\nu+1}(z)=iJ_\nu(z)\) on the selected upper-half-plane branch;
-- exact local nondegeneracy and a universal square-root pair-birth coefficient;
-- numerical low-u threshold sequences and finite-difference reproduction of one \(j=3/2\) pair.
+The only defensible candidate contribution is a **parameter-resolved, interval-certified classification of zero-energy first-fold thresholds and pair creation within the already-known arbitrary-\(j\) spherical hard-wall spectrum**. The project has derived the special zero-energy reduction, the exact fold condition, and a local square-root pair-birth law. Audit 018 now reports interval-enclosed global first-fold certification for \(j=1/2,3/2,5/2,7/2,9/2\) in the ideal continuum hard-wall model. This supersedes the earlier checkpoint-era statement that the higher-sector global count was still open.
 
-What remains before even a provisional novelty claim:
-1. a proof that the reported low-u fold is globally the first fold in each \(j\ge3/2\) sector;
-2. a validated argument-principle or analytic zero-free-region result beyond finite sampled rectangles;
-3. a rigorous large-\(j\) expansion with a remainder bound;
-4. a complete search of the specific contiguous-order complex-zero literature;
-5. a physical consequence that survives the known limitations of the ideal continuum hard-wall model.
+The candidate claim remains narrow. It is not a new secular equation, not a new general theory of adjacent-order Bessel zeros, and not a theorem for all half-integer \(j\). Before a provisional novelty claim:
+1. Compare the full texts and references of Synolakis, both MacDonald papers, Ikebe et al., and Kravanja–Verlinden against the half-integer-order fold map and global minimization; Audit 020 gives the checked bibliography and scope distinctions.
+2. Extend or otherwise characterize the global first-fold result for \(j\ge11/2\), if a general angular-momentum statement is sought.
+3. Establish a large-\(j\) expansion with a rigorous remainder bound if asymptotic claims are retained.
+4. Identify a physical consequence robust to boundary-condition changes and lattice regularization, or explicitly keep the result as a mathematical classification of the continuum hard-wall model.
 
-Until these gates are met, this archive is not submission-ready and no PRB novelty claim is made.
+Until these gates are met, the archive is not submission-ready and makes no PRB novelty claim.
+
 
 ## References checked
 
