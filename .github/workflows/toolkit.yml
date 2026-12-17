@@ -111,6 +111,10 @@ jobs:
           python research_code/verify_zero_mode_crossings.py
       - name: Run confluent repeated-root audit
         run: python research_code/verify_confluent_ti_exact_limit.py
+      - name: Run interval-certified global first-fold audit (j=1/2 through 9/2)
+        run: |
+          gzip -dc research_code/verify_global_first_fold_l0_to_l4.py.gz > research_code/verify_global_first_fold_l0_to_l4.py
+          python research_code/verify_global_first_fold_l0_to_l4.py
       - name: Verify packaged finite-difference operator against archived implementation
         working-directory: /tmp/source-extracted/PRB_TI_Sphere_Research
         run: python "$GITHUB_WORKSPACE/research_code/verify_toolkit_fd_operator.py" "$PWD"
