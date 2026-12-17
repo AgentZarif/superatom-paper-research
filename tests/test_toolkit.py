@@ -14,7 +14,7 @@ class ToolkitTests(unittest.TestCase):
         self.model = TIModel(A=1.0, B=1.0, M=4.75)
 
     def test_package_version_and_public_api(self):
-        self.assertEqual(__version__, "0.13.0")
+        self.assertEqual(__version__, "0.14.0")
         self.assertTrue(callable(determinant_residual))
         self.assertTrue(callable(scan_zero_modes))
         self.assertEqual(TIModel(1, 1, 4.75).q, 19.0)
