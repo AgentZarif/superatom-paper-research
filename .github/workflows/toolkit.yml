@@ -112,6 +112,20 @@ jobs:
           --imaginary-height 0.2 --resolutions 32 64 128
       - name: Check module CLI
         run: python -m superatom_ti info
+      - name: Run reproducible researcher workflow example
+        run: |
+          superatom-ti run-config "$GITHUB_WORKSPACE/examples/research_study.json" --output /tmp/superatom-study-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("/tmp/superatom-study-report.json").read_text())
+          assert report["schema"] == "superatom.run-results"
+          assert report["schema_version"] == 1
+          assert len(report["calculations"]) == 4
+          assert len(report["provenance"]["config_sha256"]) == 64
+          print("Researcher workflow report verified.")
+          PY
 
   historical-source-tests:
     runs-on: ubuntu-latest
