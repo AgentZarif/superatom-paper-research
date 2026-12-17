@@ -713,12 +713,17 @@ class ResearchWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(WorkflowConfigError, "parity must be the integer"):
             execute_config(config)
 
-    def test_research_workflow_rejects_unknown_model_override(self):
+    def test_research_workflow_rejects_unknown_or_empty_model_override(self):
         from superatom_ti import WorkflowConfigError, execute_config
 
         config = json.loads(json.dumps(self.config))
         config["calculations"][0]["model_overrides"] = {"mass": 5.0}
         with self.assertRaisesRegex(WorkflowConfigError, "model_overrides"):
+            execute_config(config)
+
+        config = json.loads(json.dumps(self.config))
+        config["calculations"][0]["model_overrides"] = {}
+        with self.assertRaisesRegex(WorkflowConfigError, "must contain at least one"):
             execute_config(config)
 
     def test_research_workflow_runs_stability_and_contour_operations(self):
