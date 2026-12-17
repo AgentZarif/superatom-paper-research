@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AgentZarif/superatom-paper-research/blob/main/docs/schemas/run-results.schema.json",
+  "title": "Superatom researcher workflow result",
+  "type": "object",
+  "required": [
+    "schema",
+    "schema_version",
+    "software",
+    "study",
+    "model",
+    "provenance",
+    "calculations",
+    "interpretation"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "superatom.run-results"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "software": {
+      "type": "object",
+      "required": [
+        "name",
+        "distribution",
+        "version",
+        "python_version",
+        "numpy_version",
+        "scipy_version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "distribution": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "python_version": {
+          "type": "string"
+        },
+        "numpy_version": {
+          "type": "string"
+        },
+        "scipy_version": {
+          "type": "string"
+        }
+      }
+    },
+    "study": {
+      "type": "object"
+    },
+    "model": {
+      "type": "object",
+      "required": [
+        "parameters",
+        "dimensionless",
+        "units"
+      ],
+      "properties": {
+        "parameters": {
+          "type": "object",
+          "required": [
+            "A",
+            "B",
+            "M"
+          ],
+          "properties": {
+            "A": {
+              "type": "number"
+            },
+            "B": {
+              "type": "number"
+            },
+            "M": {
+              "type": "number"
+            }
+          }
+        },
+        "dimensionless": {
+          "type": "object",
+          "required": [
+            "q_4BM_over_A2"
+          ],
+          "properties": {
+            "q_4BM_over_A2": {
+              "type": "number"
+            }
+          }
+        },
+        "units": {
+          "type": "object",
+          "required": [
+            "energy",
+            "length",
+            "A",
+            "B",
+            "M",
+            "radius",
+            "conversion_performed"
+          ],
+          "properties": {
+            "energy": {
+              "type": "string"
+            },
+            "length": {
+              "type": "string"
+            },
+            "A": {
+              "type": "string"
+            },
+            "B": {
+              "type": "string"
+            },
+            "M": {
+              "type": "string"
+            },
+            "radius": {
+              "type": "string"
+            },
+            "convention": {
+              "type": "string"
+            },
+            "conversion_performed": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "config_sha256",
+        "executed_at_utc",
+        "input_configuration"
+      ],
+      "properties": {
+        "config_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "executed_at_utc": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "input_configuration": {
+          "type": "object"
+        }
+      }
+    },
+    "calculations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "operation",
+          "execution_status",
+          "scientific_status",
+          "result"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "operation": {
+            "type": "string"
+          },
+          "execution_status": {
+            "const": "completed"
+          },
+          "scientific_status": {
+            "type": "string"
+          },
+          "result": {
+            "type": [
+              "object",
+              "number"
+            ]
+          }
+        }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "required": [
+        "numerical_results_are_not_automatically_certified",
+        "unit_strings_are_metadata_only",
+        "review_warnings_in_each_result"
+      ],
+      "properties": {
+        "numerical_results_are_not_automatically_certified": {
+          "const": true
+        },
+        "unit_strings_are_metadata_only": {
+          "const": true
+        },
+        "review_warnings_in_each_result": {
+          "const": true
+        }
+      }
+    }
+  }
+}
