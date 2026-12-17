@@ -277,3 +277,27 @@ The resolution-stability benchmark writes `research_data/toolkit_resolution_stab
 The self-check exercises known \(j=1/2\) zero-mode radii at \(q=19\), the repeated-root equality case \(q=1\), continuity across that equality, and recovery of the known pair by the radius scanner. These are regression checks against selected archived benchmarks, not a proof of global spectral completeness.
 
 The repository is public. The MIT license in `LICENSE` covers only project source code and documentation authored for this repository by the named copyright holder(s). It does not grant rights to third-party software, historical archive materials, datasets, raw research outputs, manuscripts, figures, images, CAD/STL assets, or other independently licensed content. Check provenance and obtain permission where needed before redistribution.
+
+
+## 7. Reproducible researcher workflows
+
+For a study with several related calculations, use the configuration-driven runner rather than maintaining a collection of unrecorded command-line invocations:
+
+```bash
+superatom-ti run-config examples/research_study.json --output results/study.json
+```
+
+The command refuses to overwrite an existing report unless `--overwrite` is supplied. Without `--output`, the complete report is written to standard output, so it can be piped to another program.
+
+The workflow accepts a versioned JSON input and records:
+- the normalized input configuration and its SHA-256 fingerprint;
+- the software, Python, NumPy, and SciPy versions;
+- the model parameters, dimensionless (q), and researcher-supplied units;
+- a stable calculation ID and operation name for every result;
+- each solver's scientific status and its original warnings.
+
+Supported workflow operations are `residual`, `zero_modes`, `spectrum`, `fd_spectrum`, `convergence`, `compare`, `stability`, and `contour_count`. The operation-specific parameters and optional defaults are specified in [Researcher workflows](RESEARCHER_WORKFLOWS.md) and [the input JSON Schema](schemas/run-config.schema.json). The returned report follows [the output JSON Schema](schemas/run-results.schema.json).
+
+**Units are not converted.** Supply energy and length unit labels appropriate to your calculation and keep every numeric input in one consistent convention. With (H(\mathbf{k})=(M-Bk^2)\tau_z+A\tau_x(\boldsymbol{\sigma}\cdot\mathbf{k})), the recorded dimensions are (M:E), (A:E L), and (B:E L^2). The values and unit strings are stored as supplied; the tool does not verify dimensional consistency or convert units.
+
+A workflow report is a reproducibility record, not independent validation. Preserve the warnings and solver settings in any downstream analysis or publication.
