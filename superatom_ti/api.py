@@ -14,7 +14,7 @@ from scipy.linalg import eig_banded
 
 from . import _exact
 
-__version__ = "0.13.0"
+__version__ = "0.14.0"
 
 
 @dataclass(frozen=True)
