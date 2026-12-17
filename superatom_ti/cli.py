@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .api import (
     TIModel, __version__, argument_principle_study, compare_sector_family, compare_spectra, convergence_study, determinant_residual, scan_zero_mode_family,
-    finite_difference_levels, scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
+    finite_difference_levels, finite_difference_eigensystem, scan_energy_levels, scan_zero_modes, resolution_stability_study, signed_determinant_residual,
     validate_sign_change_bracket, scan_sign_change_candidates,
     validate_installation,
 )
@@ -91,9 +91,18 @@ def build_parser() -> argparse.ArgumentParser:
                         help="adaptive scout-grid size; defaults to up to 8x the base samples")
     levels.set_defaults(handler=_levels)
 
-    fd = commands.add_parser("fd-spectrum", help="compute an independent finite-difference spectrum")
+    fd = commands.add_parser("fd-spectrum", help="compute independent finite-difference eigenvalues")
     _fd_args(fd)
     fd.set_defaults(handler=_fd_spectrum)
+
+    fd_states = commands.add_parser(
+        "fd-eigensystem",
+        help="compute finite-difference eigenvalues and normalized radial spinor components",
+    )
+    _fd_args(fd_states)
+    fd_states.add_argument("--max-states", type=int, default=64,
+                           help="maximum number of eigenstates to return (1-512)")
+    fd_states.set_defaults(handler=_fd_eigensystem)
 
     converge = commands.add_parser("converge", help="compare finite-difference spectra across grid sizes")
     _fd_args(converge)
@@ -236,7 +245,7 @@ def _info(args: argparse.Namespace) -> None:
         "tool": "superatom-ti-toolkit", "tool_version": __version__,
         "hamiltonian": "H(k)=(M-B|k|^2) tau_z + A tau_x (sigma dot k), hbar=1",
         "scope": "continuum spherical hard-wall model; positive A, B, M",
-        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
+        "commands": ["residual", "zero-modes", "spectrum", "fd-spectrum", "fd-eigensystem", "converge", "compare", "compare-family", "zero-mode-family", "stability-study", "bracket-check", "signed-scan", "contour-count", "validate"],
         "scan_warning": "zero-modes, spectrum, and stability-study use finite adaptive scout grids; bracket-check is a local sign-change check, not a complete root count",
         "finite_difference_warning": "fd-spectrum and converge use an independent radial discretization; check grid convergence",
         "model_scope_warning": "This package implements the ideal continuum spherical hard-wall TI model only; it is not a general material or boundary-condition simulator.",
@@ -275,6 +284,14 @@ def _fd_spectrum(args: argparse.Namespace) -> None:
     model = TIModel(args.A, args.B, args.M)
     _emit(finite_difference_levels(
         model, args.j, args.parity, args.radius, args.energy_min, args.energy_max, args.n,
+    ))
+
+
+def _fd_eigensystem(args: argparse.Namespace) -> None:
+    model = TIModel(args.A, args.B, args.M)
+    _emit(finite_difference_eigensystem(
+        model, args.j, args.parity, args.radius,
+        args.energy_min, args.energy_max, n=args.n, max_states=args.max_states,
     ))
 
 
