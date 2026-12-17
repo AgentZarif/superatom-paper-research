@@ -301,3 +301,16 @@ Supported workflow operations are `residual`, `zero_modes`, `spectrum`, `fd_spec
 **Units are not converted.** Supply energy and length unit labels appropriate to your calculation and keep every numeric input in one consistent convention. With (H(\mathbf{k})=(M-Bk^2)\tau_z+A\tau_x(\boldsymbol{\sigma}\cdot\mathbf{k})), the recorded dimensions are (M:E), (A:E L), and (B:E L^2). The values and unit strings are stored as supplied; the tool does not verify dimensional consistency or convert units.
 
 A workflow report is a reproducibility record, not independent validation. Preserve the warnings and solver settings in any downstream analysis or publication.
+
+
+### Retrieve finite-difference eigenstates
+
+The `fd-eigensystem` CLI command returns the finite-difference eigenvalues together with the radial grid and normalized components:
+
+```bash
+superatom-ti fd-eigensystem --A 1 --B 1 --M 4.75 \
+  --j 0.5 --parity 1 --radius 1.5968885466001494 \
+  --energy-min -0.3 --energy-max 0.3 --n 120 --max-states 16
+```
+
+The component ordering and discrete normalization convention are included in the result. These are eigenvectors of the discretized radial Hamiltonian; inspect their grid convergence before interpreting their spatial structure.
