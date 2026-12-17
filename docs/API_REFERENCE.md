@@ -40,7 +40,7 @@ Returns eigenvalues from the separately assembled radial finite-difference Hamil
 
 `finite_difference_eigensystem(model, j, parity, radius, energy_min, energy_max, n=240, max_states=64) -> dict`
 
-Returns those eigenvalues together with the interior radial grid and two component arrays per state. The returned component ordering and discrete normalization are in the result's `basis` metadata. The arrays are finite-difference eigenvectors, not exact continuum eigenfunctions.
+Returns those eigenvalues together with the interior radial grid and two component arrays per state. The returned component ordering and discrete normalization are in the result's `basis` metadata. The arrays are finite-difference eigenvectors, not exact continuum eigenfunctions. Their inter-degenerate-subspace orientation is not canonical; compare projectors or invariant subspaces for degenerate levels.
 
 `convergence_study(model, j, parity, radius, energy_min, energy_max, grid_sizes=(80, 160, 320)) -> dict`
 
