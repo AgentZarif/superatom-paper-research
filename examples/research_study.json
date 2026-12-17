@@ -104,6 +104,32 @@
         "exact_strategy": "grid",
         "comparison_tolerance": 0.01
       }
+    },
+    {
+      "id": "finite-difference-eigensystem",
+      "operation": "fd_eigensystem",
+      "parameters": {
+        "j": 0.5,
+        "parity": 1,
+        "radius": 1.5968885466001494,
+        "energy_min": -0.3,
+        "energy_max": 0.3,
+        "n": 80,
+        "max_states": 8
+      }
+    },
+    {
+      "id": "same-root-check-at-q20",
+      "operation": "residual",
+      "model_overrides": {
+        "M": 5
+      },
+      "parameters": {
+        "energy": 0,
+        "j": 0.5,
+        "parity": 1,
+        "radius": 1.5968885466001494
+      }
     }
   ]
 }
