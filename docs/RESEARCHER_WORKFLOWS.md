@@ -62,7 +62,7 @@ The format is versioned by `schema_version`. The full machine-readable contract 
 }
 ```
 
-All calculations in one configuration use the same base model. The same calculation can be repeated with different model parameters by creating separate configurations. The workflow schema is deliberately strict: unknown fields and operation names are rejected rather than silently ignored.
+All calculations use the same base model unless a calculation supplies `model_overrides` containing one or more of `A`, `B`, or `M`. This permits explicit parameter sweeps in one study file: create one named calculation per parameter point, and each output row records its effective model and dimensionless q. The workflow schema is deliberately strict: unknown fields and operation names are rejected rather than silently ignored.
 
 ### Supported operations
 
@@ -72,6 +72,7 @@ All calculations in one configuration use the same base model. The same calculat
 | `zero_modes` | Search a radius interval for zero-energy candidates | `j, parity, radius_min, radius_max` |
 | `spectrum` | Search an energy interval at fixed radius | `j, parity, radius, energy_min, energy_max` |
 | `fd_spectrum` | Independent radial finite-difference eigenvalues | `j, parity, radius, energy_min, energy_max` |
+| `fd_eigensystem` | Finite-difference eigenvalues and normalized radial spinor components | Same as `fd_spectrum` |
 | `convergence` | Compare finite-difference results over grid sizes | Same as `fd_spectrum`, plus `grid_sizes` |
 | `compare` | Compare exact-determinant candidates with finite differences | Same as `fd_spectrum`, plus exact-search settings |
 | `stability` | Test candidate persistence across scan budgets | `j, parity, scan_variable, lower, upper` |
@@ -98,6 +99,12 @@ If energy is labelled (E) and length (L), the natural parameter dimensions in th
 For example, with energy in eV and length in nm, the unit labels are (M) in eV, (A) in eV·nm, (B) in eV·nm², and radius in nm.
 
 **The tool does not convert units or validate dimensional consistency.** The unit fields are researcher-provided metadata. Ensure all inputs use one consistent convention before running calculations. A correct-looking numerical result does not repair inconsistent units.
+
+## Finite-difference eigenstates
+
+Use the `fd_eigensystem` operation or the direct `finite_difference_eigensystem` Python API when you need the eigenvectors, not only the energy list. The result includes the interior radial grid and two real component arrays for each state. The documented interleaved basis is `(a(r_1), b(r_1), a(r_2), b(r_2), ...)`; the components are normalized using (h\sum_i(|a_i|^2+|b_i|^2)=1). The largest-magnitude component is made non-negative to provide a repeatable global sign convention. That sign has no physical significance.
+
+These are eigenvectors of the finite-difference radial Hamiltonian, not exact continuum eigenfunctions. Compare grids before interpreting localization or derived observables. To bound output size, `max_states` defaults to 64 and may be set up to 512; if the selected energy window contains more states, the calculation asks you to narrow the window or raise the limit.
 
 ## Output report and provenance
 
