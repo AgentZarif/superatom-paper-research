@@ -537,5 +537,98 @@ class ToolkitTests(unittest.TestCase):
         self.assertEqual(result["status"], "PASS", result)
 
 
+
+class ResearchWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.config = {
+            "schema_version": 1,
+            "study": {
+                "title": "q=19 spherical TI benchmark",
+                "author": "Test run",
+                "description": "A compact reproducibility smoke test",
+                "tags": ["benchmark", "zero-mode"],
+            },
+            "model": {
+                "A": 1.0,
+                "B": 1.0,
+                "M": 4.75,
+                "units": {"energy": "eV", "length": "nm", "convention": "hbar=1"},
+            },
+            "calculations": [
+                {
+                    "id": "residual-at-benchmark",
+                    "operation": "residual",
+                    "parameters": {
+                        "energy": 0.0, "j": 0.5, "parity": 1,
+                        "radius": 1.5968885466001494,
+                    },
+                },
+                {
+                    "id": "zero-mode-radius-scan",
+                    "operation": "zero_modes",
+                    "parameters": {
+                        "j": 0.5, "parity": 1,
+                        "radius_min": 1.45, "radius_max": 2.10,
+                        "samples": 201,
+                    },
+                },
+            ],
+        }
+
+    def test_research_workflow_returns_reproducible_machine_readable_report(self):
+        from superatom_ti import execute_config
+
+        report = execute_config(self.config)
+        self.assertEqual(report["schema"], "superatom.run-results")
+        self.assertEqual(report["schema_version"], 1)
+        self.assertEqual(report["software"]["version"], __version__)
+        self.assertEqual(report["model"]["dimensionless"]["q_4BM_over_A2"], 19.0)
+        self.assertEqual(report["model"]["units"]["A"], "eV*nm")
+        self.assertEqual(report["model"]["units"]["B"], "eV*nm^2")
+        self.assertFalse(report["model"]["units"]["conversion_performed"])
+        self.assertEqual(len(report["calculations"]), 2)
+        self.assertEqual(report["calculations"][0]["id"], "residual-at-benchmark")
+        self.assertLess(report["calculations"][0]["result"], 1e-10)
+        self.assertEqual(
+            report["calculations"][1]["scientific_status"], "candidates_found"
+        )
+        self.assertEqual(len(report["provenance"]["config_sha256"]), 64)
+        self.assertEqual(report["provenance"]["input_configuration"]["schema_version"], 1)
+
+    def test_research_workflow_rejects_unknown_keys_and_operations(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        bad = dict(self.config)
+        bad["unexpected"] = True
+        with self.assertRaisesRegex(WorkflowConfigError, "unsupported field"):
+            execute_config(bad)
+
+        bad = json.loads(json.dumps(self.config))
+        bad["calculations"][0]["operation"] = "make_a_phase_diagram"
+        with self.assertRaisesRegex(WorkflowConfigError, "unsupported operation"):
+            execute_config(bad)
+
+    def test_research_workflow_rejects_duplicate_ids_and_incomplete_units(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        bad = json.loads(json.dumps(self.config))
+        bad["calculations"][1]["id"] = bad["calculations"][0]["id"]
+        with self.assertRaisesRegex(WorkflowConfigError, "duplicate calculation id"):
+            execute_config(bad)
+
+        bad = json.loads(json.dumps(self.config))
+        del bad["model"]["units"]["length"]
+        with self.assertRaisesRegex(WorkflowConfigError, "model.units"):
+            execute_config(bad)
+
+    def test_research_workflow_reports_numerical_configuration_errors(self):
+        from superatom_ti import WorkflowConfigError, execute_config
+
+        bad = json.loads(json.dumps(self.config))
+        bad["calculations"][0]["parameters"]["parity"] = 0
+        with self.assertRaisesRegex(WorkflowConfigError, "calculation"):
+            execute_config(bad)
+
+
 if __name__ == "__main__":
     unittest.main()
