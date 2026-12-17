@@ -1,4 +1,6 @@
-# Research status — 2026-12-08
+# Archived research status — frozen 2026-12-17
+
+> **ARCHIVED HISTORICAL RECORD.** This document preserves the earlier physics-research investigation for provenance and reproducibility. That research track is closed as a development objective: no further physics-discovery milestones, conjectures, or paper-first work are planned under Superatom. The maintained project is now the standalone Superatom TI Toolkit, and future work is software engineering only. See [the software roadmap](docs/SOFTWARE_ROADMAP.md).
 
 ## Project and current gate
 
