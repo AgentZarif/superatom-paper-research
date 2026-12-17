@@ -202,7 +202,10 @@ def _validate_config(config: Mapping[str, Any]) -> tuple[dict, api.TIModel, dict
     normalized_calculations = []
     for index, raw in enumerate(calculations):
         item = dict(_mapping(raw, f"calculations[{index}]"))
-        _check_keys(item, f"calculations[{index}]", _CALCULATION_KEYS, _CALCULATION_KEYS)
+        _check_keys(
+            item, f"calculations[{index}]",
+            {"id", "operation", "parameters"}, _CALCULATION_KEYS,
+        )
         calc_id = _nonempty_string(item["id"], f"calculations[{index}].id")
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", calc_id):
             raise WorkflowConfigError(
